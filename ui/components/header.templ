@@ -75,7 +75,6 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 				<!-- Переключатель сезонов и день/ночь -->
 				<div
 					x-data="{ 
-						open: false, 
 						season: 'main', 
 						isNight: false,
 						init() {
@@ -89,7 +88,7 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 						},
 						changeSeason(s) {
 							this.season = s;
-							this.open = false;
+							document.getElementById('header-theme-popover')?.hidePopover();
 							window.setSiteTheme(s);
 						},
 						toggleNight() {
@@ -100,7 +99,8 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 				>
 					<button
 						type="button"
-						@click="open = !open"
+						popovertarget="header-theme-popover"
+						style="anchor-name: --header-theme-btn;"
 						class="flex items-center gap-1 px-2.5 py-1 rounded border border-current/20 text-xs font-semibold hover:border-accent hover:text-accent transition bg-surface/5 cursor-pointer"
 						title="Выбрать тему оформления"
 					>
@@ -122,10 +122,10 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 
 					<!-- Выпадающий список сезонов и юридических тем -->
 					<div
-						x-show="open"
-						x-cloak
-						@click.outside="open = false"
-						class="absolute top-full left-0 mt-1.5 w-52 bg-surface text-content rounded-xl shadow-xl border border-content/10 py-1.5 z-50 text-xs animate-fade-in max-h-80 overflow-y-auto"
+						id="header-theme-popover"
+						popover="auto"
+						style="position-anchor: --header-theme-btn;"
+						class="sc-popover w-52 bg-surface text-content rounded-xl shadow-xl border border-content/10 py-1.5 text-xs max-h-80 overflow-y-auto"
 					>
 						<div class="px-3 py-1 text-[10px] font-bold text-accent uppercase tracking-wider border-b border-content/10">Hallmark Референсы</div>
 						<button type="button" @click="changeSeason('coral')" class="w-full text-left px-3 py-1.5 hover:bg-accent/15 flex items-center gap-2 cursor-pointer font-medium text-accent">

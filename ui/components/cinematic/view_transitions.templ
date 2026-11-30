@@ -49,17 +49,19 @@ templ ViewTransitions(title string, subtitle string, items []MorphItem) {
 		</div>
 
 		<!-- Модальное окно с морфингом -->
-		<div
-			class="morph-modal-backdrop fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4"
+		<dialog
+			class="morph-modal-backdrop sc-dialog p-4 bg-transparent border-0 max-w-lg w-full"
 			data-morph-modal
 		>
 			<div
-				class="morph-modal-box max-w-lg w-full p-8 rounded-3xl bg-surface border border-surface-muted shadow-2xl relative"
+				class="morph-modal-box w-full p-8 rounded-3xl bg-surface border border-surface-muted shadow-2xl relative"
 				style="view-transition-name: active-card;"
 			>
 				<button
-					class="absolute top-6 right-6 w-9 h-9 rounded-full bg-surface-muted/60 text-content flex items-center justify-center text-sm font-bold hover:bg-surface-muted"
+					type="button"
+					class="absolute top-6 right-6 w-9 h-9 rounded-full bg-surface-muted/60 text-content flex items-center justify-center text-sm font-bold hover:bg-surface-muted cursor-pointer"
 					data-morph-close
+					aria-label="Закрыть"
 				>
 					✕
 				</button>
@@ -73,7 +75,7 @@ templ ViewTransitions(title string, subtitle string, items []MorphItem) {
 					</button>
 				</div>
 			</div>
-		</div>
+		</dialog>
 	</section>
 
 	<script>
@@ -95,8 +97,7 @@ templ ViewTransitions(title string, subtitle string, items []MorphItem) {
 						mCat.textContent = card.dataset.morphCat;
 						mDesc.textContent = card.dataset.morphDesc;
 						mPrice.textContent = card.dataset.morphPrice;
-						modal.classList.remove('hidden');
-						modal.classList.add('flex');
+						if (!modal.open) modal.showModal();
 					}
 
 					if (document.startViewTransition) {
@@ -108,8 +109,7 @@ templ ViewTransitions(title string, subtitle string, items []MorphItem) {
 
 				function closeModal() {
 					function updateDOM() {
-						modal.classList.add('hidden');
-						modal.classList.remove('flex');
+						if (modal.open) modal.close();
 					}
 
 					if (document.startViewTransition) {
@@ -124,6 +124,10 @@ templ ViewTransitions(title string, subtitle string, items []MorphItem) {
 				});
 
 				if (closeBtn) closeBtn.addEventListener('click', closeModal);
+				modal.addEventListener('cancel', function(e) {
+					e.preventDefault();
+					closeModal();
+				});
 				modal.addEventListener('click', function(e) {
 					if (e.target === modal) closeModal();
 				});

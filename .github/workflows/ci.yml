@@ -17,5 +17,5 @@ jobs:
       - name: Setup mise and toolchain
         uses: jdx/mise-action@v2
 
-      - name: Run Quality Gates
+      - name: Run Quality Gates (includes -race, modern-web, agnix)
         run: mise run check

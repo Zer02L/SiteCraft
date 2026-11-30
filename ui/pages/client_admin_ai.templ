@@ -417,7 +417,7 @@ templ ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, tes
 				x-data="{
 					copied: false,
 					copyMcpConfig() {
-						const cfg = JSON.stringify({ mcpServers: { sitecraft: { url: window.location.origin + '/api/v1/mcp' } } }, null, 2);
+						const cfg = JSON.stringify({ mcpServers: { sitecraft: { url: window.location.origin + '/api/v1/mcp', headers: { Authorization: 'Bearer YOUR_SITECRAFT_MCP_TOKEN' } } } }, null, 2);
 						navigator.clipboard.writeText(cfg);
 						this.copied = true;
 						$dispatch('admin-toast', { message: 'Конфиг MCP скопирован', tone: 'success' });
@@ -439,7 +439,10 @@ templ ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, tes
 				<pre class="p-3.5 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono overflow-x-auto leading-relaxed">{ `{
   "mcpServers": {
     "sitecraft": {
-      "url": "https://your-domain.ru/api/v1/mcp"
+      "url": "https://your-domain.ru/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_SITECRAFT_MCP_TOKEN"
+      }
     }
   }
 }` }</pre>

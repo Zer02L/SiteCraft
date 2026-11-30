@@ -15,9 +15,11 @@ func (s *Server) HandleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
 	leads, _ := s.Repo.GetLeads(ctx)
-	articles, _ := s.Repo.GetArticles(ctx)
-	reviews, _ := s.Repo.GetReviews(ctx)
-	services, _ := s.Repo.GetServices(ctx)
+	articles, _ := s.Repo.GetAllArticles(ctx)
+	trashArticles, _ := s.Repo.GetTrashedArticles(ctx)
+	reviews, _ := s.Repo.GetAllReviews(ctx)
+	services, _ := s.Repo.GetAllServices(ctx)
+	trashServices, _ := s.Repo.GetTrashedServices(ctx)
 	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
 
 	// Fetch active modules dynamically from registry
@@ -34,7 +36,7 @@ func (s *Server) HandleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = pages.ClientDashboard(settings, content, leads, articles, nil, reviews, services, nil, activeTab, modules, blocks, checklist).Render(ctx, w)
+	_ = pages.ClientDashboard(settings, content, leads, articles, trashArticles, reviews, services, trashServices, activeTab, modules, blocks, checklist).Render(ctx, w)
 }
 
 // HandleAdminChecklist renders setup checklist widget for partial HTMX reload.

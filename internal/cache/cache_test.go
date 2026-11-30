@@ -214,6 +214,7 @@ func TestStore_InvalidateAll(t *testing.T) {
 	s.SetBlocks([]models.PageBlock{{Type: "hero"}})
 	s.SetArticles([]models.ArticleItem{{Title: "Art"}})
 	s.SetRecentActivity([]models.RecentActivityItem{{Name: "Иван"}}, time.Minute)
+	s.SetRedirects(map[string]models.RedirectRule{"/old": {SourcePath: "/old", TargetPath: "/new", StatusCode: 301}})
 
 	s.InvalidateAll()
 
@@ -234,6 +235,62 @@ func TestStore_InvalidateAll(t *testing.T) {
 	}
 	if _, ok := s.GetRecentActivity(); ok {
 		t.Error("recent activity not invalidated")
+	}
+	if loaded, _ := s.RedirectsStats(); loaded {
+		t.Error("redirects not invalidated")
+	}
+}
+
+func TestStore_Redirects_LookupAndIsolation(t *testing.T) {
+	s := &Store{}
+
+	if loaded, count := s.RedirectsStats(); loaded || count != 0 {
+		t.Fatalf("expected unloaded redirects initially, got loaded=%v count=%d", loaded, count)
+	}
+	if _, found, loaded := s.LookupRedirect("/old"); loaded || found {
+		t.Fatalf("expected LookupRedirect on unloaded store to return loaded=false found=false")
+	}
+
+	// Empty map marks cache as loaded with 0 entries
+	s.SetRedirects(map[string]models.RedirectRule{})
+	if loaded, count := s.RedirectsStats(); !loaded || count != 0 {
+		t.Fatalf("expected loaded=true count=0 for empty redirect table, got loaded=%v count=%d", loaded, count)
+	}
+
+	input := map[string]models.RedirectRule{
+		"/legacy": {ID: "r1", SourcePath: "/legacy", TargetPath: "/modern", StatusCode: 301},
+	}
+	s.SetRedirects(input)
+	input["/legacy"] = models.RedirectRule{TargetPath: "/mutated"}
+
+	rule, found, loaded := s.LookupRedirect("", "/missing", "/legacy")
+	if !loaded || !found || rule.TargetPath != "/modern" {
+		t.Fatalf("unexpected LookupRedirect result: rule=%+v found=%v loaded=%v", rule, found, loaded)
+	}
+
+	gotMap, ok := s.GetRedirects()
+	if !ok || len(gotMap) != 1 {
+		t.Fatalf("expected 1 redirect in GetRedirects, got ok=%v len=%d", ok, len(gotMap))
+	}
+	gotMap["/legacy"] = models.RedirectRule{TargetPath: "/mutated2"}
+	ruleAfter, _, _ := s.LookupRedirect("/legacy")
+	if ruleAfter.TargetPath != "/modern" {
+		t.Errorf("GetRedirects map mutation leaked into cached snapshot: %+v", ruleAfter)
+	}
+
+	allocsHit := testing.AllocsPerRun(50, func() {
+		_, _, _ = s.LookupRedirect("/missing", "/legacy")
+	})
+	allocsMiss := testing.AllocsPerRun(50, func() {
+		_, _, _ = s.LookupRedirect("/missing", "/other")
+	})
+	if allocsHit > 0 || allocsMiss > 0 {
+		t.Logf("LookupRedirect allocs (hit=%.1f, miss=%.1f)", allocsHit, allocsMiss)
+	}
+
+	s.InvalidateRedirects()
+	if loaded, count := s.RedirectsStats(); loaded || count != 0 {
+		t.Errorf("expected invalidated redirects, got loaded=%v count=%d", loaded, count)
 	}
 }
 
@@ -261,8 +318,12 @@ func TestStore_ConcurrencyRace(t *testing.T) {
 			s.SetSettings(models.SiteSettings{SiteName: "Concurrency"})
 			s.SetServices([]models.ServiceItem{{Title: "Srv", Price: fmt.Sprintf("%d", idx)}})
 			s.SetRecentActivity([]models.RecentActivityItem{{Name: "User", City: "SPb"}}, 100*time.Millisecond)
+			s.SetRedirects(map[string]models.RedirectRule{
+				"/old": {SourcePath: "/old", TargetPath: "/new", StatusCode: 301},
+			})
 			if idx%3 == 0 {
 				s.InvalidateServices()
+				s.InvalidateRedirects()
 			}
 		}(i)
 
@@ -272,6 +333,8 @@ func TestStore_ConcurrencyRace(t *testing.T) {
 			_, _ = s.GetSettings()
 			_, _ = s.GetServices()
 			_, _ = s.GetRecentActivity()
+			_, _ = s.RedirectsStats()
+			_, _, _ = s.LookupRedirect("/old", "/miss")
 		}()
 	}
 

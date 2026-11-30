@@ -55,12 +55,12 @@ func main() {
 		},
 	}
 
-	rootCmd.PersistentFlags().StringVar(&dbDSN, "db", "", "Database DSN (e.g. pb_data/sitecraft.db or postgres://...)")
+	rootCmd.PersistentFlags().StringVar(&dbDSN, "db", "", "Database DSN (e.g. data/sitecraft.db or postgres://...)")
 	rootCmd.PersistentFlags().StringVar(&presetFlag, "preset", "", "Preset name or JSON path (legal, medical, auto, beauty)")
 	rootCmd.PersistentFlags().StringVar(&themeFlag, "theme", "", "Color theme override")
 	rootCmd.PersistentFlags().StringVarP(&portFlag, "port", "p", ":8090", "HTTP server listen address")
 	rootCmd.PersistentFlags().StringVar(&httpFlag, "http", "", "HTTP server listen address (alias for --port, e.g. 0.0.0.0:8080 or :8090)")
-	rootCmd.PersistentFlags().StringVar(&dirFlag, "dir", "", "Data directory (e.g. ./pb_data or ./data)")
+	rootCmd.PersistentFlags().StringVar(&dirFlag, "dir", "", "Data directory (e.g. ./data)")
 	rootCmd.PersistentFlags().BoolVar(&testConfigFlag, "test-config", false, "Test database connection, schema and configuration without starting server")
 
 	// 1. serve command
@@ -122,7 +122,9 @@ func main() {
 			}
 
 			if themeFlag != "" {
-				_, _ = sqlDB.ExecContext(ctx, "UPDATE site_settings SET theme = ?", themeFlag)
+				if err := repo.UpdateSiteTheme(ctx, themeFlag); err != nil {
+					slog.Warn("Failed to override theme", "error", err)
+				}
 			}
 
 			slog.Info("Successfully applied preset", "path", presetPath, "theme", themeFlag)
@@ -229,14 +231,21 @@ func runServe(dbDSN, port, httpFlag, dirFlag, presetFlag, themeFlag string) erro
 		if err := repo.ApplyPreset(ctx, presetPath); err != nil {
 			slog.Warn("Failed to apply preset", "error", err)
 		} else if themeFlag != "" {
-			_, _ = sqlDB.ExecContext(ctx, "UPDATE site_settings SET theme = ?", themeFlag)
+			if err := repo.UpdateSiteTheme(ctx, themeFlag); err != nil {
+				slog.Warn("Failed to override theme", "error", err)
+			}
 		}
 	}
 
 	// 2. Media Service
 	uploadsDir := "data/uploads"
+	dataDir := "data"
 	if dirFlag != "" {
+		dataDir = filepath.Clean(dirFlag)
 		uploadsDir = filepath.Join(dirFlag, "uploads")
+	}
+	if strings.TrimSpace(os.Getenv("SITECRAFT_DATA_DIR")) == "" {
+		_ = os.Setenv("SITECRAFT_DATA_DIR", dataDir)
 	}
 	mediaService, err := media.NewService(uploadsDir)
 	if err != nil {
@@ -244,12 +253,14 @@ func runServe(dbDSN, port, httpFlag, dirFlag, presetFlag, themeFlag string) erro
 	}
 
 	// 3. Session Manager
-	isPostgres := strings.HasPrefix(dbDSN, "postgres://") || strings.HasPrefix(dbDSN, "postgresql://")
+	isPostgres := db.IsPostgresDSN(dbDSN)
 	sessionManager := auth.NewSessionManager(sqlDB, isPostgres)
+	defer auth.CloseSessionManager(sessionManager)
 
 	// 4. Background SIGHUP Listener for zero-downtime hot-reload (systemctl reload / kill -HUP)
 	hupChan := make(chan os.Signal, 1)
 	signal.Notify(hupChan, syscall.SIGHUP)
+	defer signal.Stop(hupChan)
 	go func() {
 		for {
 			select {
@@ -301,10 +312,7 @@ func runTestConfig(dbDSN, dirFlag string) error {
 		dbDSN = filepath.Join(cleanDir, "sitecraft.db")
 	}
 	if dbDSN == "" {
-		dbDSN = os.Getenv("DATABASE_URL")
-	}
-	if dbDSN == "" {
-		dbDSN = "pb_data/sitecraft.db"
+		dbDSN = db.ResolveDSN("")
 	}
 
 	fmt.Println("==================================================")
@@ -332,7 +340,7 @@ func runTestConfig(dbDSN, dirFlag string) error {
 	fmt.Println("✓ [OK] Goose migrations verified and up to date")
 
 	// 3. SQLite-specific integrity checks
-	isPostgres := strings.HasPrefix(dbDSN, "postgres://") || strings.HasPrefix(dbDSN, "postgresql://")
+	isPostgres := db.IsPostgresDSN(dbDSN)
 	if !isPostgres {
 		var checkResult string
 		if err := sqlDB.QueryRowContext(ctx, "PRAGMA quick_check;").Scan(&checkResult); err != nil {

@@ -1,0 +1,49 @@
+package admin_blocks
+
+templ TokenTunerTypography() {
+	<!-- 3. Шрифтовые пары (Font Pairs) -->
+	<div class="pt-4 border-t border-admin-border-subtle">
+		<div class="flex items-center justify-between mb-1.5">
+			<span class="font-bold text-admin-content text-xs">Шрифтовая пара (Type Pair)</span>
+			<span class="text-[11px] font-mono text-admin-accent" x-text="fontPreset"></span>
+		</div>
+		<div class="grid grid-cols-2 gap-1.5">
+			<button
+				type="button"
+				@click="sendFontUpdate('modern')"
+				:class="fontPreset === 'modern' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Modern / Inter</div>
+				<div class="text-[10px] opacity-75 font-sans">Чистый гротеск</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFontUpdate('editorial')"
+				:class="fontPreset === 'editorial' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Editorial / Serif</div>
+				<div class="text-[10px] opacity-75 font-serif">Merriweather</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFontUpdate('tech')"
+				:class="fontPreset === 'tech' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Tech / Mono</div>
+				<div class="text-[10px] opacity-75 font-mono">JetBrains Mono</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFontUpdate('condensed')"
+				:class="fontPreset === 'condensed' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Condensed / Bold</div>
+				<div class="text-[10px] opacity-75 font-sans uppercase">Bebas Neue</div>
+			</button>
+		</div>
+	</div>
+}

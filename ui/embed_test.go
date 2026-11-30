@@ -2,6 +2,7 @@ package ui
 
 import (
 	"io/fs"
+	"regexp"
 	"testing"
 )
 
@@ -69,5 +70,37 @@ func TestAssetsFS(t *testing.T) {
 	_, err = fs.Stat(fsys, "admin.css")
 	if err != nil {
 		t.Fatalf("failed to stat admin.css via AssetsFS: %v", err)
+	}
+}
+
+func TestAssetHashAndURL(t *testing.T) {
+	hexPattern := regexp.MustCompile(`^[0-9a-f]{12}$`)
+
+	stylesHash := AssetHash("styles.css")
+	if !hexPattern.MatchString(stylesHash) {
+		t.Fatalf("expected 12-char lowercase hex hash for styles.css, got %q", stylesHash)
+	}
+	if again := AssetHash("styles.css"); again != stylesHash {
+		t.Fatalf("expected deterministic hash for styles.css, got %q vs %q", stylesHash, again)
+	}
+
+	adminHash := AssetHash("admin.css")
+	if !hexPattern.MatchString(adminHash) {
+		t.Fatalf("expected 12-char lowercase hex hash for admin.css, got %q", adminHash)
+	}
+
+	wantURL := "/assets/styles.css?v=" + stylesHash
+	if got := AssetURL("styles.css"); got != wantURL {
+		t.Errorf("AssetURL(\"styles.css\") = %q, want %q", got, wantURL)
+	}
+	if got := AssetURL("/assets/styles.css"); got != wantURL {
+		t.Errorf("AssetURL(\"/assets/styles.css\") = %q, want %q", got, wantURL)
+	}
+
+	if got := AssetHash("missing.js"); got != "" {
+		t.Errorf("expected empty hash for missing asset, got %q", got)
+	}
+	if got := AssetURL("missing.js"); got != "/assets/missing.js" {
+		t.Errorf("AssetURL(\"missing.js\") = %q, want \"/assets/missing.js\"", got)
 	}
 }

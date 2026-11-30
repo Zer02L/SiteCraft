@@ -1,8 +1,13 @@
 package server
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -11,6 +16,73 @@ import (
 
 	"github.com/google/uuid"
 )
+
+// HashBearerToken returns the lowercase hex SHA-256 digest of a Bearer token.
+func HashBearerToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+// SetAgentTokenHash configures the expected SHA-256 hex digest for MCP/Agent API auth.
+func (s *Server) SetAgentTokenHash(hexHash string) {
+	s.mcpMu.Lock()
+	defer s.mcpMu.Unlock()
+	s.mcpTokenHash = strings.ToLower(strings.TrimSpace(hexHash))
+}
+
+// SetAgentToken configures the expected raw Bearer token (stored as its SHA-256 hash).
+func (s *Server) SetAgentToken(rawToken string) {
+	rawToken = strings.TrimSpace(rawToken)
+	if rawToken == "" {
+		s.SetAgentTokenHash("")
+		return
+	}
+	s.SetAgentTokenHash(HashBearerToken(rawToken))
+}
+
+func (s *Server) expectedAgentTokenHash() string {
+	s.mcpMu.RLock()
+	configured := s.mcpTokenHash
+	s.mcpMu.RUnlock()
+	if configured != "" {
+		return configured
+	}
+	if h := strings.ToLower(strings.TrimSpace(os.Getenv("SITECRAFT_MCP_TOKEN_HASH"))); h != "" {
+		return h
+	}
+	if tok := strings.TrimSpace(os.Getenv("SITECRAFT_MCP_TOKEN")); tok != "" {
+		return HashBearerToken(tok)
+	}
+	return ""
+}
+
+func (s *Server) verifyAgentBearerToken(r *http.Request) bool {
+	expected := s.expectedAgentTokenHash()
+	if expected == "" {
+		return false
+	}
+	authHeader := strings.TrimSpace(r.Header.Get("Authorization"))
+	parts := strings.Fields(authHeader)
+	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") || parts[1] == "" {
+		return false
+	}
+	actual := HashBearerToken(parts[1])
+	return subtle.ConstantTimeCompare([]byte(actual), []byte(expected)) == 1
+}
+
+// RequireAgentAuth enforces Bearer token authentication on MCP and Agent API endpoints.
+func (s *Server) RequireAgentAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.verifyAgentBearerToken(r) {
+			w.Header().Set("WWW-Authenticate", `Bearer realm="sitecraft-agent"`)
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"unauthorized","message":"Valid Bearer token required"}`))
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
 // HandleAgentInfo returns site info and aggregate stats with 152-FZ PII masking.
 func (s *Server) HandleAgentInfo(w http.ResponseWriter, r *http.Request) {
@@ -65,6 +137,11 @@ func (s *Server) HandleAgentCreateArticle(w http.ResponseWriter, r *http.Request
 		SEODescription string   `json:"seo_description"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
 		return
 	}
@@ -117,6 +194,11 @@ func (s *Server) HandleAgentGenerateSEO(w http.ResponseWriter, r *http.Request) 
 		Text string `json:"text"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
 		return
 	}

@@ -5,6 +5,7 @@ package pages
 import (
 	"fmt"
 	"sitecraft/internal/models"
+	"sitecraft/ui"
 )
 
 templ InvoicePage(invoice *models.InvoiceData, settings models.SiteSettings) {
@@ -14,7 +15,7 @@ templ InvoicePage(invoice *models.InvoiceData, settings models.SiteSettings) {
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>{ fmt.Sprintf("Счет на оплату %s — %s", invoice.InvoiceNumber, invoice.Supplier.Name) }</title>
-			<link rel="stylesheet" href="/assets/styles.css"/>
+			<link rel="stylesheet" href={ ui.AssetURL("styles.css") }/>
 			<style>
 				@media print {
 					.no-print {

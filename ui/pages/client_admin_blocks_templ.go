@@ -73,7 +73,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg\"><!-- Standalone Admin Blocks Editor script (Zero CDN) --><script src=\"/assets/js/admin-blocks-editor.js\"></script><!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg\"><!-- Standalone Admin Blocks Editor scripts (Zero CDN) --><script src=\"/assets/js/admin-oklch-guard.js\"></script><script src=\"/assets/js/admin-palette-extractor.js\"></script><script src=\"/assets/js/admin-blocks-editor.js\"></script><!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -88,7 +88,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", len(blocks)))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 66, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 68, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {

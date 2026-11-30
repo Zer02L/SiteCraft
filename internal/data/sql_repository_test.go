@@ -2,6 +2,7 @@ package data_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"sitecraft/internal/data"
@@ -170,6 +171,30 @@ func TestSQLRepositoryOperations(t *testing.T) {
 	}
 	if v, ok := b1Fetched.Payload["variant"].(string); !ok || v != "split" {
 		t.Errorf("expected payload variant 'split', got %v", b1Fetched.Payload["variant"])
+	}
+
+	// 7. Test SaveArticle HTML Sanitization
+	art := models.ArticleItem{
+		ID:          "sanitized-art-1",
+		Title:       "XSS Check",
+		Slug:        "xss-check",
+		Content:     `<h2>Title</h2><p>Body</p><figure><figcaption>Cap</figcaption></figure><a href="https://example.com">Link</a><a href="javascript:alert(1)">Bad</a><script>alert(1)</script><img src="x" onerror="alert(2)"/>`,
+		IsPublished: true,
+	}
+	if err := repo.SaveArticle(ctx, art); err != nil {
+		t.Fatalf("SaveArticle failed: %v", err)
+	}
+	savedArt, err := repo.GetArticleByID(ctx, art.ID)
+	if err != nil {
+		t.Fatalf("GetArticleByID failed: %v", err)
+	}
+	if strings.Contains(savedArt.Content, "<script") || strings.Contains(savedArt.Content, "onerror") || strings.Contains(savedArt.Content, "javascript:") {
+		t.Errorf("expected dangerous HTML/scripts stripped, got: %s", savedArt.Content)
+	}
+	for _, keep := range []string{"<h2>Title</h2>", "<p>Body</p>", "<figure><figcaption>Cap</figcaption></figure>", `href="https://example.com"`} {
+		if !strings.Contains(savedArt.Content, keep) {
+			t.Errorf("expected safe HTML %q preserved, got: %s", keep, savedArt.Content)
+		}
 	}
 }
 

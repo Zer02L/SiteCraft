@@ -21,10 +21,16 @@ type Bus interface {
 	Publish(ctx context.Context, event Event)
 }
 
+type subscriber struct {
+	id      uint64
+	handler Handler
+}
+
 // MemoryBus is a thread-safe in-memory Event Bus.
 type MemoryBus struct {
 	mu       sync.RWMutex
-	handlers map[string][]Handler
+	nextID   uint64
+	handlers map[string][]subscriber
 	wg       sync.WaitGroup
 }
 
@@ -44,15 +50,43 @@ func Default() *MemoryBus {
 // NewMemoryBus creates a new in-memory event bus.
 func NewMemoryBus() *MemoryBus {
 	return &MemoryBus{
-		handlers: make(map[string][]Handler),
+		handlers: make(map[string][]subscriber),
 	}
 }
 
 // Subscribe registers an event handler for a specific event name.
 func (b *MemoryBus) Subscribe(eventName string, handler Handler) {
+	_ = b.SubscribeCancelable(eventName, handler)
+}
+
+// SubscribeCancelable registers an event handler and returns a function that removes it cleanly.
+func (b *MemoryBus) SubscribeCancelable(eventName string, handler Handler) func() {
 	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.handlers[eventName] = append(b.handlers[eventName], handler)
+	b.nextID++
+	subID := b.nextID
+	b.handlers[eventName] = append(b.handlers[eventName], subscriber{
+		id:      subID,
+		handler: handler,
+	})
+	b.mu.Unlock()
+
+	var unsubOnce sync.Once
+	return func() {
+		unsubOnce.Do(func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			subs := b.handlers[eventName]
+			for i, s := range subs {
+				if s.id == subID {
+					b.handlers[eventName] = append(subs[:i], subs[i+1:]...)
+					break
+				}
+			}
+			if len(b.handlers[eventName]) == 0 {
+				delete(b.handlers, eventName)
+			}
+		})
+	}
 }
 
 // Publish distributes the event asynchronously to all subscribed handlers.
@@ -60,17 +94,17 @@ func (b *MemoryBus) Subscribe(eventName string, handler Handler) {
 // given a 15-second execution budget, and tracked via WaitGroup for graceful shutdown.
 func (b *MemoryBus) Publish(ctx context.Context, event Event) {
 	b.mu.RLock()
-	handlers := append([]Handler(nil), b.handlers[event.EventName()]...)
+	subs := append([]subscriber(nil), b.handlers[event.EventName()]...)
 	b.mu.RUnlock()
 
-	if len(handlers) == 0 {
+	if len(subs) == 0 {
 		return
 	}
 
 	asyncCtx := context.WithoutCancel(ctx)
 
-	for _, h := range handlers {
-		handler := h
+	for _, s := range subs {
+		handler := s.handler
 		b.wg.Add(1)
 		go func() {
 			defer b.wg.Done()
@@ -105,4 +139,3 @@ func (b *MemoryBus) Shutdown(ctx context.Context) error {
 		return ctx.Err()
 	}
 }
-

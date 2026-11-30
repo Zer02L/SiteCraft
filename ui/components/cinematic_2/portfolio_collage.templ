@@ -38,7 +38,11 @@ templ PortfolioCollage(props CollageProps) {
 
 				// Адаптивный угол наклона: 6° на смартфонах, 9° на планшетах, 12° на десктопах
 				this.updateRotation();
-				window.addEventListener('resize', () => this.updateRotation(), { passive: true });
+				let ro = null;
+				if ('ResizeObserver' in window) {
+					ro = new ResizeObserver(() => this.updateRotation());
+					ro.observe(document.documentElement);
+				}
 
 				this.$nextTick(() => {
 					this.tracks = [this.$refs.track0, this.$refs.track1, this.$refs.track2].filter(Boolean);
@@ -63,6 +67,7 @@ templ PortfolioCollage(props CollageProps) {
 						if (this.animId) cancelAnimationFrame(this.animId);
 						window.removeEventListener('scroll', scrollHandler);
 						if (this.obs) this.obs.disconnect();
+						if (ro) ro.disconnect();
 					});
 				}
 			},

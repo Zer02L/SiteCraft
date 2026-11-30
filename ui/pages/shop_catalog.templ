@@ -101,14 +101,14 @@ templ ShopCatalog(settings models.SiteSettings, content models.SiteContent, serv
 				</div>
 
 				<!-- Модальное окно чекаута -->
-				<div
-					x-show="checkoutModalOpen"
-					x-cloak
-					class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-fade-in"
+				<dialog
+					x-effect="if (checkoutModalOpen) { if (!$el.open) $el.showModal(); } else { if ($el.open) $el.close(); }"
+					@close="checkoutModalOpen = false"
+					@click="if ($event.target === $el) $el.close()"
+					class="sc-dialog p-4 bg-transparent border-0 max-w-md w-full"
 				>
 					<div
-						@click.away="checkoutModalOpen = false"
-						class="bg-surface rounded-3xl max-w-md w-full p-6 shadow-2xl border border-content/10 overflow-y-auto max-h-[90vh] animate-scale-in"
+						class="bg-surface rounded-3xl w-full p-6 shadow-2xl border border-content/10 overflow-y-auto max-h-[90vh]"
 					>
 						<div class="flex items-center justify-between pb-3 border-b border-content/10">
 							<h3 class="font-serif-title font-bold text-lg text-content">Оформление заказа</h3>
@@ -195,7 +195,7 @@ templ ShopCatalog(settings models.SiteSettings, content models.SiteContent, serv
 							</button>
 						</form>
 					</div>
-				</div>
+				</dialog>
 			</div>
 		</main>
 

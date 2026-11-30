@@ -16,7 +16,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 				if showTrash && len(trashArticles) > 0 {
 					<button
 						type="button"
-						hx-post="/client/articles/trash/empty"
+						hx-post="/admin/articles/trash/empty"
 						hx-target="#admin-tab-content"
 						hx-swap="innerHTML"
 						hx-confirm="Вы уверены, что хотите окончательно очистить корзину? Все удалённые статьи будут стёрты навсегда."
@@ -30,7 +30,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 				}
 				<button
 					type="button"
-					hx-get="/client/articles/new"
+					hx-get="/admin/articles/new"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					class="px-3.5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
@@ -47,7 +47,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 		<div class="inline-flex items-center p-1 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium">
 			<button
 				type="button"
-				hx-get="/client/tab/articles?view=all"
+				hx-get="/admin/tab/articles?view=all"
 				hx-target="#admin-tab-content"
 				hx-swap="innerHTML"
 				class={ "px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 cursor-pointer",
@@ -62,7 +62,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 
 			<button
 				type="button"
-				hx-get="/client/tab/articles?view=trash"
+				hx-get="/admin/tab/articles?view=trash"
 				hx-target="#admin-tab-content"
 				hx-swap="innerHTML"
 				class={ "px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer",
@@ -124,7 +124,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 											<div class="inline-flex items-center gap-1.5">
 												<button
 													type="button"
-													hx-post={ "/client/articles/restore/" + a.ID }
+													hx-post={ "/admin/articles/restore/" + a.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-success bg-admin-success-muted border border-admin-success-border hover:bg-admin-success/20 transition-colors cursor-pointer"
@@ -133,7 +133,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 												</button>
 												<button
 													type="button"
-													hx-delete={ "/client/articles/permanent/" + a.ID }
+													hx-delete={ "/admin/articles/permanent/" + a.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													hx-confirm={ "Окончательно удалить «" + a.Title + "»? Это действие нельзя отменить." }
@@ -157,7 +157,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 					<p class="text-xs text-admin-content-muted max-w-sm mx-auto mb-4">Создайте первую экспертную публикацию для корпоративного блога.</p>
 					<button
 						type="button"
-						hx-get="/client/articles/new"
+						hx-get="/admin/articles/new"
 						hx-target="#admin-tab-content"
 						hx-swap="innerHTML"
 						class="px-3.5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition-colors cursor-pointer"
@@ -232,7 +232,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 											<div class="inline-flex items-center gap-1.5 justify-end">
 												<button
 													type="button"
-													hx-post={ "/client/articles/toggle/" + a.ID }
+													hx-post={ "/admin/articles/toggle/" + a.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class={ "px-2 py-1 rounded-md text-xs font-medium border cursor-pointer transition-colors",
@@ -248,7 +248,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 
 												<button
 													type="button"
-													hx-get={ "/client/articles/edit/" + a.ID }
+													hx-get={ "/admin/articles/edit/" + a.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-accent bg-admin-accent-muted border border-admin-accent-border hover:bg-admin-accent/20 transition-colors cursor-pointer"
@@ -285,7 +285,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 
 												<button
 													type="button"
-													hx-post={ "/client/articles/trash/" + a.ID }
+													hx-post={ "/admin/articles/trash/" + a.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													hx-confirm={ "Переместить статью «" + a.Title + "» в корзину?" }

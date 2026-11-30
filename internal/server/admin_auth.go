@@ -1,13 +1,74 @@
 package server
 
 import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/base64"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
+	"unicode/utf8"
 
 	"sitecraft/internal/auth"
+	"sitecraft/internal/models"
 	"sitecraft/ui/pages"
 )
+
+func isProductionEnv() bool {
+	return strings.EqualFold(os.Getenv("APP_ENV"), "production") ||
+		strings.EqualFold(os.Getenv("SITECRAFT_ENV"), "production")
+}
+
+func (s *Server) initBootstrapAdminPassword() {
+	if !isProductionEnv() {
+		return
+	}
+	settings, _ := s.Repo.GetSiteSettings(context.Background())
+	if settings.ClientAdminPasswordHash != "" || settings.ClientAdminPassword != "" {
+		return
+	}
+	if strings.TrimSpace(os.Getenv("ADMIN_PASSWORD")) != "" {
+		return
+	}
+
+	raw := make([]byte, 18)
+	if _, err := rand.Read(raw); err != nil {
+		slog.Error("failed to generate one-time bootstrap admin password", "error", err)
+		return
+	}
+	oneTime := base64.RawURLEncoding.EncodeToString(raw)
+	hash, err := auth.HashPassword(oneTime)
+	if err != nil {
+		slog.Error("failed to hash one-time bootstrap admin password", "error", err)
+		return
+	}
+	s.bootstrapAdminPasswordHash = hash
+	slog.Warn("ADMIN_PASSWORD not set in production; generated one-time bootstrap password (change immediately in Security tab)", "bootstrap_password", oneTime)
+}
+
+func (s *Server) verifyAdminPassword(settings models.SiteSettings, password string) bool {
+	if password == "" {
+		return false
+	}
+	if settings.ClientAdminPasswordHash != "" {
+		return auth.CheckPassword(password, settings.ClientAdminPasswordHash)
+	}
+	if settings.ClientAdminPassword != "" {
+		return subtle.ConstantTimeCompare([]byte(password), []byte(settings.ClientAdminPassword)) == 1
+	}
+	if envPass := strings.TrimSpace(os.Getenv("ADMIN_PASSWORD")); envPass != "" {
+		return subtle.ConstantTimeCompare([]byte(password), []byte(envPass)) == 1
+	}
+	if s.bootstrapAdminPasswordHash != "" {
+		return auth.CheckPassword(password, s.bootstrapAdminPasswordHash)
+	}
+	if !isProductionEnv() {
+		return subtle.ConstantTimeCompare([]byte(password), []byte("admin123")) == 1
+	}
+	return false
+}
 
 // HandleAdminLoginPage renders admin login screen.
 func (s *Server) HandleAdminLoginPage(w http.ResponseWriter, r *http.Request) {
@@ -26,20 +87,13 @@ func (s *Server) HandleAdminLoginPage(w http.ResponseWriter, r *http.Request) {
 // HandleAdminLogin authenticates administrator.
 func (s *Server) HandleAdminLogin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	password := strings.TrimSpace(r.FormValue("password"))
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
-
-	authenticated := false
-	if settings.ClientAdminPasswordHash != "" {
-		authenticated = auth.CheckPassword(password, settings.ClientAdminPasswordHash)
-	} else if settings.ClientAdminPassword != "" {
-		authenticated = (password == settings.ClientAdminPassword)
-	} else {
-		// Default password if not configured
-		authenticated = (password == "admin" || password == "sitecraft" || password == "admin123")
-	}
+	authenticated := s.verifyAdminPassword(settings, password)
 
 	if !authenticated {
 		s.SessionMgr.Put(ctx, auth.SessionKeyFlashError, "Неверный пароль доступа")
@@ -47,8 +101,17 @@ func (s *Server) HandleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Auto-migrate legacy plaintext admin password to bcrypt hash on successful login.
+	if settings.ClientAdminPassword != "" && settings.ClientAdminPasswordHash == "" {
+		if hash, err := auth.HashPassword(password); err == nil {
+			settings.ClientAdminPasswordHash = hash
+			settings.ClientAdminPassword = ""
+			_ = s.Repo.UpsertSiteSettings(ctx, settings)
+		}
+	}
+
 	_ = auth.SetAdminSession(ctx, s.SessionMgr, "admin@sitecraft.local")
-	slog.Info("Admin logged in successfully", "ip", r.RemoteAddr)
+	slog.Info("Admin logged in successfully", "ip", extractClientIP(r))
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
@@ -61,7 +124,9 @@ func (s *Server) HandleAdminLogout(w http.ResponseWriter, r *http.Request) {
 // HandleAdminChangePassword updates the administrator password and returns ClientSecurityTab.
 func (s *Server) HandleAdminChangePassword(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	currentPass := strings.TrimSpace(r.FormValue("current_password"))
 	newPass := strings.TrimSpace(r.FormValue("new_password"))
 	confirmPass := strings.TrimSpace(r.FormValue("confirm_password"))
@@ -69,24 +134,16 @@ func (s *Server) HandleAdminChangePassword(w http.ResponseWriter, r *http.Reques
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 
 	var msg, errMsg string
-	if currentPass != "" {
-		validCurrent := false
-		if settings.ClientAdminPasswordHash != "" {
-			validCurrent = auth.CheckPassword(currentPass, settings.ClientAdminPasswordHash)
-		} else if settings.ClientAdminPassword != "" {
-			validCurrent = (currentPass == settings.ClientAdminPassword)
-		} else {
-			validCurrent = (currentPass == "admin" || currentPass == "sitecraft" || currentPass == "admin123")
-		}
-		if !validCurrent {
-			errMsg = "Текущий пароль указан неверно."
-		}
+	if currentPass == "" {
+		errMsg = "Введите текущий пароль."
+	} else if !s.verifyAdminPassword(settings, currentPass) {
+		errMsg = "Текущий пароль указан неверно."
 	}
 
-	if errMsg == "" && len(newPass) < 8 {
+	if errMsg == "" && utf8.RuneCountInString(newPass) < 8 {
 		errMsg = "Новый пароль должен содержать не менее 8 символов."
 	}
-	if errMsg == "" && confirmPass != "" && confirmPass != newPass {
+	if errMsg == "" && confirmPass != newPass {
 		errMsg = "Новые пароли не совпадают."
 	}
 
@@ -100,8 +157,9 @@ func (s *Server) HandleAdminChangePassword(w http.ResponseWriter, r *http.Reques
 			if err := s.Repo.UpsertSiteSettings(ctx, settings); err != nil {
 				errMsg = "Ошибка сохранения пароля."
 			} else {
+				s.bootstrapAdminPasswordHash = ""
 				msg = "Пароль доступа успешно обновлён."
-				w.Header().Set("HX-Trigger-After-Settle", `{"adminToast":{"message":"Пароль обновлён","tone":"success"}}`)
+				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Пароль обновлён","tone":"success"}}`)
 			}
 		}
 	}

@@ -207,7 +207,7 @@ func (r *Repository) SwapPageBlockOrder(ctx context.Context, id1 string, order1 
 	}
 	defer tx.Rollback()
 
-	qtx := r.queries.WithTx(tx)
+	qtx := r.queries.WithTxAware(tx)
 	if err := qtx.UpdatePageBlockOrder(ctx, db.UpdatePageBlockOrderParams{
 		ID:         id1,
 		OrderIndex: order2,

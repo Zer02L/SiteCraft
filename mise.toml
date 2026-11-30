@@ -113,7 +113,9 @@ typos
 golangci-lint run ./...
 govulncheck ./...
 mermaid-check README.md FLEET_ARCHITECTURE.md
-heavy -- go test ./...
+agnix validate .
+python3 .agents/skills/modern-web-guidance/scripts/modern_web_lint.py ui/
+heavy -- go test -race ./...
 ./scripts/lint-tokens.sh
 echo '==> All Quality Gates (Levels 1 + 2 + 3) passed successfully.'
 """
@@ -121,7 +123,7 @@ echo '==> All Quality Gates (Levels 1 + 2 + 3) passed successfully.'
 [tasks."check:clean"]
 description = "Проверить отсутствие незакоммиченных сгенерированных файлов"
 depends = ["check"]
-run = "git diff --exit-code ui/assets/styles.css ui/assets/admin.css ui/*_templ.go"
+run = "git diff --exit-code ui/assets/styles.css ui/assets/admin.css ':(glob)ui/**/*_templ.go'"
 
 # --- Container Tasks (Podman Rootless OCI) ---
 

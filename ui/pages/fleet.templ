@@ -4,6 +4,7 @@ package pages
 
 import (
 	"fmt"
+	"sitecraft/internal/auth"
 	"sitecraft/internal/models"
 	"sitecraft/ui/layouts"
 
@@ -37,12 +38,15 @@ templ FleetDashboardPage(settings models.SiteSettings, sites []models.FleetSite,
 							@icons.ArrowLeft(templ.Attributes{"class": "w-4 h-4"})
 							<span>В клиентский кабинет</span>
 						</a>
-						<a
-							href="/client/logout"
-							class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition"
-						>
-							Выход
-						</a>
+						<form method="POST" action="/admin/logout" class="inline">
+							<input type="hidden" name="csrf_token" value={ auth.CSRFTokenFromContext(ctx) }/>
+							<button
+								type="submit"
+								class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition cursor-pointer"
+							>
+								Выход
+							</button>
+						</form>
 					</div>
 				</div>
 			</header>
@@ -146,20 +150,14 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 		</div>
 
 		<!-- Модальное окно создания сайта -->
-		<div
-			x-show="createModal"
-			x-transition:enter="transition ease-out duration-200"
-			x-transition:enter-start="opacity-0"
-			x-transition:enter-end="opacity-100"
-			x-transition:leave="transition ease-in duration-150"
-			x-transition:leave-start="opacity-100"
-			x-transition:leave-end="opacity-0"
-			class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
-			style="display: none;"
+		<dialog
+			x-effect="if (createModal) { if (!$el.open) $el.showModal(); } else { if ($el.open) $el.close(); }"
+			@close="createModal = false"
+			@click="if ($event.target === $el) $el.close()"
+			class="sc-dialog p-4 bg-transparent border-0 max-w-md w-full"
 		>
 			<div
-				x-on:click.outside="createModal = false"
-				class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative"
+				class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative"
 			>
 				<button
 					type="button"
@@ -239,7 +237,7 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 					</div>
 				</form>
 			</div>
-		</div>
+		</dialog>
 	</div>
 }
 

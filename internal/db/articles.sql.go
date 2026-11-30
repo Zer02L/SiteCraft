@@ -253,13 +253,83 @@ func (q *Queries) ListPublishedArticles(ctx context.Context) ([]Article, error) 
 const softDeleteArticle = `-- name: SoftDeleteArticle :exec
 UPDATE articles
 SET is_deleted = 1,
-    deleted_at = CURRENT_TIMESTAMP,
+    deleted_at = CAST(CURRENT_TIMESTAMP AS TEXT),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?
 `
 
 func (q *Queries) SoftDeleteArticle(ctx context.Context, id string) error {
 	_, err := q.db.ExecContext(ctx, softDeleteArticle, id)
+	return err
+}
+
+const listDeletedArticles = `-- name: ListDeletedArticles :many
+SELECT id, title, slug, excerpt, content, cover_image, author_name, published_at, is_published, is_deleted, deleted_at, views_count, seo_title, seo_description, tags, created_at, updated_at FROM articles
+WHERE is_deleted = 1
+ORDER BY deleted_at DESC, updated_at DESC
+`
+
+func (q *Queries) ListDeletedArticles(ctx context.Context) ([]Article, error) {
+	rows, err := q.db.QueryContext(ctx, listDeletedArticles)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Article{}
+	for rows.Next() {
+		var i Article
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Slug,
+			&i.Excerpt,
+			&i.Content,
+			&i.CoverImage,
+			&i.AuthorName,
+			&i.PublishedAt,
+			&i.IsPublished,
+			&i.IsDeleted,
+			&i.DeletedAt,
+			&i.ViewsCount,
+			&i.SeoTitle,
+			&i.SeoDescription,
+			&i.Tags,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const restoreArticle = `-- name: RestoreArticle :exec
+UPDATE articles
+SET is_deleted = 0,
+    deleted_at = '',
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+func (q *Queries) RestoreArticle(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, restoreArticle, id)
+	return err
+}
+
+const purgeDeletedArticles = `-- name: PurgeDeletedArticles :exec
+DELETE FROM articles
+WHERE is_deleted = 1
+`
+
+func (q *Queries) PurgeDeletedArticles(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, purgeDeletedArticles)
 	return err
 }
 

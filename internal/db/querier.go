@@ -33,6 +33,7 @@ type Querier interface {
 	DeletePageBlock(ctx context.Context, id string) error
 	DeleteRedirect(ctx context.Context, id string) error
 	DeleteRedirectBySource(ctx context.Context, sourcePath string) error
+	DeleteReview(ctx context.Context, id string) error
 	DeleteService(ctx context.Context, id string) error
 	GetArticleByID(ctx context.Context, id string) (Article, error)
 	GetArticleBySlug(ctx context.Context, slug string) (Article, error)
@@ -57,6 +58,8 @@ type Querier interface {
 	ListBranches(ctx context.Context) ([]Branch, error)
 	ListChatMessagesBySession(ctx context.Context, sessionID string) ([]ChatMessage, error)
 	ListCoupons(ctx context.Context) ([]Coupon, error)
+	ListDeletedArticles(ctx context.Context) ([]Article, error)
+	ListDeletedServices(ctx context.Context) ([]Service, error)
 	ListLeads(ctx context.Context) ([]Lead, error)
 	ListLeadsPaged(ctx context.Context, arg ListLeadsPagedParams) ([]Lead, error)
 	ListOrders(ctx context.Context) ([]ServiceOrder, error)
@@ -69,8 +72,13 @@ type Querier interface {
 	ListReviews(ctx context.Context) ([]Review, error)
 	ListServices(ctx context.Context) ([]Service, error)
 	ListVacancies(ctx context.Context) ([]Vacancy, error)
+	PurgeDeletedArticles(ctx context.Context) error
+	PurgeDeletedServices(ctx context.Context) error
+	RestoreArticle(ctx context.Context, id string) error
+	RestoreService(ctx context.Context, id string) error
 	SoftDeleteArticle(ctx context.Context, id string) error
 	SoftDeleteService(ctx context.Context, id string) error
+	ToggleReview(ctx context.Context, id string) error
 	UpdateArticle(ctx context.Context, arg UpdateArticleParams) (Article, error)
 	UpdateLeadStatus(ctx context.Context, arg UpdateLeadStatusParams) (Lead, error)
 	UpdateOrderPayment(ctx context.Context, arg UpdateOrderPaymentParams) (ServiceOrder, error)
@@ -79,6 +87,8 @@ type Querier interface {
 	UpdatePageBlock(ctx context.Context, arg UpdatePageBlockParams) (PageBlock, error)
 	UpdatePageBlockOrder(ctx context.Context, arg UpdatePageBlockOrderParams) error
 	UpdateService(ctx context.Context, arg UpdateServiceParams) (Service, error)
+	UpdateServiceOrder(ctx context.Context, arg UpdateServiceOrderParams) error
+	UpdateSiteTheme(ctx context.Context, theme string) error
 	UpsertRedirect(ctx context.Context, arg UpsertRedirectParams) (Redirect, error)
 	UpsertSiteContent(ctx context.Context, arg UpsertSiteContentParams) (SiteContent, error)
 	UpsertSiteSettings(ctx context.Context, arg UpsertSiteSettingsParams) (SiteSetting, error)

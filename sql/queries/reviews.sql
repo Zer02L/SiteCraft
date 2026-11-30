@@ -20,3 +20,12 @@ UPDATE reviews
 SET is_published = 1
 WHERE id = ?
 RETURNING *;
+
+-- name: ToggleReview :exec
+UPDATE reviews
+SET is_published = CASE WHEN is_published = 1 THEN 0 ELSE 1 END
+WHERE id = ?;
+
+-- name: DeleteReview :exec
+DELETE FROM reviews
+WHERE id = ?;

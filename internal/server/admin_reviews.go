@@ -12,7 +12,7 @@ import (
 
 func (s *Server) HandleAdminTabReviews(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	reviews, _ := s.Repo.GetReviews(ctx)
+	reviews, _ := s.Repo.GetAllReviews(ctx)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.ClientReviewsTab(reviews).Render(ctx, w)
 }

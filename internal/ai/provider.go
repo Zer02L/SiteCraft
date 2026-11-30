@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -157,27 +158,98 @@ func GetPreset(id string) ProviderPreset {
 	return Presets[0] // fallback to OpenAI
 }
 
-// buildHTTPClient creates an http.Client configured with optional proxy and timeout.
-func buildHTTPClient(proxyURL string, timeout time.Duration) *http.Client {
-	if timeout == 0 {
-		timeout = 60 * time.Second
-	}
-	transport := &http.Transport{
-		MaxIdleConns:        100,
-		MaxIdleConnsPerHost: 20,
-		IdleConnTimeout:     90 * time.Second,
-	}
+const maxHTTPClientCache = 32
 
-	if proxyURL != "" {
-		if parsed, err := url.Parse(proxyURL); err == nil {
-			transport.Proxy = http.ProxyURL(parsed)
+type httpClientCacheKey struct {
+	proxyURL string
+	timeout  time.Duration
+}
+
+var (
+	httpClientPoolMu  sync.RWMutex
+	httpTransportPool = make(map[string]*http.Transport)
+	httpClientPool    = make(map[httpClientCacheKey]*http.Client)
+)
+
+// ClearHTTPClientCache resets cached AI HTTP clients and transports (primarily for tests).
+func ClearHTTPClientCache() {
+	httpClientPoolMu.Lock()
+	clear(httpTransportPool)
+	clear(httpClientPool)
+	httpClientPoolMu.Unlock()
+	clearGigaChatHTTPClientCache()
+}
+
+func isPooledHTTPClient(client *http.Client) bool {
+	if client == nil {
+		return false
+	}
+	key := httpClientCacheKey{timeout: client.Timeout}
+	httpClientPoolMu.RLock()
+	defer httpClientPoolMu.RUnlock()
+	if cached, ok := httpClientPool[key]; ok && cached == client {
+		return true
+	}
+	for _, cached := range httpClientPool {
+		if cached == client {
+			return true
 		}
 	}
+	return false
+}
 
-	return &http.Client{
+// buildHTTPClient returns a pooled http.Client (sharing http.Transport per proxyURL)
+// so repeated GetAIProvider/NewProvider calls reuse keep-alive connection pools.
+func buildHTTPClient(proxyURL string, timeout time.Duration) *http.Client {
+	proxyURL = strings.TrimSpace(proxyURL)
+	if timeout <= 0 {
+		timeout = 60 * time.Second
+	}
+	key := httpClientCacheKey{proxyURL: proxyURL, timeout: timeout}
+
+	httpClientPoolMu.RLock()
+	if cached, ok := httpClientPool[key]; ok {
+		httpClientPoolMu.RUnlock()
+		return cached
+	}
+	httpClientPoolMu.RUnlock()
+
+	httpClientPoolMu.Lock()
+	defer httpClientPoolMu.Unlock()
+
+	if cached, ok := httpClientPool[key]; ok {
+		return cached
+	}
+
+	if len(httpClientPool) >= maxHTTPClientCache {
+		clear(httpClientPool)
+		clear(httpTransportPool)
+	}
+
+	transport, ok := httpTransportPool[proxyURL]
+	if !ok {
+		transport = &http.Transport{
+			MaxIdleConns:          100,
+			MaxIdleConnsPerHost:   20,
+			IdleConnTimeout:       90 * time.Second,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ExpectContinueTimeout: 1 * time.Second,
+			ForceAttemptHTTP2:     true,
+		}
+		if proxyURL != "" {
+			if parsed, err := url.Parse(proxyURL); err == nil {
+				transport.Proxy = http.ProxyURL(parsed)
+			}
+		}
+		httpTransportPool[proxyURL] = transport
+	}
+
+	client := &http.Client{
 		Timeout:   timeout,
 		Transport: transport,
 	}
+	httpClientPool[key] = client
+	return client
 }
 
 // NewProvider instantiates the appropriate LLMProvider implementation according to config.

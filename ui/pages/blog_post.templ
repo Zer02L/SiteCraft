@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"sitecraft/internal/data"
 	"sitecraft/internal/models"
 	"sitecraft/ui/components"
 	"sitecraft/ui/components/base"
@@ -73,7 +74,7 @@ templ BlogPost(settings models.SiteSettings, content models.SiteContent, article
 				<!-- Содержимое статьи -->
 				<div class="bg-surface rounded-2xl p-6 sm:p-10 border border-content/10 shadow-sm">
 					<div class="article-content max-w-none text-content text-base leading-relaxed space-y-4">
-						@templ.Raw(article.Content)
+						@templ.Raw(data.SanitizeArticleHTML(article.Content))
 					</div>
 
 					<!-- Баннер консультации / записи внутри статьи (CTA) -->

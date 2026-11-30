@@ -55,7 +55,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 
 				<button
 					type="button"
-					hx-get="/client/tab/articles"
+					hx-get="/admin/tab/articles"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					@click="$dispatch('exit-focus-mode')"
@@ -67,7 +67,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 		</div>
 
 		<form
-			hx-post="/client/articles/save"
+			hx-post="/admin/articles/save"
 			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
 			@htmx:after-request="$dispatch('exit-focus-mode')"
@@ -393,6 +393,36 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 								{ "+" + suggested }
 							</button>
 						}
+					</div>
+				</div>
+
+				<!-- Блок 5: SEO-метаданные -->
+				<div class="bg-admin-surface border border-admin-border rounded-xl p-4 space-y-3">
+					<span class="block text-xs font-semibold text-admin-content">SEO-метаданные</span>
+					<div>
+						<label for="article-seo-title-input" class="block text-xs font-medium text-admin-content-muted mb-1.5">
+							SEO-заголовок (Title)
+						</label>
+						<input
+							id="article-seo-title-input"
+							type="text"
+							name="seo_title"
+							value={ article.SEOTitle }
+							placeholder="По умолчанию равен заголовку статьи"
+							class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+						/>
+					</div>
+					<div>
+						<label for="article-seo-description-input" class="block text-xs font-medium text-admin-content-muted mb-1.5">
+							SEO-описание (Description)
+						</label>
+						<textarea
+							id="article-seo-description-input"
+							name="seo_description"
+							rows="2"
+							placeholder="По умолчанию равен краткому анонсу"
+							class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+						>{ article.SEODescription }</textarea>
 					</div>
 				</div>
 			</div>

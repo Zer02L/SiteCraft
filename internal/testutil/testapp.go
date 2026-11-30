@@ -6,8 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
+	"sitecraft/internal/auth"
 	"sitecraft/internal/data"
 	"sitecraft/internal/db"
+
+	"github.com/alexedwards/scs/v2"
 )
 
 // NewTestRepo creates an isolated SQLite DB in a temp directory with all migrations applied.
@@ -24,4 +27,15 @@ func NewTestRepo(t *testing.T) (*data.Repository, *sql.DB, *db.Queries) {
 	})
 	repo := data.NewRepository(sqlDB, queries)
 	return repo, sqlDB, queries
+}
+
+// NewTestSessionManager creates an SCS session manager backed by SQLStore
+// and registers t.Cleanup to stop its background cleanup goroutine.
+func NewTestSessionManager(t *testing.T, sqlDB *sql.DB) *scs.SessionManager {
+	t.Helper()
+	sm := auth.NewSessionManager(sqlDB, false)
+	t.Cleanup(func() {
+		auth.CloseSessionManager(sm)
+	})
+	return sm
 }

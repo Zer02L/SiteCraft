@@ -39,7 +39,9 @@ templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
 		x-data={ fmt.Sprintf("adminBlocksEditor(%s)", initialBlocksConfig(settings)) }
 		class="flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg"
 	>
-		<!-- Standalone Admin Blocks Editor script (Zero CDN) -->
+		<!-- Standalone Admin Blocks Editor scripts (Zero CDN) -->
+		<script src="/assets/js/admin-oklch-guard.js"></script>
+		<script src="/assets/js/admin-palette-extractor.js"></script>
 		<script src="/assets/js/admin-blocks-editor.js"></script>
 
 		<!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->

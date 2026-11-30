@@ -188,6 +188,15 @@ func (r *Repository) UpsertSiteSettings(ctx context.Context, s models.SiteSettin
 	return nil
 }
 
+// UpdateSiteTheme updates the theme across site_settings and invalidates cache.
+func (r *Repository) UpdateSiteTheme(ctx context.Context, theme string) error {
+	if err := r.queries.UpdateSiteTheme(ctx, theme); err != nil {
+		return err
+	}
+	r.Cache().InvalidateSettings()
+	return nil
+}
+
 // GetSiteContent retrieves content from cache or database.
 func (r *Repository) GetSiteContent(ctx context.Context) (models.SiteContent, error) {
 	c := r.Cache()

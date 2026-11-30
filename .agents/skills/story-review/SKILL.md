@@ -9,7 +9,7 @@ description: Evaluates scrollytelling narrative flow, Zero-GSAP cinematic animat
 
 ## Стандарты анимаций SiteCraft:
 1. **Zero-GSAP / Controlled WebGL Runtime:** никаких тяжелых внешних библиотек в глобальном бандле страницы (GSAP, ScrollTrigger, глобальный Three.js в `<head>`). Анимации строятся на чистом CSS, аппаратных свойствах (`transform`, `opacity`), легковесном Motion One (~3.8 KB), нативном `IntersectionObserver` или OGL WebGL (~39 KB). Three.js допускается ИСКЛЮЧИТЕЛЬНО как изолированный ленивый модуль (`import()`) для специализированных PBR/glTF конфигураторов при соблюдении рендеринга по требованию и очистки ресурсов (`dispose()`) по событиям HTMX.
-2. **Готовые кинематографические модули:** при необходимости используй 31 готовый компонент из каталога [`ui/components/cinematic/`](../../ui/components/cinematic/README.md) (`sticky_stack`, `text_mask`, `zoom_parallax`, `curtain_reveal`, `odometer` и др.).
+2. **Готовые кинематографические модули:** при необходимости используй 31 готовый компонент из каталога [`ui/components/cinematic/`](../../../ui/components/cinematic/README.md) (`sticky_stack`, `text_mask`, `zoom_parallax`, `curtain_reveal`, `odometer` и др.).
 3. **Совместимость с HTMX:** анимации не должны ломаться при динамических свопах страниц (`htmx:afterSwap`, совместимость с `hx-alpine-compat`).
 
 ---
@@ -17,7 +17,7 @@ description: Evaluates scrollytelling narrative flow, Zero-GSAP cinematic animat
 ## Чек-лист проверки:
 
 ### 1. Синхронизация со сценарием (`brief.md` / `presets/*.json`):
-- Сверь последовательность секций с [brief.md](../../brief.md) или нишевым пресетом в `presets/`.
+- Сверь последовательность секций с `brief.md` или нишевым пресетом в `presets/`.
 - Каждый смысловой блок (Screen 1 Hero → Screen 2 Проблема → Screen 3 Таймлайн → Screen 4 Метрики → Screen 5 CTA) должен активироваться своевременно, удерживая внимание пользователя.
 - Заголовки и офферы должны считываться до того, как скролл уведет пользователя дальше.
 
@@ -31,7 +31,7 @@ description: Evaluates scrollytelling narrative flow, Zero-GSAP cinematic animat
 
 ### 3. Доступность (a11y & Reduced Motion):
 - **Системный флаг:** Проверь поведение при эмуляции `@media (prefers-reduced-motion: reduce)`. Все непрерывные движения, параллакс и зум должны останавливаться, заменяясь на статичный вид или деликатный fade-in.
-- **ГОСТ Панель доступности:** Проверь поведение при включении режима `body.a11y-mode` через [a11y_bar.templ](../../ui/components/a11y_bar.templ). Все декоративные эффекты должны быть отключены.
+- **ГОСТ Панель доступности:** Проверь поведение при включении режима `body.a11y-mode` через [a11y_bar.templ](../../../ui/components/a11y_bar.templ). Все декоративные эффекты должны быть отключены.
 
 ### 4. Визуальный баланс и когнитивная нагрузка:
 - Фоновые частицы, градиентные орбы и кинетический текст не должны перетягивать внимание с конверсионных кнопок и ценников.

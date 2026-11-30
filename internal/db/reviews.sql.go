@@ -155,3 +155,24 @@ func (q *Queries) ListReviews(ctx context.Context) ([]Review, error) {
 	}
 	return items, nil
 }
+
+const toggleReview = `-- name: ToggleReview :exec
+UPDATE reviews
+SET is_published = CASE WHEN is_published = 1 THEN 0 ELSE 1 END
+WHERE id = ?
+`
+
+func (q *Queries) ToggleReview(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, toggleReview, id)
+	return err
+}
+
+const deleteReview = `-- name: DeleteReview :exec
+DELETE FROM reviews
+WHERE id = ?
+`
+
+func (q *Queries) DeleteReview(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteReview, id)
+	return err
+}

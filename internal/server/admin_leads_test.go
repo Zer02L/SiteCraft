@@ -32,9 +32,11 @@ func TestAdminUpdateLeadStatusReturnsContentOnly(t *testing.T) {
 		t.Fatalf("CreateLead failed: %v", err)
 	}
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
 	form := url.Values{"status": {"в обработке"}}
 	req := httptest.NewRequest(http.MethodPost, "/admin/leads/"+lead.ID+"/status", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(req, csrfCookie, csrfToken)
 	req = req.WithContext(ctx)
 	w := httptest.NewRecorder()
 	srv.Router.ServeHTTP(w, req)

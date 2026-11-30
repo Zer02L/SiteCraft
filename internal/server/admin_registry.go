@@ -144,7 +144,7 @@ func (s *Server) initAdminModules() {
 		Title: "Услуги и цены",
 		Order: 30,
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			services, err := s.Repo.GetServices(ctx)
+			services, err := s.Repo.GetAllServices(ctx)
 			if err != nil {
 				return 0, ""
 			}
@@ -162,7 +162,7 @@ func (s *Server) initAdminModules() {
 			return st.EnableBlog
 		},
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			articles, err := s.Repo.GetArticles(ctx)
+			articles, err := s.Repo.GetAllArticles(ctx)
 			if err != nil {
 				return 0, ""
 			}
@@ -185,7 +185,7 @@ func (s *Server) initAdminModules() {
 		Title: "Отзывы клиентов",
 		Order: 12,
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			reviews, err := s.Repo.GetReviews(ctx)
+			reviews, err := s.Repo.GetAllReviews(ctx)
 			if err != nil {
 				return 0, ""
 			}

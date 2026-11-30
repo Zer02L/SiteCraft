@@ -184,7 +184,9 @@ templ OglWaves(props OglWavesProps) {
 				renderer.setSize(width, height);
 				camera.perspective({ aspect: width / height });
 			}
-			window.addEventListener('resize', resize, { passive: true });
+			if ('ResizeObserver' in window) {
+				new ResizeObserver(resize).observe(container);
+			}
 			resize();
 
 			// Интерактивность мыши с плавным lerp

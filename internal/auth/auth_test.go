@@ -39,6 +39,7 @@ func TestSessionAndAuthMiddleware(t *testing.T) {
 	defer conn.Close()
 
 	sm := auth.NewSessionManager(conn, false)
+	defer auth.CloseSessionManager(sm)
 
 	// Protected handler
 	protected := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -91,4 +92,18 @@ func TestSessionAndAuthMiddleware(t *testing.T) {
 	if authRR.Body.String() != "Protected secret" {
 		t.Errorf("expected body 'Protected secret', got '%s'", authRR.Body.String())
 	}
+}
+
+func TestSQLStore_CloseStopsCleanupAndIsIdempotent(t *testing.T) {
+	conn := setupTestDB(t)
+	defer conn.Close()
+
+	store := auth.NewSQLStore(conn, false)
+	store.Close()
+	store.Close() // must not panic on repeated calls
+
+	sm := auth.NewSessionManager(conn, false)
+	auth.CloseSessionManager(sm)
+	auth.CloseSessionManager(sm)
+	auth.CloseSessionManager(nil)
 }

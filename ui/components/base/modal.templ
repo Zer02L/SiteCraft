@@ -53,27 +53,16 @@ func (p ModalProps) model() string {
 }
 
 templ Modal(props ModalProps) {
-	<div
-		x-show={ props.model() }
-		x-transition:enter="transition ease-out duration-200"
-		x-transition:enter-start="opacity-0"
-		x-transition:enter-end="opacity-100"
-		x-transition:leave="transition ease-in duration-150"
-		x-transition:leave-start="opacity-100"
-		x-transition:leave-end="opacity-0"
-		@keydown.escape.window={ props.model() + " = false" }
-		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
-		style="display: none;"
-		role="dialog"
-		aria-modal="true"
+	<dialog
+		x-effect={ "if (" + props.model() + ") { if (!$el.open) $el.showModal(); } else { if ($el.open) $el.close(); }" }
+		x-on:close={ props.model() + " = false" }
+		x-on:click="if ($event.target === $el) $el.close()"
+		class="sc-dialog p-4 bg-transparent border-0 max-w-none w-fit"
 		data-component="Modal"
 		data-source="ui/components/base/modal.templ"
 		{ props.Attrs... }
 	>
-		<div
-			x-on:click.outside={ props.model() + " = false" }
-			class={ props.DialogClasses() }
-		>
+		<div class={ props.DialogClasses() }>
 			<button
 				type="button"
 				x-on:click={ props.model() + " = false" }
@@ -92,5 +81,5 @@ templ Modal(props ModalProps) {
 			}
 			{ children... }
 		</div>
-	</div>
+	</dialog>
 }

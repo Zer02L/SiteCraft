@@ -1,0 +1,153 @@
+package components
+
+import (
+	"fmt"
+
+	icons "sitecraft/ui/components/icons"
+)
+
+type FormFeedbackTone string
+
+const (
+	FeedbackSuccess FormFeedbackTone = "success"
+	FeedbackError   FormFeedbackTone = "error"
+	FeedbackInfo    FormFeedbackTone = "info"
+)
+
+templ FormFeedback(tone FormFeedbackTone, message string) {
+	if tone == FeedbackSuccess {
+		<div
+			data-component="FormFeedback"
+			data-source="ui/components/htmx_partials.templ"
+			role="status"
+			class="p-4 rounded-card-sm bg-emerald-500/10 border border-emerald-500/30 text-content text-xs font-semibold flex items-start gap-2.5 animate-fade-in"
+		>
+			@icons.CircleCheck(templ.Attributes{"class": "w-4 h-4 text-emerald-500 shrink-0 mt-0.5"})
+			<span>{ message }</span>
+		</div>
+	} else if tone == FeedbackError {
+		<div
+			data-component="FormFeedback"
+			data-source="ui/components/htmx_partials.templ"
+			role="alert"
+			class="p-4 rounded-card-sm bg-rose-500/10 border border-rose-500/30 text-content text-xs font-semibold flex items-start gap-2.5"
+		>
+			<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-1.5" aria-hidden="true"></span>
+			<span>{ message }</span>
+		</div>
+	} else {
+		<div
+			data-component="FormFeedback"
+			data-source="ui/components/htmx_partials.templ"
+			role="status"
+			class="p-4 rounded-card-sm bg-surface-muted border border-content/15 text-content text-xs font-medium flex items-start gap-2.5"
+		>
+			@icons.Clock(templ.Attributes{"class": "w-4 h-4 text-accent shrink-0 mt-0.5"})
+			<span>{ message }</span>
+		</div>
+	}
+}
+
+templ LeadSuccessPartial(name string, phone string) {
+	<div
+		data-component="LeadSuccessPartial"
+		data-source="ui/components/htmx_partials.templ"
+		role="status"
+		class="p-6 rounded-card bg-emerald-500/10 border border-emerald-500/30 text-center text-content animate-fade-in"
+	>
+		<div class="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-500 mx-auto flex items-center justify-center mb-3">
+			@icons.Check(templ.Attributes{"class": "w-6 h-6"})
+		</div>
+		if name != "" {
+			<h4 class="font-bold text-content text-base mb-1">Спасибо, { name }! Ваша заявка принята</h4>
+		} else {
+			<h4 class="font-bold text-content text-base mb-1">Спасибо! Ваша заявка принята</h4>
+		}
+		if phone != "" {
+			<p class="text-xs text-content-muted">Наш специалист свяжется с вами по номеру { phone } в течение 10 минут.</p>
+		}
+	</div>
+}
+
+templ CouponValidationPartial(valid bool, message string) {
+	if valid {
+		<span
+			data-component="CouponValidationPartial"
+			data-source="ui/components/htmx_partials.templ"
+			role="status"
+			class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-btn bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-content"
+		>
+			<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+			<span>{ message }</span>
+		</span>
+	} else {
+		<span
+			data-component="CouponValidationPartial"
+			data-source="ui/components/htmx_partials.templ"
+			role="alert"
+			class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-btn bg-rose-500/10 border border-rose-500/30 text-xs font-medium text-content"
+		>
+			<span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true"></span>
+			<span>{ message }</span>
+		</span>
+	}
+}
+
+templ CheckoutSuccessPartial(orderCode string, totalAmount float64, phone string, paymentURL string) {
+	<div
+		data-component="CheckoutSuccessPartial"
+		data-source="ui/components/htmx_partials.templ"
+		role="status"
+		class="p-6 rounded-card bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3 text-content"
+	>
+		<div class="font-bold text-base text-content">Заказ { orderCode } оформлен!</div>
+		<p class="text-xs text-content-muted">
+			Итого к оплате: <strong class="text-content tabular-nums">{ fmt.Sprintf("%.0f", totalAmount) } ₽</strong>. Менеджер свяжется с вами по номеру { phone }.
+		</p>
+		<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+			if paymentURL != "" {
+				<a
+					href={ templ.URL(paymentURL) }
+					target="_blank"
+					rel="noopener noreferrer"
+					class="px-3.5 py-2 rounded-btn bg-accent hover:bg-accent-hover text-on-accent text-xs font-bold transition"
+				>
+					Оплатить { fmt.Sprintf("%.0f", totalAmount) } ₽ онлайн →
+				</a>
+			}
+			<a
+				href={ templ.URL("/track/" + orderCode) }
+				class="px-3 py-1.5 rounded-btn bg-surface border border-content/20 text-xs font-semibold text-content hover:border-accent transition"
+			>
+				Отследить заказ
+			</a>
+			<a
+				href={ templ.URL("/invoice/" + orderCode) }
+				target="_blank"
+				rel="noopener noreferrer"
+				class="px-3 py-1.5 rounded-btn bg-surface border border-content/20 text-xs font-semibold text-content hover:border-accent transition"
+			>
+				Счет B2B
+			</a>
+		</div>
+	</div>
+}
+
+templ TrackStatusPartial(orderCode string, currentStage string, found bool) {
+	if !found {
+		@FormFeedback(FeedbackError, "Заказ не найден")
+	} else {
+		<div
+			id="tracker-order-container"
+			data-component="TrackStatusPartial"
+			data-source="ui/components/htmx_partials.templ"
+			hx-get={ "/api/track/status/" + orderCode }
+			hx-trigger="every 15s"
+			hx-swap="outerHTML"
+			class="p-4 bg-surface border border-content/15 rounded-card-sm text-sm text-content flex flex-wrap items-center justify-between gap-2 shadow-xs"
+		>
+			<span class="font-mono font-bold text-accent">{ orderCode }</span>
+			<span class="text-xs text-content-muted">статус: <strong class="text-content">{ currentStage }</strong></span>
+		</div>
+	}
+}

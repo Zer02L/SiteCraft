@@ -2,27 +2,31 @@ package cache
 
 import (
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"sitecraft/internal/models"
 )
 
+type redirectSnapshot struct {
+	rules map[string]models.RedirectRule
+}
+
 type Store struct {
-	mu                     sync.RWMutex
-	settings               models.SiteSettings
-	content                models.SiteContent
-	services               []models.ServiceItem
-	blocks                 []models.PageBlock
-	articles               []models.ArticleItem
-	recentActivity         []models.RecentActivityItem
-	recentActivityExpires  time.Time
-	redirects              map[string]models.RedirectRule
-	settingsSet            bool
-	contentSet             bool
-	servicesSet            bool
-	blocksSet              bool
-	articlesSet            bool
-	redirectsSet           bool
+	mu                    sync.RWMutex
+	settings              models.SiteSettings
+	content               models.SiteContent
+	services              []models.ServiceItem
+	blocks                []models.PageBlock
+	articles              []models.ArticleItem
+	recentActivity        []models.RecentActivityItem
+	recentActivityExpires time.Time
+	redirectsPtr          atomic.Pointer[redirectSnapshot]
+	settingsSet           bool
+	contentSet            bool
+	servicesSet           bool
+	blocksSet             bool
+	articlesSet           bool
 }
 
 var defaultStore = &Store{}
@@ -171,33 +175,56 @@ func (s *Store) InvalidateRecentActivity() {
 }
 
 func (s *Store) GetRedirects() (map[string]models.RedirectRule, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if !s.redirectsSet || s.redirects == nil {
+	snap := s.redirectsPtr.Load()
+	if snap == nil {
 		return nil, false
 	}
-	out := make(map[string]models.RedirectRule, len(s.redirects))
-	for k, v := range s.redirects {
+	out := make(map[string]models.RedirectRule, len(snap.rules))
+	for k, v := range snap.rules {
 		out[k] = v
 	}
 	return out, true
 }
 
-func (s *Store) SetRedirects(rules map[string]models.RedirectRule) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.redirects = make(map[string]models.RedirectRule, len(rules))
-	for k, v := range rules {
-		s.redirects[k] = v
+// RedirectsStats reports whether the redirect cache has been populated and how many keys are indexed.
+func (s *Store) RedirectsStats() (loaded bool, count int) {
+	snap := s.redirectsPtr.Load()
+	if snap == nil {
+		return false, 0
 	}
-	s.redirectsSet = true
+	return true, len(snap.rules)
+}
+
+// LookupRedirect performs a lock-free, zero-copy read against the immutable redirect snapshot.
+func (s *Store) LookupRedirect(keys ...string) (rule models.RedirectRule, found bool, loaded bool) {
+	snap := s.redirectsPtr.Load()
+	if snap == nil {
+		return models.RedirectRule{}, false, false
+	}
+	if len(snap.rules) == 0 {
+		return models.RedirectRule{}, false, true
+	}
+	for _, k := range keys {
+		if k == "" {
+			continue
+		}
+		if r, ok := snap.rules[k]; ok {
+			return r, true, true
+		}
+	}
+	return models.RedirectRule{}, false, true
+}
+
+func (s *Store) SetRedirects(rules map[string]models.RedirectRule) {
+	cp := make(map[string]models.RedirectRule, len(rules))
+	for k, v := range rules {
+		cp[k] = v
+	}
+	s.redirectsPtr.Store(&redirectSnapshot{rules: cp})
 }
 
 func (s *Store) InvalidateRedirects() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.redirects = nil
-	s.redirectsSet = false
+	s.redirectsPtr.Store(nil)
 }
 
 func (s *Store) InvalidateAll() {
@@ -208,8 +235,7 @@ func (s *Store) InvalidateAll() {
 	s.servicesSet = false
 	s.blocksSet = false
 	s.articlesSet = false
-	s.redirects = nil
-	s.redirectsSet = false
+	s.redirectsPtr.Store(nil)
 	s.recentActivity = nil
 	s.recentActivityExpires = time.Time{}
 }

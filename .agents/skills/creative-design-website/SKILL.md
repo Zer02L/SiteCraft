@@ -22,7 +22,7 @@ description: Senior creative developer and motion designer skill for SiteCraft (
   - **Zero-Node.js & Zero-NPM в продакшене**: Никаких `npm install` и бандлеров на JS.
   - **Zero External CDN**: Запрещено подключать скрипты со сторонних CDN (`cdn.jsdelivr.net`, `unpkg`). Все ассеты встроены локально (`/assets/js/...`).
   - **Zero-GSAP / No Global 3D in Head**: Запрещен GSAP, ScrollTrigger и прямое подключение Three.js в `<head>` страницы. Three.js допустим ТОЛЬКО через динамический `import()` по требованию в специализированных модулях.
-  - **Каталог 31 готового модуля**: Перед написанием новой анимации проверь [`ui/components/cinematic/`](../../ui/components/cinematic/README.md) (`sticky_stack`, `zoom_parallax`, `ogl_waves`, `odometer`, `curtain_reveal`, `dock_nav` и др.). Повторно используй готовые модули!
+  - **Каталог 31 готового модуля**: Перед написанием новой анимации проверь [`ui/components/cinematic/`](../../../ui/components/cinematic/README.md) (`sticky_stack`, `zoom_parallax`, `ogl_waves`, `odometer`, `curtain_reveal`, `dock_nav` и др.). Повторно используй готовые модули!
 
 ---
 
@@ -140,7 +140,7 @@ OGL используется для максимальной производи�
 5. **a11y & ГОСТ / Reduced Motion**:
    - При `prefers-reduced-motion` отключать авто-вращение камеры.
    - Размещать под холстом семантический HTML-блок (`aria-label`, текстовое описание характеристик модели).
-   - Полный канонический рецепт см. в [`.agents/cookbooks/threejs_module.md`](../../.agents/cookbooks/threejs_module.md).
+   - Полный канонический рецепт см. в [`.agents/cookbooks/threejs_module.md`](../../cookbooks/threejs_module.md).
 
 ### 3. Шейдерная математика и LYGIA (Zero-Tooling Cherry-picking):
    - **Запрет сборщиков и `#include`**: Никаких Node.js препроцессоров, `lygia-resolve` или тяжелых runtime-парсеров. WebGL-код должен работать нативно в браузере.
@@ -175,12 +175,12 @@ OGL используется для максимальной производи�
 | Секция | Триггер | Свойство | Инструмент | Токены | Reduced-Motion / a11y Fallback |
 |---|---|---|---|---|---|
 | Hero Title | Загрузка DOM | `opacity`, `translateY` | CSS `@keyframes` | `--duration-base`, `--ease-out` | Статичный показ без смещения |
-| Stats Counter | Вход во вьюпорт | Числовой накат | [`odometer.templ`](../../ui/components/cinematic/odometer.templ) | `--duration-slow` | Мгновенное итоговое число |
-| Interactive Cards | Hover / Focus | `scale`, `tilt` | [`cursor_reactive.templ`](../../ui/components/cinematic/cursor_reactive.templ) | `--spring-snappy` | Простая подсветка границы |
-| Liquid BG | Scroll Scrub | Uniform `uTime` | [`ogl_waves.templ`](../../ui/components/cinematic/ogl_waves.templ) | `--color-primary`, `--color-accent` | Статичный CSS-градиент |
+| Stats Counter | Вход во вьюпорт | Числовой накат | [`odometer.templ`](../../../ui/components/cinematic/odometer.templ) | `--duration-slow` | Мгновенное итоговое число |
+| Interactive Cards | Hover / Focus | `scale`, `tilt` | [`cursor_reactive.templ`](../../../ui/components/cinematic/cursor_reactive.templ) | `--spring-snappy` | Простая подсветка границы |
+| Liquid BG | Scroll Scrub | Uniform `uTime` | [`ogl_waves.templ`](../../../ui/components/cinematic/ogl_waves.templ) | `--color-primary`, `--color-accent` | Статичный CSS-градиент |
 
 ### Шаг 2: Выбор компонентов и сборка Templ
-1. Проверь наличие готовых модулей в [`ui/components/cinematic/`](../../ui/components/cinematic/README.md).
+1. Проверь наличие готовых модулей в [`ui/components/cinematic/`](../../../ui/components/cinematic/README.md).
 2. Подключи нужные модули в секции (`ui/sections/`).
 3. При необходимости микро-анимаций используй атрибуты `data-reveal` или нативные переходы Alpine.js.
 

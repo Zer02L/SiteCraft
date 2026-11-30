@@ -1,12 +1,22 @@
 package layouts
 
 import (
+	"fmt"
+	"sitecraft/internal/auth"
 	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
+	"sitecraft/ui"
 )
 
 templ Base(title string, description string, settings models.SiteSettings, seoOpt ...models.SEOData) {
-	{{ seo := resolveSEO(title, description, settings, seoOpt...) }}
+	{{
+		seo := resolveSEO(title, description, settings, seoOpt...)
+		csrfToken := auth.CSRFTokenFromContext(ctx)
+		bodyAttrs := templ.Attributes{"hx-ext": "alpine-compat, hx-alpine-compat"}
+		if csrfToken != "" {
+			bodyAttrs["hx-headers"] = fmt.Sprintf(`{"X-CSRF-Token":%q}`, csrfToken)
+		}
+	}}
 	<!DOCTYPE html>
 	<html
 		lang={ i18n.GetLocale(ctx) }
@@ -18,6 +28,9 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			if csrfToken != "" {
+				<meta name="csrf-token" content={ csrfToken }/>
+			}
 			<title>{ seo.Title }</title>
 			<meta name="description" content={ seo.Description }/>
 			<link rel="alternate" hreflang="ru" href="?lang=ru"/>
@@ -60,32 +73,41 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 			@RenderCustomTokens(settings)
 
 			<!-- HTMX (Zero-JS foundation for AJAX requests) - Local Standalone -->
-			<script src="/assets/js/htmx.min.js"></script>
+			<script defer src={ ui.AssetURL("js/htmx.min.js") }></script>
 			<!-- HTMX 4 + Alpine.js official compatibility extension - Local Standalone -->
-			<script src="/assets/js/hx-alpine-compat.js"></script>
+			<script defer src={ ui.AssetURL("js/hx-alpine-compat.js") }></script>
 
-			<!-- Telegram WebApp SDK (автоматическая адаптация для TMA) -->
-			<script src="https://telegram.org/js/telegram-web-app.js"></script>
-			<script>
-				(function() {
-					if (window.Telegram && window.Telegram.WebApp) {
-						try {
-							var tg = window.Telegram.WebApp;
-							tg.ready();
-							tg.expand();
-							document.addEventListener('htmx:configRequest', function(evt) {
-								if (tg.initData) {
-									evt.detail.headers['X-Telegram-Init-Data'] = tg.initData;
-								}
-							});
-						} catch(e) {}
-					}
-				})();
-			</script>
+			if settings.EnableTMA {
+				<!-- Telegram WebApp SDK (подключается только при включенном TMA, неблокирующе) -->
+				<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+				<script>
+					document.addEventListener('DOMContentLoaded', function() {
+						if (window.Telegram && window.Telegram.WebApp) {
+							try {
+								var tg = window.Telegram.WebApp;
+								tg.ready();
+								tg.expand();
+								document.addEventListener('htmx:configRequest', function(evt) {
+									if (tg.initData && evt.detail) {
+										evt.detail.headers = evt.detail.headers || {};
+										evt.detail.headers['X-Telegram-Init-Data'] = tg.initData;
+									}
+								});
+								document.addEventListener('htmx:config:request', function(evt) {
+									if (tg.initData && evt.detail && evt.detail.ctx && evt.detail.ctx.request) {
+										evt.detail.ctx.request.headers = evt.detail.ctx.request.headers || {};
+										evt.detail.ctx.request.headers['X-Telegram-Init-Data'] = tg.initData;
+									}
+								});
+							} catch(e) {}
+						}
+					});
+				</script>
+			}
 
 			<!-- Alpine.js + Mask Plugin for light client-side state - Local Standalone -->
-			<script defer src="/assets/js/alpine-mask.min.js"></script>
-			<script defer src="/assets/js/alpine.min.js"></script>
+			<script defer src={ ui.AssetURL("js/alpine-mask.min.js") }></script>
+			<script defer src={ ui.AssetURL("js/alpine.min.js") }></script>
 
 			<!-- Cloudflare Turnstile (если включен) -->
 			if settings.EnableTurnstile && settings.TurnstileSiteKey != "" {
@@ -105,7 +127,7 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 			}
 
 			<!-- Скомпилированные стили Tailwind с семантическими токенами -->
-			<link rel="stylesheet" href="/assets/styles.css?v=preview_live_v2"/>
+			<link rel="stylesheet" href={ ui.AssetURL("styles.css") }/>
 			<!-- No-JS Progressive Enhancement: если JavaScript выключен или недоступен, контент отображается сразу -->
 			<noscript>
 				<style>
@@ -125,9 +147,23 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 				(function() {
 					const root = document.documentElement;
 					
-					// Тема сайта (сохраняется в localStorage)
-					const savedTheme = localStorage.getItem('sitecraft_theme') || root.getAttribute('data-theme') || 'coral';
-					root.setAttribute('data-theme', savedTheme);
+					// Тема сайта (серверная тема из админки главнее устаревшего localStorage)
+					const serverTheme = root.getAttribute('data-theme') || 'coral';
+					const isPreviewMode = window.location.search.indexOf('preview=true') !== -1;
+					let activeTheme = serverTheme;
+					if (!isPreviewMode) {
+						try {
+							const savedTheme = localStorage.getItem('sitecraft_theme');
+							const savedServerTheme = localStorage.getItem('sitecraft_server_theme');
+							if (savedTheme && savedServerTheme === serverTheme) {
+								activeTheme = savedTheme;
+							} else if (savedTheme) {
+								localStorage.removeItem('sitecraft_theme');
+								localStorage.setItem('sitecraft_server_theme', serverTheme);
+							}
+						} catch(e) {}
+					}
+					root.setAttribute('data-theme', activeTheme);
 
 					// Тема панели управления (Dark/Light admin workbench)
 					try {
@@ -220,7 +256,10 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 						const season = seasonName || state.base;
 						const newTheme = state.isNight ? (season + '-night') : season;
 						root.setAttribute('data-theme', newTheme);
-						localStorage.setItem('sitecraft_theme', newTheme);
+						try {
+							localStorage.setItem('sitecraft_theme', newTheme);
+							localStorage.setItem('sitecraft_server_theme', serverTheme);
+						} catch(e) {}
 						window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme: newTheme, season: season, isNight: state.isNight } }));
 					};
 
@@ -228,7 +267,10 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 						const state = window.getThemeState();
 						const newTheme = state.isNight ? state.base : (state.base + '-night');
 						root.setAttribute('data-theme', newTheme);
-						localStorage.setItem('sitecraft_theme', newTheme);
+						try {
+							localStorage.setItem('sitecraft_theme', newTheme);
+							localStorage.setItem('sitecraft_server_theme', serverTheme);
+						} catch(e) {}
 						window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme: newTheme, season: state.base, isNight: !state.isNight } }));
 					};
 
@@ -390,7 +432,13 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 
 					if (window.location.search.indexOf('preview=true') !== -1 && window.parent !== window) {
 						window.addEventListener('load', function() { setTimeout(checkHorizontalOverflow, 400); });
-						window.addEventListener('resize', function() { setTimeout(checkHorizontalOverflow, 200); });
+						if ('ResizeObserver' in window) {
+							var overflowTimer;
+							new ResizeObserver(function() {
+								clearTimeout(overflowTimer);
+								overflowTimer = setTimeout(checkHorizontalOverflow, 200);
+							}).observe(document.documentElement);
+						}
 
 						document.addEventListener('click', function(e) {
 							var blockEl = e.target.closest('[data-block], section, [data-component]');
@@ -446,6 +494,26 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 						initScrollReveal();
 					});
 
+					// Глобальная простановка X-CSRF-Token во все HTMX 4 / HTMX запросы (включая htmx.ajax)
+					function readCSRFToken() {
+						var meta = document.querySelector('meta[name="csrf-token"]');
+						return meta ? meta.getAttribute('content') : '';
+					}
+					document.addEventListener('htmx:config:request', function(evt) {
+						var tok = readCSRFToken();
+						if (tok && evt.detail && evt.detail.ctx && evt.detail.ctx.request) {
+							evt.detail.ctx.request.headers = evt.detail.ctx.request.headers || {};
+							evt.detail.ctx.request.headers['X-CSRF-Token'] = tok;
+						}
+					});
+					document.addEventListener('htmx:configRequest', function(evt) {
+						var tok = readCSRFToken();
+						if (tok && evt.detail) {
+							evt.detail.headers = evt.detail.headers || {};
+							evt.detail.headers['X-CSRF-Token'] = tok;
+						}
+					});
+
 					// Бесшовный перезапуск при HTMX Swap (фрагментарные обновления)
 					document.addEventListener('htmx:afterSwap', function(evt) {
 						if (window.Alpine && evt.detail && evt.detail.target) {
@@ -456,7 +524,7 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 				})();
 			</script>
 		</head>
-		<body class="bg-surface text-content antialiased flex flex-col min-h-screen" hx-ext="alpine-compat, hx-alpine-compat">
+		<body class="bg-surface text-content antialiased flex flex-col min-h-screen" { bodyAttrs... }>
 			{ children... }
 		</body>
 

@@ -20,6 +20,21 @@ const (
 	SessionKeyFlashInfo  = "flash_info"
 )
 
+type csrfTokenContextKey struct{}
+
+// WithCSRFToken stores the current request's masked CSRF token in ctx.
+func WithCSRFToken(ctx context.Context, token string) context.Context {
+	return context.WithValue(ctx, csrfTokenContextKey{}, token)
+}
+
+// CSRFTokenFromContext reads the CSRF token from ctx if present.
+func CSRFTokenFromContext(ctx context.Context) string {
+	if tok, ok := ctx.Value(csrfTokenContextKey{}).(string); ok {
+		return tok
+	}
+	return ""
+}
+
 // NewSessionManager creates a configured SCS session manager.
 func NewSessionManager(db *sql.DB, isPostgres bool) *scs.SessionManager {
 	sm := scs.New()
@@ -39,6 +54,16 @@ func NewSessionManager(db *sql.DB, isPostgres bool) *scs.SessionManager {
 	}
 
 	return sm
+}
+
+// CloseSessionManager stops background workers owned by sm.Store if it implements Close().
+func CloseSessionManager(sm *scs.SessionManager) {
+	if sm == nil {
+		return
+	}
+	if closer, ok := sm.Store.(interface{ Close() }); ok {
+		closer.Close()
+	}
 }
 
 // HashPassword hashes plain text password with bcrypt.
@@ -78,8 +103,27 @@ func RequireAdminAuth(sm *scs.SessionManager, redirectURL string) func(http.Hand
 
 // CSRFProtection returns a nosurf CSRF middleware with exemptions for webhook and API paths.
 func CSRFProtection(exemptPrefixes ...string) func(http.Handler) http.Handler {
+	secureCookie := os.Getenv("APP_ENV") == "production" || os.Getenv("COOKIE_SECURE") == "true"
 	return func(next http.Handler) http.Handler {
-		csrfHandler := nosurf.New(next)
+		injectToken := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			tok := nosurf.Token(r)
+			if tok != "" {
+				r = r.WithContext(WithCSRFToken(r.Context(), tok))
+			}
+			next.ServeHTTP(w, r)
+		})
+		csrfHandler := nosurf.New(injectToken)
+		csrfHandler.SetIsTLSFunc(func(r *http.Request) bool {
+			return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+		})
+		csrfHandler.SetBaseCookie(http.Cookie{
+			Name:     nosurf.CookieName,
+			Path:     "/",
+			HttpOnly: true,
+			SameSite: http.SameSiteLaxMode,
+			Secure:   secureCookie,
+			MaxAge:   nosurf.MaxAge,
+		})
 		csrfHandler.SetFailureHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "400 Bad Request: Invalid or missing CSRF token", http.StatusBadRequest)
 		}))

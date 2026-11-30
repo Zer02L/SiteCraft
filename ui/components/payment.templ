@@ -10,19 +10,20 @@ import (
 
 templ PaymentModal(settings models.SiteSettings, service models.ServiceItem, fixedAmount float64, orderCode string) {
 	<!-- Модуль онлайн-оплаты заказа / предоплаты услуги -->
-	<div
+	<dialog
 		id="payment-modal"
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in"
+		x-init="$el.showModal()"
+		onclose="this.remove()"
+		onclick="if (event.target === this) this.close()"
+		class="sc-dialog p-4 bg-transparent border-0 max-w-md w-full"
 		data-component="PaymentModal"
 		data-source="ui/components/payment.templ"
-		role="dialog"
-		aria-modal="true"
 		aria-labelledby="payment-modal-title"
 	>
-		<div class="bg-surface max-w-md w-full p-6 sm:p-8 rounded-card shadow-2xl relative animate-zoom-in border border-content/15 text-content">
+		<div class="bg-surface w-full p-6 sm:p-8 rounded-card shadow-2xl relative border border-content/15 text-content">
 			<button
 				type="button"
-				onclick="document.getElementById('payment-modal').remove()"
+				onclick="document.getElementById('payment-modal').close()"
 				class="absolute top-4 right-4 text-content-muted hover:text-content w-8 h-8 rounded-btn flex items-center justify-center hover:bg-content/5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
 				aria-label="Закрыть"
 			>
@@ -162,7 +163,7 @@ templ PaymentModal(settings models.SiteSettings, service models.ServiceItem, fix
 
 			<div id="payment-result" class="mt-4"></div>
 		</div>
-	</div>
+	</dialog>
 }
 
 templ PaymentSuccessMessage(res models.PaymentResponse) {

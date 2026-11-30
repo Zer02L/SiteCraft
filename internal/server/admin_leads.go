@@ -1,9 +1,10 @@
 package server
 
 import (
-	"fmt"
+	"encoding/csv"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"sitecraft/ui/pages"
 
@@ -34,17 +35,46 @@ func (s *Server) HandleAdminUpdateLeadStatus(w http.ResponseWriter, r *http.Requ
 	_ = pages.LeadsTabContent(leads).Render(ctx, w)
 }
 
+func sanitizeCSVCell(val string) string {
+	if val == "" {
+		return val
+	}
+	switch val[0] {
+	case '=', '+', '-', '@', '\t', '\r':
+		return "'" + val
+	}
+	trimmed := strings.TrimLeft(val, " \t\r\n")
+	if trimmed != "" {
+		switch trimmed[0] {
+		case '=', '+', '-', '@':
+			return "'" + val
+		}
+	}
+	return val
+}
+
 func (s *Server) HandleAdminExportLeadsCSV(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	leads, _ := s.Repo.GetLeads(ctx)
 
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", "attachment; filename=\"leads.csv\"")
+	w.Header().Set("Content-Disposition", `attachment; filename="leads.csv"`)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 
-	_, _ = w.Write([]byte("ID,Name,Phone,Email,Source,BookingDate,BookingTime,Status,Created\n"))
+	cw := csv.NewWriter(w)
+	_ = cw.Write([]string{"ID", "Name", "Phone", "Email", "Source", "BookingDate", "BookingTime", "Status", "Created"})
 	for _, l := range leads {
-		line := fmt.Sprintf("%s,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"\n",
-			l.ID, l.Name, l.Phone, l.Email, l.Source, l.BookingDate, l.BookingTime, l.Status, l.Created)
-		_, _ = w.Write([]byte(line))
+		_ = cw.Write([]string{
+			sanitizeCSVCell(l.ID),
+			sanitizeCSVCell(l.Name),
+			sanitizeCSVCell(l.Phone),
+			sanitizeCSVCell(l.Email),
+			sanitizeCSVCell(l.Source),
+			sanitizeCSVCell(l.BookingDate),
+			sanitizeCSVCell(l.BookingTime),
+			sanitizeCSVCell(l.Status),
+			sanitizeCSVCell(l.Created),
+		})
 	}
+	cw.Flush()
 }

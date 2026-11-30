@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -61,10 +62,27 @@ type mcpToolCallResult struct {
 
 // MCPServer manages incoming Model Context Protocol connections over SSE and HTTP.
 type MCPServer struct {
-	repo         *data.Repository
-	getProvider  func(ctx context.Context) (LLMProvider, error)
-	sessions     sync.Map // sessionId -> chan []byte
-	tools        []mcpToolDefinition
+	repo        *data.Repository
+	getProvider func(ctx context.Context) (LLMProvider, error)
+	authCheck   func(r *http.Request) bool
+	sessions    sync.Map // sessionId -> chan []byte
+	tools       []mcpToolDefinition
+}
+
+// SetAuthCheck registers an authorization predicate checked by HandleSSE and HandleMessage.
+func (s *MCPServer) SetAuthCheck(fn func(r *http.Request) bool) {
+	s.authCheck = fn
+}
+
+func (s *MCPServer) authorize(w http.ResponseWriter, r *http.Request) bool {
+	if s.authCheck != nil && !s.authCheck(r) {
+		w.Header().Set("WWW-Authenticate", `Bearer realm="sitecraft-mcp"`)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":"unauthorized","message":"Valid Bearer token required"}`))
+		return false
+	}
+	return true
 }
 
 // NewMCPServer instantiates an MCP Server instance.
@@ -178,6 +196,9 @@ func (s *MCPServer) initTools() {
 
 // HandleSSE handles incoming SSE stream for MCP clients (Cursor, Claude Desktop, Windsurf, Zed).
 func (s *MCPServer) HandleSSE(w http.ResponseWriter, r *http.Request) {
+	if !s.authorize(w, r) {
+		return
+	}
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
@@ -220,16 +241,27 @@ func (s *MCPServer) HandleSSE(w http.ResponseWriter, r *http.Request) {
 
 // HandleMessage handles incoming JSON-RPC 2.0 messages from MCP clients via POST.
 func (s *MCPServer) HandleMessage(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	if r.Method == http.MethodOptions {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
+	if !s.authorize(w, r) {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
 		s.writeJSONRPCError(w, nil, -32700, "Parse error: unable to read body")
 		return
 	}

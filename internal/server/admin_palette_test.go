@@ -57,7 +57,9 @@ func TestAdminExtractPaletteEndpoint(t *testing.T) {
 	}
 	_ = writer.Close()
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
 	req := httptest.NewRequest(http.MethodPost, "/admin/api/theme/extract-palette", body)
+	attachCSRF(req, csrfCookie, csrfToken)
 	req = req.WithContext(ctx)
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 	rec := httptest.NewRecorder()

@@ -47,7 +47,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 				if isTrashView && len(trashServices) > 0 {
 					<button
 						type="button"
-						hx-post="/client/services/trash/empty"
+						hx-post="/admin/services/trash/empty"
 						hx-target="#admin-tab-content"
 						hx-swap="innerHTML"
 						hx-confirm="Вы уверены, что хотите окончательно очистить корзину? Все удаленные услуги будут стёрты безвозвратно."
@@ -61,7 +61,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 				}
 				<button
 					type="button"
-					hx-get="/client/services/new"
+					hx-get="/admin/services/new"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					class="px-3.5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
@@ -78,7 +78,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 		<div class="inline-flex items-center p-1 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium flex-wrap gap-1">
 			<button
 				type="button"
-				hx-get="/client/tab/services?filter=all"
+				hx-get="/admin/tab/services?filter=all"
 				hx-target="#admin-tab-content"
 				hx-swap="innerHTML"
 				class={ "px-3 py-1.5 rounded-md transition-colors cursor-pointer",
@@ -89,7 +89,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 			</button>
 			<button
 				type="button"
-				hx-get="/client/tab/services?filter=active"
+				hx-get="/admin/tab/services?filter=active"
 				hx-target="#admin-tab-content"
 				hx-swap="innerHTML"
 				class={ "px-3 py-1.5 rounded-md transition-colors cursor-pointer",
@@ -101,7 +101,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 			if hiddenCount > 0 {
 				<button
 					type="button"
-					hx-get="/client/tab/services?filter=hidden"
+					hx-get="/admin/tab/services?filter=hidden"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					class={ "px-3 py-1.5 rounded-md transition-colors cursor-pointer",
@@ -114,7 +114,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 			if len(trashServices) > 0 || isTrashView {
 				<button
 					type="button"
-					hx-get="/client/tab/services?filter=trash"
+					hx-get="/admin/tab/services?filter=trash"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					class={ "px-3 py-1.5 rounded-md transition-colors cursor-pointer flex items-center gap-1.5",
@@ -184,7 +184,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 											<div class="inline-flex items-center gap-0.5 font-mono text-xs text-admin-content-muted">
 												<button
 													type="button"
-													hx-post={ "/client/services/" + s.ID + "/reorder?dir=up" }
+													hx-post={ "/admin/services/" + s.ID + "/reorder?dir=up" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													disabled?={ i == 0 }
@@ -199,7 +199,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 												<span class="w-5 text-center font-semibold text-admin-content">{ fmt.Sprintf("%d", s.Order) }</span>
 												<button
 													type="button"
-													hx-post={ "/client/services/" + s.ID + "/reorder?dir=down" }
+													hx-post={ "/admin/services/" + s.ID + "/reorder?dir=down" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													disabled?={ i == len(displayList)-1 }
@@ -271,7 +271,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 											if isTrashView {
 												<button
 													type="button"
-													hx-post={ "/client/services/" + s.ID + "/restore" }
+													hx-post={ "/admin/services/" + s.ID + "/restore" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class="text-xs font-medium text-admin-success px-2.5 py-1 rounded-md border border-admin-success-border bg-admin-success-muted hover:bg-admin-success/20 transition-colors cursor-pointer"
@@ -280,7 +280,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 												</button>
 												<button
 													type="button"
-													hx-delete={ "/client/services/" + s.ID + "/permanent" }
+													hx-delete={ "/admin/services/" + s.ID + "/permanent" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													hx-confirm={ fmt.Sprintf("Удалить позицию «%s» навсегда? Это действие нельзя отменить.", s.Title) }
@@ -291,7 +291,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 											} else {
 												<button
 													type="button"
-													hx-post={ "/client/services/" + s.ID + "/toggle" }
+													hx-post={ "/admin/services/" + s.ID + "/toggle" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class={ "text-xs font-medium cursor-pointer transition-colors px-2 py-1 rounded-md border",
@@ -307,7 +307,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 
 												<button
 													type="button"
-													hx-get={ "/client/services/edit/" + s.ID }
+													hx-get={ "/admin/services/edit/" + s.ID }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													class="text-xs font-medium text-admin-accent px-2.5 py-1 rounded-md border border-admin-accent-border bg-admin-accent-muted hover:bg-admin-accent/20 transition-colors cursor-pointer"
@@ -317,7 +317,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 
 												<button
 													type="button"
-													hx-post={ "/client/services/" + s.ID + "/trash" }
+													hx-post={ "/admin/services/" + s.ID + "/trash" }
 													hx-target="#admin-tab-content"
 													hx-swap="innerHTML"
 													hx-confirm={ fmt.Sprintf("Переместить услугу «%s» в корзину? Вы сможете восстановить её в любой момент.", s.Title) }

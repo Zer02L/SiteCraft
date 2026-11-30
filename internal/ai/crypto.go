@@ -6,26 +6,123 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
+	"sync"
+	"testing"
 )
 
-const encPrefix = "enc:v1:"
+const (
+	encPrefix     = "enc:v1:"
+	masterKeyFile = ".sitecraft_master.key"
+)
 
-// getMasterKey derives a 32-byte key for AES-256 from environment or built-in default seed.
-func getMasterKey() []byte {
-	seed := os.Getenv("SITECRAFT_SECRET_KEY")
+var (
+	masterKeyMu      sync.Mutex
+	configuredKeyDir string
+	ephemeralTestKey []byte
+)
+
+// SetKeyDir sets the directory used to persist the per-instance AI master key file
+// when SITECRAFT_SECRET_KEY is not configured (primarily for non-production instances and tests).
+func SetKeyDir(dir string) {
+	masterKeyMu.Lock()
+	defer masterKeyMu.Unlock()
+	configuredKeyDir = strings.TrimSpace(dir)
+}
+
+func isProductionEnv() bool {
+	return strings.EqualFold(os.Getenv("APP_ENV"), "production") ||
+		strings.EqualFold(os.Getenv("SITECRAFT_ENV"), "production")
+}
+
+// getMasterKey resolves a 32-byte AES-256 key from environment variables or a per-instance key file.
+func getMasterKey() ([]byte, error) {
+	seed := strings.TrimSpace(os.Getenv("SITECRAFT_SECRET_KEY"))
 	if seed == "" {
-		seed = os.Getenv("ADMIN_SECRET_KEY")
+		seed = strings.TrimSpace(os.Getenv("ADMIN_SECRET_KEY"))
 	}
-	if seed == "" {
-		// Stable default seed for local/standalone instances
-		seed = "sitecraft-default-ai-encryption-master-key-seed-v1"
+	if seed != "" {
+		hash := sha256.Sum256([]byte(seed))
+		return hash[:], nil
 	}
-	hash := sha256.Sum256([]byte(seed))
-	return hash[:]
+
+	if isProductionEnv() {
+		return nil, errors.New("SITECRAFT_SECRET_KEY environment variable is required in production")
+	}
+
+	masterKeyMu.Lock()
+	defer masterKeyMu.Unlock()
+
+	keyDir := configuredKeyDir
+	if keyDir == "" {
+		keyDir = strings.TrimSpace(os.Getenv("SITECRAFT_DATA_DIR"))
+	}
+	if keyDir == "" {
+		if testing.Testing() {
+			if len(ephemeralTestKey) != 32 {
+				buf := make([]byte, 32)
+				if _, err := io.ReadFull(rand.Reader, buf); err != nil {
+					return nil, fmt.Errorf("failed to generate ephemeral test key: %w", err)
+				}
+				ephemeralTestKey = buf
+			}
+			out := make([]byte, 32)
+			copy(out, ephemeralTestKey)
+			return out, nil
+		}
+		keyDir = "data"
+	}
+
+	return loadOrCreateInstanceKey(filepath.Join(keyDir, masterKeyFile))
+}
+
+func loadOrCreateInstanceKey(keyPath string) ([]byte, error) {
+	if raw, err := os.ReadFile(keyPath); err == nil {
+		key, decErr := hex.DecodeString(strings.TrimSpace(string(raw)))
+		if decErr != nil || len(key) != 32 {
+			return nil, fmt.Errorf("invalid master key file %s", keyPath)
+		}
+		return key, nil
+	} else if !os.IsNotExist(err) {
+		return nil, fmt.Errorf("failed to read master key file: %w", err)
+	}
+
+	if err := os.MkdirAll(filepath.Dir(keyPath), 0700); err != nil {
+		return nil, fmt.Errorf("failed to create key directory: %w", err)
+	}
+
+	key := make([]byte, 32)
+	if _, err := io.ReadFull(rand.Reader, key); err != nil {
+		return nil, fmt.Errorf("failed to generate master key: %w", err)
+	}
+
+	f, err := os.OpenFile(keyPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		if os.IsExist(err) {
+			raw, readErr := os.ReadFile(keyPath)
+			if readErr != nil {
+				return nil, fmt.Errorf("failed to read existing master key: %w", readErr)
+			}
+			existing, decErr := hex.DecodeString(strings.TrimSpace(string(raw)))
+			if decErr != nil || len(existing) != 32 {
+				return nil, fmt.Errorf("invalid existing master key file %s", keyPath)
+			}
+			return existing, nil
+		}
+		return nil, fmt.Errorf("failed to create master key file: %w", err)
+	}
+	defer f.Close()
+
+	if _, err := f.WriteString(hex.EncodeToString(key) + "\n"); err != nil {
+		return nil, fmt.Errorf("failed to write master key file: %w", err)
+	}
+	return key, nil
 }
 
 // Encrypt encrypts plaintext using AES-256-GCM and returns a base64 string with prefix "enc:v1:".
@@ -39,7 +136,12 @@ func Encrypt(plaintext string) (string, error) {
 		return plaintext, nil
 	}
 
-	block, err := aes.NewCipher(getMasterKey())
+	key, err := getMasterKey()
+	if err != nil {
+		return "", err
+	}
+
+	block, err := aes.NewCipher(key)
 	if err != nil {
 		return "", err
 	}
@@ -75,7 +177,12 @@ func Decrypt(ciphertext string) (string, error) {
 		return "", err
 	}
 
-	block, err := aes.NewCipher(getMasterKey())
+	key, err := getMasterKey()
+	if err != nil {
+		return "", err
+	}
+
+	block, err := aes.NewCipher(key)
 	if err != nil {
 		return "", err
 	}

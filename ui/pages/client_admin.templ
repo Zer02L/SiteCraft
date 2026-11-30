@@ -3,8 +3,10 @@ package pages
 import (
 	"fmt"
 	"sitecraft/internal/ai"
+	"sitecraft/internal/auth"
 	"sitecraft/internal/checker"
 	"sitecraft/internal/models"
+	"sitecraft/ui"
 	"sitecraft/ui/layouts"
 )
 
@@ -107,7 +109,7 @@ templ AdminThemeToggle(extraClass ...string) {
 
 templ ClientLogin(settings models.SiteSettings, errMsg string) {
 	@layouts.Base("Вход в панель управления — "+settings.SiteName, "Авторизация в клиентской панели", settings) {
-		<link rel="stylesheet" href="/assets/admin.css"/>
+		<link rel="stylesheet" href={ ui.AssetURL("admin.css") }/>
 		<div class="min-h-screen flex items-center justify-center bg-admin-bg px-4 py-12 relative">
 			<div class="absolute top-4 right-4 sm:top-6 sm:right-6">
 				@AdminThemeToggle()
@@ -133,6 +135,7 @@ templ ClientLogin(settings models.SiteSettings, errMsg string) {
 				}
 
 				<form method="POST" action="/client/login" class="space-y-4">
+					<input type="hidden" name="csrf_token" value={ auth.CSRFTokenFromContext(ctx) }/>
 					<div>
 						<label for="login-password" class="block text-xs font-medium text-admin-content-muted mb-1.5">Пароль доступа</label>
 						<input
@@ -172,7 +175,7 @@ templ ClientLogin(settings models.SiteSettings, errMsg string) {
 
 templ ClientInitialSetup(settings models.SiteSettings, errMsg string) {
 	@layouts.Base("Первоначальная настройка — "+settings.SiteName, "Установка пароля администратора", settings) {
-		<link rel="stylesheet" href="/assets/admin.css"/>
+		<link rel="stylesheet" href={ ui.AssetURL("admin.css") }/>
 		<div class="min-h-screen flex items-center justify-center bg-admin-bg px-4 py-12 relative">
 			<div class="absolute top-4 right-4 sm:top-6 sm:right-6">
 				@AdminThemeToggle()
@@ -198,6 +201,7 @@ templ ClientInitialSetup(settings models.SiteSettings, errMsg string) {
 				}
 
 				<form method="POST" action="/client/setup" class="space-y-4">
+					<input type="hidden" name="csrf_token" value={ auth.CSRFTokenFromContext(ctx) }/>
 					<div>
 						<label for="setup-password" class="block text-xs font-medium text-admin-content-muted mb-1.5">Мастер-пароль</label>
 						<input
@@ -367,9 +371,11 @@ templ renderFallbackTab(modules []models.AdminTabModule, leads []models.Lead, co
 
 templ ClientDashboard(settings models.SiteSettings, content models.SiteContent, leads []models.Lead, articles []models.ArticleItem, trashArticles []models.ArticleItem, reviews []models.ReviewItem, services []models.ServiceItem, trashServices []models.ServiceItem, activeTab string, modules []models.AdminTabModule, blocks []models.PageBlock, checklist checker.ChecklistResult) {
 	@layouts.Base("Кабинет управления — "+settings.SiteName, "Управление контактами, заявками и контентом", settings) {
-		<link rel="stylesheet" href="/assets/admin.css"/>
-		<script defer src="/assets/js/admin-blocks-editor.js"></script>
-		<script defer src="/assets/js/admin-article-editor.js"></script>
+		<link rel="stylesheet" href={ ui.AssetURL("admin.css") }/>
+		<script defer src={ ui.AssetURL("js/admin-oklch-guard.js") }></script>
+		<script defer src={ ui.AssetURL("js/admin-palette-extractor.js") }></script>
+		<script defer src={ ui.AssetURL("js/admin-blocks-editor.js") }></script>
+		<script defer src={ ui.AssetURL("js/admin-article-editor.js") }></script>
 		{{
 			initialTab := activeTab
 			if initialTab == "" && len(modules) > 0 {
@@ -545,16 +551,19 @@ templ ClientDashboard(settings models.SiteSettings, content models.SiteContent, 
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
 							</svg>
 						</a>
-						<a
-							href="/client/logout"
-							class="px-2.5 py-1.5 rounded-lg border border-admin-border text-admin-content-muted hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border text-xs transition-colors flex items-center gap-1.5 font-medium"
-							title="Выйти из панели"
-						>
-							<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v2"></path>
-							</svg>
-							<span class="hidden sm:inline">Выход</span>
-						</a>
+						<form method="POST" action="/admin/logout" class="inline">
+							<input type="hidden" name="csrf_token" value={ auth.CSRFTokenFromContext(ctx) }/>
+							<button
+								type="submit"
+								class="px-2.5 py-1.5 rounded-lg border border-admin-border text-admin-content-muted hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border text-xs transition-colors flex items-center gap-1.5 font-medium cursor-pointer"
+								title="Выйти из панели"
+							>
+								<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v2"></path>
+								</svg>
+								<span class="hidden sm:inline">Выход</span>
+							</button>
+						</form>
 					</div>
 				</header>
 

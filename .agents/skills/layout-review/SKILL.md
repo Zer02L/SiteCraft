@@ -33,10 +33,10 @@ description: Audits and validates responsive layout in SiteCraft across mobile (
   - Если есть утечки ширины: найди элементы с фиксированной шириной (`w-[...]`), отрицательными отступами (`-mx-...`) или неадаптивными flex/grid контейнерами без `min-w-0` / `overflow-hidden`.
 - **Коллизии `z-index` и перекрытия:**
   - Проверь совместную работу интерактивных слоев:
-    - Фиксированная шапка ([header.templ](../../ui/components/header.templ))
-    - Плавающая панель контактов ([floating_contact.templ](../../ui/components/floating_contact.templ))
-    - Панель доступности ГОСТ ([a11y_bar.templ](../../ui/components/a11y_bar.templ))
-    - Дровер корзины ([cart_drawer.templ](../../ui/components/cart_drawer.templ)) и модальные окна
+    - Фиксированная шапка ([header.templ](../../../ui/components/header.templ))
+    - Плавающая панель контактов ([floating_contact.templ](../../../ui/components/floating_contact.templ))
+    - Панель доступности ГОСТ ([a11y_bar.templ](../../../ui/components/a11y_bar.templ))
+    - Дровер корзины ([cart_drawer.templ](../../../ui/components/cart_drawer.templ)) и модальные окна
   - Убедись, что модалки и дроверы не перекрываются фиксированными баннерами.
 - **Состояния Alpine.js & Tailwind v4 Data-Variants:**
   - Проверь работу селекторов `@custom-variant`: `data-open:`, `data-closed:`, `data-active:`.

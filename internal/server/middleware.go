@@ -3,18 +3,129 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
+
+	"sitecraft/internal/media"
 )
+
+func maxBodyBytesForPath(path string) int64 {
+	switch path {
+	case "/admin/importer/upload", "/client/importer/upload":
+		return 50 << 20
+	case "/admin/media/upload", "/client/media/upload":
+		return media.MaxUploadSize + (1 << 20)
+	case "/admin/api/theme/extract-palette", "/client/api/theme/extract-palette",
+		"/admin/articles/save", "/client/articles/save":
+		return 12 << 20
+	default:
+		return 1 << 20
+	}
+}
+
+// HTTPMaxBodySizeMiddleware bounds incoming mutating request bodies via http.MaxBytesReader.
+func HTTPMaxBodySizeMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost, http.MethodPut, http.MethodPatch:
+			if r.Body != nil {
+				r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytesForPath(r.URL.Path))
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func parseFormSafe(w http.ResponseWriter, r *http.Request) bool {
+	if err := r.ParseForm(); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+			return false
+		}
+		http.Error(w, "Invalid form payload", http.StatusBadRequest)
+		return false
+	}
+	return true
+}
 
 // --- A/B Testing ---
 const ABCookieName = "sitecraft_ab"
 
 type abContextKey struct{}
+
+var botUserAgentMarkers = []string{
+	"bot",
+	"crawler",
+	"spider",
+	"slurp",
+	"mediapartners-google",
+	"adsbot",
+	"apis-google",
+	"feedfetcher-google",
+	"yandex",
+	"bingpreview",
+	"facebookexternalhit",
+	"facebot",
+	"twitterbot",
+	"telegrambot",
+	"whatsapp",
+	"vkshare",
+	"linkedinbot",
+	"discordbot",
+	"slackbot",
+	"lighthouse",
+	"pagespeed",
+	"gtmetrix",
+	"pingdom",
+	"uptimerobot",
+	"headlesschrome",
+	"curl/",
+	"wget/",
+	"python-requests",
+	"go-http-client",
+	"httpie",
+	"semrush",
+	"ahrefs",
+	"bytespider",
+	"petalbot",
+}
+
+func shouldSkipABPath(path string) bool {
+	if strings.HasPrefix(path, "/assets/") || strings.HasPrefix(path, "/media/") {
+		return true
+	}
+	if path == "/api" || strings.HasPrefix(path, "/api/") {
+		return true
+	}
+	if path == "/health" || path == "/sitemap.xml" || path == "/robots.txt" || path == "/favicon.ico" {
+		return true
+	}
+	if path == "/admin" || strings.HasPrefix(path, "/admin/") ||
+		path == "/client" || strings.HasPrefix(path, "/client/") ||
+		path == "/fleet" || strings.HasPrefix(path, "/fleet/") {
+		return true
+	}
+	return false
+}
+
+func isBotUserAgent(ua string) bool {
+	if ua == "" {
+		return false
+	}
+	lower := strings.ToLower(ua)
+	for _, marker := range botUserAgentMarkers {
+		if strings.Contains(lower, marker) {
+			return true
+		}
+	}
+	return false
+}
 
 func WithABVariant(ctx context.Context, variant string) context.Context {
 	return context.WithValue(ctx, abContextKey{}, variant)
@@ -29,6 +140,23 @@ func GetABVariant(ctx context.Context) string {
 
 func HTTPABTestingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if shouldSkipABPath(r.URL.Path) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if isBotUserAgent(r.UserAgent()) {
+			next.ServeHTTP(w, r.WithContext(WithABVariant(r.Context(), "A")))
+			return
+		}
+		if r.Method != http.MethodGet {
+			variant := "A"
+			if cookie, err := r.Cookie(ABCookieName); err == nil && cookie != nil && (cookie.Value == "A" || cookie.Value == "B") {
+				variant = cookie.Value
+			}
+			next.ServeHTTP(w, r.WithContext(WithABVariant(r.Context(), variant)))
+			return
+		}
+
 		var variant string
 		if qParam := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("ab"))); qParam == "A" || qParam == "B" {
 			variant = qParam

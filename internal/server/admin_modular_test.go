@@ -30,9 +30,14 @@ func TestModularAdmin_RegistryAndSecurity(t *testing.T) {
 		t.Fatalf("failed to commit session: %v", err)
 	}
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
+
 	// Helper to send authenticated request
 	sendAuthRequest := func(method, path string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, nil)
+		if method != http.MethodGet && method != http.MethodHead {
+			attachCSRF(r, csrfCookie, csrfToken)
+		}
 		r = r.WithContext(ctx)
 		w := httptest.NewRecorder()
 		srv.Router.ServeHTTP(w, r)
@@ -115,10 +120,13 @@ func TestAdminSaveThemeTokens_AndTypography(t *testing.T) {
 	_ = auth.SetAdminSession(ctx, srv.SessionMgr, "admin@sitecraft.local")
 	_, _, _ = srv.SessionMgr.Commit(ctx)
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
+
 	// 1. Post to /admin/theme/tokens with custom tokens and flavor
 	bodyStr := "theme=coral&primary_color=%230f172a&accent_color=%23e65a40&design_flavor=sharp&font_family=editorial&background_color=%23ffffff"
 	req := httptest.NewRequest("POST", "/admin/theme/tokens", strings.NewReader(bodyStr))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(req, csrfCookie, csrfToken)
 	req = req.WithContext(ctx)
 
 	w := httptest.NewRecorder()
@@ -155,6 +163,7 @@ func TestAdminSaveThemeTokens_AndTypography(t *testing.T) {
 	bReq := httptest.NewRequest("POST", "/admin/blocks/new", strings.NewReader(blockReqBody))
 	bReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	bReq.Header.Set("HX-Request", "true")
+	attachCSRF(bReq, csrfCookie, csrfToken)
 	bReq = bReq.WithContext(ctx)
 
 	bRec := httptest.NewRecorder()
@@ -191,6 +200,7 @@ func TestAdminSaveThemeTokens_AndTypography(t *testing.T) {
 	// 4. Test Theme Preset Apply & Rollback in 1 click
 	applyReq := httptest.NewRequest("POST", "/admin/api/theme/apply", strings.NewReader("preset_id=luxury_editorial"))
 	applyReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(applyReq, csrfCookie, csrfToken)
 	applyReq = applyReq.WithContext(ctx)
 	applyRec := httptest.NewRecorder()
 	srv.Router.ServeHTTP(applyRec, applyReq)
@@ -213,6 +223,7 @@ func TestAdminSaveThemeTokens_AndTypography(t *testing.T) {
 
 	// Now rollback in 1 click
 	rollReq := httptest.NewRequest("POST", "/admin/api/theme/rollback", nil)
+	attachCSRF(rollReq, csrfCookie, csrfToken)
 	rollReq = rollReq.WithContext(ctx)
 	rollRec := httptest.NewRecorder()
 	srv.Router.ServeHTTP(rollRec, rollReq)
@@ -246,6 +257,8 @@ func TestSetupChecklistWidgetAndAPI(t *testing.T) {
 	_ = auth.SetAdminSession(ctx, srv.SessionMgr, "admin@sitecraft.local")
 	_, _, _ = srv.SessionMgr.Commit(ctx)
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
+
 	sendAuthReq := func(method, path string, body string) *httptest.ResponseRecorder {
 		var req *http.Request
 		if body != "" {
@@ -255,6 +268,9 @@ func TestSetupChecklistWidgetAndAPI(t *testing.T) {
 			req = httptest.NewRequest(method, path, nil)
 		}
 		req.Header.Set("HX-Request", "true")
+		if method != http.MethodGet && method != http.MethodHead {
+			attachCSRF(req, csrfCookie, csrfToken)
+		}
 		req = req.WithContext(ctx)
 		w := httptest.NewRecorder()
 		srv.Router.ServeHTTP(w, req)

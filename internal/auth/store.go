@@ -2,6 +2,7 @@ package auth
 
 import (
 	"database/sql"
+	"sync"
 	"time"
 )
 
@@ -10,6 +11,8 @@ type SQLStore struct {
 	db         *sql.DB
 	isPostgres bool
 	stopChan   chan struct{}
+	doneChan   chan struct{}
+	stopOnce   sync.Once
 }
 
 // NewSQLStore creates a new SQLStore and starts a background cleanup worker.
@@ -18,6 +21,7 @@ func NewSQLStore(db *sql.DB, isPostgres bool) *SQLStore {
 		db:         db,
 		isPostgres: isPostgres,
 		stopChan:   make(chan struct{}),
+		doneChan:   make(chan struct{}),
 	}
 	go s.startCleanup(5 * time.Minute)
 	return s
@@ -76,6 +80,7 @@ func (s *SQLStore) Delete(token string) error {
 
 // startCleanup periodically removes expired sessions.
 func (s *SQLStore) startCleanup(interval time.Duration) {
+	defer close(s.doneChan)
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
@@ -100,7 +105,10 @@ func (s *SQLStore) deleteExpired() error {
 	return err
 }
 
-// Close stops the cleanup worker.
+// Close stops the cleanup worker idempotently and waits for it to exit.
 func (s *SQLStore) Close() {
-	close(s.stopChan)
+	s.stopOnce.Do(func() {
+		close(s.stopChan)
+	})
+	<-s.doneChan
 }

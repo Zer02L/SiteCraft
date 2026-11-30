@@ -48,9 +48,25 @@ RETURNING *;
 -- name: SoftDeleteArticle :exec
 UPDATE articles
 SET is_deleted = 1,
-    deleted_at = CURRENT_TIMESTAMP,
+    deleted_at = CAST(CURRENT_TIMESTAMP AS TEXT),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?;
+
+-- name: ListDeletedArticles :many
+SELECT * FROM articles
+WHERE is_deleted = 1
+ORDER BY deleted_at DESC, updated_at DESC;
+
+-- name: RestoreArticle :exec
+UPDATE articles
+SET is_deleted = 0,
+    deleted_at = '',
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;
+
+-- name: PurgeDeletedArticles :exec
+DELETE FROM articles
+WHERE is_deleted = 1;
 
 -- name: IncrementArticleViews :exec
 UPDATE articles

@@ -1,0 +1,209 @@
+package admin_blocks
+
+// ui-craft-waive: RFX-CLR-RAW-GRAY (только образцы точных цветов пресетов; остальной интерфейс на admin-* токенах)
+
+templ TokenTunerPresets() {
+	<!-- 0. Смена стиля в 1 клик (Theme Presets Switcher) -->
+	<div>
+		<div class="flex items-center justify-between mb-2">
+			<div>
+				<span class="block font-bold text-admin-content text-xs">
+					Смена стиля в 1 клик (Theme Presets)
+				</span>
+				<span class="text-[11px] text-admin-content-muted">Мгновенная трансформация без пересборки Tailwind CSS</span>
+			</div>
+		</div>
+
+		<!-- 4 Главных глобальных стиля -->
+		<div class="grid grid-cols-2 gap-2 mb-3">
+			<!-- Modern Bright -->
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'modern_bright', name: 'Modern Bright', theme: 'coral', flavor: 'soft', font: 'modern', primary: '#0f172a', accent: '#2563eb', surface: '#ffffff' })"
+				class="p-2.5 rounded-xl border text-left transition hover:shadow-xs cursor-pointer group"
+				:class="themePreset === 'coral' && tokens.accent === '#2563eb' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
+			>
+				<div class="flex items-center gap-1.5 mb-1.5">
+					<span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-slate-900 border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-200 shadow-xs shrink-0"></span>
+				</div>
+				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Modern Bright <span x-show="themePreset === 'coral' && tokens.accent === '#2563eb'" class="text-admin-accent">✓</span></div>
+				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">SaaS • Inter • Soft 24px</div>
+			</button>
+
+			<!-- Luxury Editorial -->
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'luxury_editorial', name: 'Luxury Editorial', theme: 'beauty', flavor: 'corporate', font: 'editorial', primary: '#1c1917', accent: '#b45309', surface: '#fdfbf7' })"
+				class="p-2.5 rounded-xl border text-left transition hover:shadow-xs cursor-pointer group"
+				:class="tokens.accent === '#b45309' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
+			>
+				<div class="flex items-center gap-1.5 mb-1.5">
+					<span class="w-3.5 h-3.5 rounded-full bg-amber-700 border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-stone-900 border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-stone-300 shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-surface);"></span>
+				</div>
+				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Luxury Editorial <span x-show="tokens.accent === '#b45309'" class="text-admin-accent">✓</span></div>
+				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Премиум • Merriweather • 8px</div>
+			</button>
+
+			<!-- Dark Premium -->
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'dark_premium', name: 'Dark Premium', theme: 'main-night', flavor: 'soft', font: 'tech', primary: '#f8fafc', accent: '#38bdf8', surface: '#090d16' })"
+				class="p-2.5 rounded-xl border text-left transition hover:shadow-xs cursor-pointer group"
+				:class="themePreset === 'main-night' && tokens.accent === '#38bdf8' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
+			>
+				<div class="flex items-center gap-1.5 mb-1.5">
+					<span class="w-3.5 h-3.5 rounded-full bg-sky-400 border border-slate-900 shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-slate-100 border border-slate-900 shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-slate-700 shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-surface);"></span>
+				</div>
+				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Dark Premium <span x-show="themePreset === 'main-night' && tokens.accent === '#38bdf8'" class="text-admin-accent">✓</span></div>
+				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Ночь • High-Tech • 24px</div>
+			</button>
+
+			<!-- Swiss Bold -->
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'swiss_bold', name: 'Swiss Bold', theme: 'legal-swiss', flavor: 'sharp', font: 'condensed', primary: '#000000', accent: '#dc2626', surface: '#ffffff' })"
+				class="p-2.5 rounded-xl border text-left transition hover:shadow-xs cursor-pointer group"
+				:class="flavorPreset === 'sharp' && tokens.accent === '#dc2626' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
+			>
+				<div class="flex items-center gap-1.5 mb-1.5">
+					<span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-black border border-white shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-300 shadow-xs shrink-0"></span>
+				</div>
+				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Swiss Bold <span x-show="flavorPreset === 'sharp' && tokens.accent === '#dc2626'" class="text-admin-accent">✓</span></div>
+				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Швейцарский • Bebas • Sharp 0px</div>
+			</button>
+		</div>
+
+		<!-- Отраслевые пресеты -->
+		<div class="flex items-center justify-between mb-1.5">
+			<span class="font-semibold uppercase tracking-wider text-admin-content-muted text-[11px]">Отраслевые пресеты</span>
+		</div>
+		<div class="grid grid-cols-2 gap-1.5">
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'b2b_legal', name: 'B2B Юриспруденция', theme: 'legal', flavor: 'corporate', font: 'editorial', primary: '#0f172a', accent: '#c2410c', surface: '#f8fafc' })"
+				class="px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition"
+				:class="themePreset === 'legal' && tokens.accent === '#c2410c' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
+			>
+				<div class="flex items-center justify-between gap-1">
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-700 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2B Юристы & Консалтинг</span></span>
+					<span x-show="themePreset === 'legal' && tokens.accent === '#c2410c'" class="text-admin-accent">✓</span>
+				</div>
+				<div class="text-[10px] text-admin-content-muted">Терракот • Корпоративный</div>
+			</button>
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'b2c_medical', name: 'B2C Медицина', theme: 'medical', flavor: 'soft', font: 'modern', primary: '#0f766e', accent: '#0284c7', surface: '#f0fdfa' })"
+				class="px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition"
+				:class="themePreset === 'medical' && tokens.accent === '#0284c7' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
+			>
+				<div class="flex items-center justify-between gap-1">
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2C Медицина & Клиники</span></span>
+					<span x-show="themePreset === 'medical' && tokens.accent === '#0284c7'" class="text-admin-accent">✓</span>
+				</div>
+				<div class="text-[10px] text-admin-content-muted">Бирюза • Чистый светлый</div>
+			</button>
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'b2c_auto', name: 'B2C Автосервис', theme: 'auto', flavor: 'sharp', font: 'condensed', primary: '#18181b', accent: '#ea580c', surface: '#ffffff' })"
+				class="px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition"
+				:class="themePreset === 'auto' && tokens.accent === '#ea580c' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
+			>
+				<div class="flex items-center justify-between gap-1">
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-600 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2C Автосервис & Детейлинг</span></span>
+					<span x-show="themePreset === 'auto' && tokens.accent === '#ea580c'" class="text-admin-accent">✓</span>
+				</div>
+				<div class="text-[10px] text-admin-content-muted">Оранжевый • Четкий резкий</div>
+			</button>
+			<button
+				type="button"
+				@click="applyPresetStyle({ id: 'b2b_cyber', name: 'B2B Cyber & IT', theme: 'cyber', flavor: 'soft', font: 'tech', primary: '#f1f5f9', accent: '#06b6d4', surface: '#0a0f1d' })"
+				class="px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition"
+				:class="themePreset === 'cyber' && tokens.accent === '#06b6d4' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
+			>
+				<div class="flex items-center justify-between gap-1">
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2B Кибербезопасность</span></span>
+					<span x-show="themePreset === 'cyber' && tokens.accent === '#06b6d4'" class="text-admin-accent">✓</span>
+				</div>
+				<div class="text-[10px] text-admin-content-muted">Неон • Темная тема</div>
+			</button>
+		</div>
+	</div>
+
+	<!-- 1. Индустриальная тема (Strict Presets) -->
+	<div class="pt-4 border-t border-admin-border-subtle">
+		<div class="flex items-center justify-between mb-1.5">
+			<label class="block font-semibold text-admin-content text-xs">
+				Базовый CSS-слой темы
+			</label>
+			<span class="text-[11px] font-mono text-admin-content-subtle">Strict Theme</span>
+		</div>
+		<select
+			x-model="themePreset"
+			@change="sendThemeUpdate($event.target.value)"
+			class="w-full px-3 py-2 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content text-xs cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent font-medium"
+		>
+			<option value="main">Основная тема (Default Day)</option>
+			<option value="coral">Stationery Coral (Modern Minimal)</option>
+			<option value="legal">B2B Legal & Consulting</option>
+			<option value="medical">B2C Medical & Health</option>
+			<option value="cyber">B2B Cyber & IT Service</option>
+			<option value="beauty">B2C Beauty & Premium</option>
+			<option value="auto">B2C Auto & Service</option>
+			<option value="main-night">Dark / Глубокая темная</option>
+		</select>
+	</div>
+
+	<!-- 2. Дизайн-настроения (Design Flavors) -->
+	<div class="pt-4 border-t border-admin-border-subtle">
+		<div class="flex items-center justify-between mb-1.5">
+			<span class="font-bold text-admin-content text-xs">Характер геометрии (Flavor)</span>
+			<span class="text-[11px] font-mono text-admin-accent" x-text="flavorPreset"></span>
+		</div>
+		<div class="grid grid-cols-2 gap-1.5">
+			<button
+				type="button"
+				@click="sendFlavorUpdate('soft')"
+				:class="flavorPreset === 'soft' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Soft / SaaS</div>
+				<div class="text-[11px] opacity-75">Радиус 24px</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFlavorUpdate('corporate')"
+				:class="flavorPreset === 'corporate' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Corporate</div>
+				<div class="text-[11px] opacity-75">Радиус 8px</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFlavorUpdate('sharp')"
+				:class="flavorPreset === 'sharp' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Sharp</div>
+				<div class="text-[11px] opacity-75">Радиус 0px</div>
+			</button>
+			<button
+				type="button"
+				@click="sendFlavorUpdate('brutalist')"
+				:class="flavorPreset === 'brutalist' ? 'bg-admin-accent text-white font-semibold' : 'bg-admin-surface-muted text-admin-content-muted hover:bg-admin-surface-hover border border-admin-border'"
+				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
+			>
+				<div class="font-medium text-xs">Brutalist</div>
+				<div class="text-[11px] opacity-75">Контраст 2px</div>
+			</button>
+		</div>
+	</div>
+}

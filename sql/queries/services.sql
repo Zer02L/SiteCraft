@@ -37,7 +37,29 @@ RETURNING *;
 -- name: SoftDeleteService :exec
 UPDATE services
 SET is_deleted = 1,
-    deleted_at = CURRENT_TIMESTAMP,
+    deleted_at = CAST(CURRENT_TIMESTAMP AS TEXT),
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;
+
+-- name: ListDeletedServices :many
+SELECT * FROM services
+WHERE is_deleted = 1
+ORDER BY deleted_at DESC, updated_at DESC;
+
+-- name: RestoreService :exec
+UPDATE services
+SET is_deleted = 0,
+    deleted_at = '',
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;
+
+-- name: PurgeDeletedServices :exec
+DELETE FROM services
+WHERE is_deleted = 1;
+
+-- name: UpdateServiceOrder :exec
+UPDATE services
+SET order_index = ?,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?;
 

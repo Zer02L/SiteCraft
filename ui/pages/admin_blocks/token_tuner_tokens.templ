@@ -1,0 +1,573 @@
+package admin_blocks
+
+templ TokenTunerTokens() {
+	<!-- 4. Динамическая палитра 60-30-10 -->
+	<div class="pt-4 border-t border-admin-border-subtle space-y-3">
+		<div class="flex items-center justify-between">
+			<div>
+				<span class="block font-bold text-admin-content text-xs">
+					Живая дизайн-система (60-30-10)
+				</span>
+				<span class="text-[11px] text-admin-content-muted">
+					Surface 60% • Content 30% • Accent 10%
+				</span>
+			</div>
+			<div class="flex items-center gap-1">
+				<span class="w-2.5 h-2.5 rounded-full" :style="{ backgroundColor: tokens.surface }"></span>
+				<span class="w-2.5 h-2.5 rounded-full" :style="{ backgroundColor: tokens.primary }"></span>
+				<span class="w-2.5 h-2.5 rounded-full" :style="{ backgroundColor: tokens.accent }"></span>
+			</div>
+		</div>
+
+		<!-- Карточка 1: Primary / Content (30% Текст и заголовки) -->
+		<div class="p-2 rounded-xl border border-admin-border bg-admin-surface-muted space-y-2 transition">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2 min-w-0 cursor-pointer select-none" @click="toggleTuner('primary')">
+					<button
+						type="button"
+						@click.stop="toggleTuner('primary')"
+						class="w-6 h-6 rounded-md cursor-pointer border border-admin-border shadow-2xs shrink-0 transition-transform active:scale-95 flex items-center justify-center relative focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent ring-offset-1"
+						:style="{ backgroundColor: tokens.primary }"
+						title="Открыть палитру цвета текста"
+					>
+						<span class="w-1.5 h-1.5 rounded-full bg-white opacity-0 hover:opacity-100 transition-opacity"></span>
+					</button>
+					<div class="min-w-0">
+						<div class="text-admin-content font-semibold text-xs leading-tight">Текст и заголовки (Content 30%)</div>
+						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.primary"></div>
+					</div>
+				</div>
+
+				<div class="flex items-center gap-1.5 shrink-0">
+					<!-- Бейдж читаемости -->
+					<span
+						class="text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
+						:class="getRoleContrast('primary').pass ? 'bg-admin-success-muted text-admin-success border-admin-success' : 'bg-admin-danger-muted text-admin-danger border-admin-danger'"
+						:title="'Контраст текста к фону: ' + getRoleContrast('primary').ratio + ':1'"
+					>
+						<span class="w-1.5 h-1.5 rounded-full" :class="getRoleContrast('primary').pass ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+						<span x-text="getRoleContrast('primary').label + ' ' + getRoleContrast('primary').ratio + ':1'"></span>
+					</span>
+
+					<!-- Кнопка раскрытия Гибридного тюнера -->
+					<button
+						type="button"
+						@click="toggleTuner('primary')"
+						class="p-1 rounded-md text-admin-content-muted hover:text-admin-content hover:bg-admin-surface transition-colors border border-transparent hover:border-admin-border cursor-pointer"
+						:class="activeTuner === 'primary' ? 'bg-admin-accent-muted border-admin-accent text-admin-accent font-bold' : ''"
+						title="Палитра пресетов и OKLCH-тюнер"
+						aria-label="Палитра пресетов и OKLCH-тюнер для Primary"
+					>
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<!-- Выпадающий Гибридный тюнер для Primary -->
+			<div x-show="activeTuner === 'primary'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
+				<!-- 1. Пресеты (Click and Done) -->
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Готовые пресеты (Click & Done)</span>
+						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+					</div>
+					<div class="flex items-center gap-1.5 flex-wrap">
+						<template x-for="swatch in presetSwatches.primary" :key="swatch.hex">
+							<button
+								type="button"
+								@click="applyRoleHex('primary', swatch.hex)"
+								:class="tokens.primary.toLowerCase() === swatch.hex.toLowerCase() ? 'ring-2 ring-admin-accent ring-offset-1 scale-110 shadow-sm' : 'hover:scale-105 border border-admin-border'"
+								class="w-5 h-5 rounded-full cursor-pointer transition flex items-center justify-center shrink-0"
+								:style="{ backgroundColor: swatch.hex }"
+								:title="swatch.name + ' (' + swatch.hex + ')'"
+							>
+								<span x-show="tokens.primary.toLowerCase() === swatch.hex.toLowerCase()" class="w-1.5 h-1.5 rounded-full bg-white"></span>
+							</button>
+						</template>
+					</div>
+				</div>
+
+				<!-- 2. OKLCH Слайдеры -->
+				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Оттенок (Hue)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="360"
+						step="1"
+						:value="brandHue"
+						@input="onHueChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent"
+						style="background: linear-gradient(to right, #f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #f43f5e);"
+					/>
+				</div>
+
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Светлота (Lightness)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="100"
+						step="1"
+						:value="brandLightness"
+						@input="onLightnessChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none border border-admin-border focus-visible:ring-2 focus-visible:ring-admin-accent"
+						:style="{ background: lightnessGradient }"
+					/>
+				</div>
+
+				<!-- Шкала безопасных зон контраста -->
+				<div class="space-y-1">
+					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-[10px] font-mono select-none">
+						<template x-if="safeZones.isLightBg">
+							<div class="flex w-full h-full">
+								<div :style="'width: ' + safeZones.aaaPercent + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
+								<div :style="'width: ' + Math.max(0, safeZones.aaPercent - safeZones.aaaPercent) + '%'" class="bg-emerald-300 h-full" title="AA Safe"></div>
+								<div :style="'width: ' + Math.max(0, 100 - safeZones.aaPercent) + '%'" class="bg-rose-400 h-full" title="Fail"></div>
+							</div>
+						</template>
+						<template x-if="!safeZones.isLightBg">
+							<div class="flex w-full h-full">
+								<div :style="'width: ' + safeZones.aaPercent + '%'" class="bg-rose-400 h-full" title="Fail"></div>
+								<div :style="'width: ' + Math.max(0, safeZones.aaaPercent - safeZones.aaPercent) + '%'" class="bg-emerald-300 h-full" title="AA Safe"></div>
+								<div :style="'width: ' + Math.max(0, 100 - safeZones.aaaPercent) + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
+							</div>
+						</template>
+					</div>
+				</div>
+
+				<!-- 3. Snap кнопки и точный HEX / Пипетка -->
+				<div class="flex items-center justify-between gap-1.5 pt-1">
+					<div class="flex items-center gap-1">
+						<button
+							type="button"
+							@click="snapTo('aa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AA"
+						>
+							Snap AA
+						</button>
+						<button
+							type="button"
+							@click="snapTo('aaa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AAA"
+						>
+							Snap AAA
+						</button>
+					</div>
+
+					<div class="flex items-center gap-1">
+						<input
+							type="text"
+							maxlength="7"
+							:value="tokens.primary"
+							@change="applyRoleHex('primary', $event.target.value)"
+							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							placeholder="#000000"
+							title="Ввести точный HEX-код"
+						/>
+						<button
+							type="button"
+							@click="pickEyeDropper('primary')"
+							class="p-1 rounded bg-admin-surface hover:bg-admin-surface-hover border border-admin-border text-admin-content-muted transition-colors cursor-pointer"
+							title="Взять пипеткой с экрана"
+							aria-label="Взять пипеткой с экрана для Primary"
+						>
+							<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.65 1.65 0 0 0 .33-1.82l-1.46-3.41a2.38 2.38 0 0 0-.58-.81l-7.73-7.73a2.83 2.83 0 0 0-4 4l7.73 7.73c.23.23.51.43.81.58l3.41 1.46a1.65 1.65 0 0 0 1.82-.33l.67-.67z"></path>
+							</svg>
+						</button>
+						<input
+							type="color"
+							id="native-picker-primary"
+							class="sr-only"
+							:value="tokens.primary"
+							@input="applyRoleHex('primary', $event.target.value)"
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Карточка 2: Accent (10% Кнопки и фокус) -->
+		<div class="p-2 rounded-xl border border-admin-border bg-admin-surface-muted space-y-2 transition">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2 min-w-0 cursor-pointer select-none" @click="toggleTuner('accent')">
+					<button
+						type="button"
+						@click.stop="toggleTuner('accent')"
+						class="w-6 h-6 rounded-md cursor-pointer border border-admin-border shadow-2xs shrink-0 transition-transform active:scale-95 flex items-center justify-center relative focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent ring-offset-1"
+						:style="{ backgroundColor: tokens.accent }"
+						title="Открыть палитру акцентного цвета"
+					>
+						<span class="w-1.5 h-1.5 rounded-full bg-white opacity-0 hover:opacity-100 transition-opacity"></span>
+					</button>
+					<div class="min-w-0">
+						<div class="text-admin-content font-semibold text-xs leading-tight">Акцент (Accent 10% кнопки)</div>
+						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.accent"></div>
+					</div>
+				</div>
+
+				<div class="flex items-center gap-1.5 shrink-0">
+					<!-- Бейдж читаемости текста на кнопке -->
+					<span
+						class="text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
+						:class="getOnAccentContrast().pass ? 'bg-admin-success-muted text-admin-success border-admin-success' : 'bg-admin-danger-muted text-admin-danger border-admin-danger'"
+						:title="'Контраст текста на кнопке: ' + getOnAccentContrast().ratio + ':1'"
+					>
+						<span class="w-1.5 h-1.5 rounded-full" :class="getOnAccentContrast().pass ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+						<span x-text="getOnAccentContrast().label + ' ' + getOnAccentContrast().ratio + ':1'"></span>
+					</span>
+
+					<!-- Кнопка раскрытия Гибридного тюнера -->
+					<button
+						type="button"
+						@click="toggleTuner('accent')"
+						class="p-1 rounded-md text-admin-content-muted hover:text-admin-content hover:bg-admin-surface transition-colors border border-transparent hover:border-admin-border cursor-pointer"
+						:class="activeTuner === 'accent' ? 'bg-admin-accent-muted border-admin-accent text-admin-accent font-bold' : ''"
+						title="Палитра пресетов и OKLCH-тюнер"
+						aria-label="Палитра пресетов и OKLCH-тюнер для Accent"
+					>
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<!-- Выпадающий Гибридный тюнер для Accent -->
+			<div x-show="activeTuner === 'accent'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
+				<!-- 1. Пресеты акцентов -->
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Готовые пресеты акцентов</span>
+						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+					</div>
+					<div class="flex items-center gap-1.5 flex-wrap">
+						<template x-for="swatch in presetSwatches.accent" :key="swatch.hex">
+							<button
+								type="button"
+								@click="applyRoleHex('accent', swatch.hex)"
+								:class="tokens.accent.toLowerCase() === swatch.hex.toLowerCase() ? 'ring-2 ring-admin-accent ring-offset-1 scale-110 shadow-sm' : 'hover:scale-105 border border-admin-border'"
+								class="w-5 h-5 rounded-full cursor-pointer transition flex items-center justify-center shrink-0"
+								:style="{ backgroundColor: swatch.hex }"
+								:title="swatch.name + ' (' + swatch.hex + ')'"
+							>
+								<span x-show="tokens.accent.toLowerCase() === swatch.hex.toLowerCase()" class="w-1.5 h-1.5 rounded-full bg-white"></span>
+							</button>
+						</template>
+					</div>
+				</div>
+
+				<!-- 2. OKLCH Слайдеры -->
+				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Оттенок бренда (Hue)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="360"
+						step="1"
+						:value="brandHue"
+						@input="onHueChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent"
+						style="background: linear-gradient(to right, #f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #f43f5e);"
+					/>
+				</div>
+
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Светлота (Lightness)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="100"
+						step="1"
+						:value="brandLightness"
+						@input="onLightnessChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none border border-admin-border focus-visible:ring-2 focus-visible:ring-admin-accent"
+						:style="{ background: lightnessGradient }"
+					/>
+				</div>
+
+				<!-- Шкала безопасных зон -->
+				<div class="space-y-1">
+					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-[10px] font-mono select-none">
+						<template x-if="safeZones.isLightBg">
+							<div class="flex w-full h-full">
+								<div :style="'width: ' + safeZones.aaaPercent + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
+								<div :style="'width: ' + Math.max(0, safeZones.aaPercent - safeZones.aaaPercent) + '%'" class="bg-emerald-300 h-full" title="AA Safe"></div>
+								<div :style="'width: ' + Math.max(0, 100 - safeZones.aaPercent) + '%'" class="bg-rose-400 h-full" title="Fail"></div>
+							</div>
+						</template>
+						<template x-if="!safeZones.isLightBg">
+							<div class="flex w-full h-full">
+								<div :style="'width: ' + safeZones.aaPercent + '%'" class="bg-rose-400 h-full" title="Fail"></div>
+								<div :style="'width: ' + Math.max(0, safeZones.aaaPercent - safeZones.aaPercent) + '%'" class="bg-emerald-300 h-full" title="AA Safe"></div>
+								<div :style="'width: ' + Math.max(0, 100 - safeZones.aaaPercent) + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
+							</div>
+						</template>
+					</div>
+				</div>
+
+				<!-- 3. Snap кнопки и точный HEX / Пипетка -->
+				<div class="flex items-center justify-between gap-1.5 pt-1">
+					<div class="flex items-center gap-1">
+						<button
+							type="button"
+							@click="snapTo('aa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AA"
+						>
+							Snap AA
+						</button>
+						<button
+							type="button"
+							@click="snapTo('aaa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AAA"
+						>
+							Snap AAA
+						</button>
+					</div>
+
+					<div class="flex items-center gap-1">
+						<input
+							type="text"
+							maxlength="7"
+							:value="tokens.accent"
+							@change="applyRoleHex('accent', $event.target.value)"
+							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							placeholder="#000000"
+							title="Ввести точный HEX-код"
+						/>
+						<button
+							type="button"
+							@click="pickEyeDropper('accent')"
+							class="p-1 rounded bg-admin-surface hover:bg-admin-surface-hover border border-admin-border text-admin-content-muted transition-colors cursor-pointer"
+							title="Взять пипеткой с экрана"
+							aria-label="Взять пипеткой с экрана для Accent"
+						>
+							<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.65 1.65 0 0 0 .33-1.82l-1.46-3.41a2.38 2.38 0 0 0-.58-.81l-7.73-7.73a2.83 2.83 0 0 0-4 4l7.73 7.73c.23.23.51.43.81.58l3.41 1.46a1.65 1.65 0 0 0 1.82-.33l.67-.67z"></path>
+							</svg>
+						</button>
+						<input
+							type="color"
+							id="native-picker-accent"
+							class="sr-only"
+							:value="tokens.accent"
+							@input="applyRoleHex('accent', $event.target.value)"
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Карточка 3: Surface (60% Фон страниц) -->
+		<div class="p-2 rounded-xl border border-admin-border bg-admin-surface-muted space-y-2 transition">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2 min-w-0 cursor-pointer select-none" @click="toggleTuner('surface')">
+					<button
+						type="button"
+						@click.stop="toggleTuner('surface')"
+						class="w-6 h-6 rounded-md cursor-pointer border border-admin-border shadow-2xs shrink-0 transition-transform active:scale-95 flex items-center justify-center relative focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent ring-offset-1"
+						:style="{ backgroundColor: tokens.surface }"
+						title="Открыть палитру фона"
+					>
+						<span class="w-1.5 h-1.5 rounded-full bg-slate-400 opacity-0 hover:opacity-100 transition-opacity"></span>
+					</button>
+					<div class="min-w-0">
+						<div class="text-admin-content font-semibold text-xs leading-tight">Фон страниц (Surface 60%)</div>
+						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.surface"></div>
+					</div>
+				</div>
+
+				<div class="flex items-center gap-1.5 shrink-0">
+					<!-- Бейдж роли Surface -->
+					<span class="text-[10px] font-mono text-admin-content-subtle px-2 py-0.5 rounded-full bg-admin-surface-muted font-semibold border border-admin-border">База 60%</span>
+
+					<!-- Кнопка раскрытия Гибридного тюнера -->
+					<button
+						type="button"
+						@click="toggleTuner('surface')"
+						class="p-1 rounded-md text-admin-content-muted hover:text-admin-content hover:bg-admin-surface transition-colors border border-transparent hover:border-admin-border cursor-pointer"
+						:class="activeTuner === 'surface' ? 'bg-admin-accent-muted border-admin-accent text-admin-accent font-bold' : ''"
+						title="Палитра пресетов и OKLCH-тюнер"
+						aria-label="Палитра пресетов и OKLCH-тюнер для Surface"
+					>
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<!-- Выпадающий Гибридный тюнер для Surface -->
+			<div x-show="activeTuner === 'surface'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
+				<!-- 1. Пресеты фонов -->
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Премиальные оттенки фона</span>
+						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+					</div>
+					<div class="flex items-center gap-1.5 flex-wrap">
+						<template x-for="swatch in presetSwatches.surface" :key="swatch.hex">
+							<button
+								type="button"
+								@click="applyRoleHex('surface', swatch.hex)"
+								:class="tokens.surface.toLowerCase() === swatch.hex.toLowerCase() ? 'ring-2 ring-admin-accent ring-offset-1 scale-110 shadow-sm' : 'hover:scale-105 border border-admin-border'"
+								class="w-5 h-5 rounded-full cursor-pointer transition flex items-center justify-center shrink-0"
+								:style="{ backgroundColor: swatch.hex }"
+								:title="swatch.name + ' (' + swatch.hex + ')'"
+							>
+								<span x-show="tokens.surface.toLowerCase() === swatch.hex.toLowerCase()" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+							</button>
+						</template>
+					</div>
+				</div>
+
+				<!-- 2. OKLCH Слайдеры для фона -->
+				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Тон серого / оттенка (Hue)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="360"
+						step="1"
+						:value="brandHue"
+						@input="onHueChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent"
+						style="background: linear-gradient(to right, #f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #f43f5e);"
+					/>
+				</div>
+
+				<div class="space-y-1">
+					<div class="flex items-center justify-between text-[11px]">
+						<span class="text-admin-content-muted font-medium">Светлота фона (Lightness)</span>
+						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
+					</div>
+					<input
+						type="range"
+						min="0"
+						max="100"
+						step="1"
+						:value="brandLightness"
+						@input="onLightnessChange($event.target.value)"
+						class="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none border border-admin-border focus-visible:ring-2 focus-visible:ring-admin-accent"
+						:style="{ background: lightnessGradient }"
+					/>
+				</div>
+
+				<!-- 3. Snap кнопки и точный HEX / Пипетка -->
+				<div class="flex items-center justify-between gap-1.5 pt-1">
+					<div class="flex items-center gap-1">
+						<button
+							type="button"
+							@click="snapTo('aa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AA"
+						>
+							Snap AA
+						</button>
+						<button
+							type="button"
+							@click="snapTo('aaa')"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							title="Привязать к стандарту читаемости AAA"
+						>
+							Snap AAA
+						</button>
+					</div>
+
+					<div class="flex items-center gap-1">
+						<input
+							type="text"
+							maxlength="7"
+							:value="tokens.surface"
+							@change="applyRoleHex('surface', $event.target.value)"
+							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							placeholder="#ffffff"
+							title="Ввести точный HEX-код"
+						/>
+						<button
+							type="button"
+							@click="pickEyeDropper('surface')"
+							class="p-1 rounded bg-admin-surface hover:bg-admin-surface-hover border border-admin-border text-admin-content-muted transition-colors cursor-pointer"
+							title="Взять пипеткой с экрана"
+							aria-label="Взять пипеткой с экрана для Surface"
+						>
+							<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.65 1.65 0 0 0 .33-1.82l-1.46-3.41a2.38 2.38 0 0 0-.58-.81l-7.73-7.73a2.83 2.83 0 0 0-4 4l7.73 7.73c.23.23.51.43.81.58l3.41 1.46a1.65 1.65 0 0 0 1.82-.33l.67-.67z"></path>
+							</svg>
+						</button>
+						<input
+							type="color"
+							id="native-picker-surface"
+							class="sr-only"
+							:value="tokens.surface"
+							@input="applyRoleHex('surface', $event.target.value)"
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Tool 4: Шкала оттенков 50–900 (Tailwind OKLCH Scale без opacity) -->
+		<div class="pt-1">
+			<button
+				type="button"
+				@click="showProTools = !showProTools"
+				class="w-full flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-admin-surface-muted hover:bg-admin-surface-hover text-admin-content text-xs font-medium transition-colors cursor-pointer select-none"
+			>
+				<span class="flex items-center gap-1.5">
+					<svg class="w-3.5 h-3.5 text-admin-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+					</svg>
+					<span>Шкала оттенков 50–900 (OKLCH)</span>
+					<span class="text-[10px] font-mono text-admin-content-subtle font-normal">без opacity</span>
+				</span>
+				<svg class="w-3.5 h-3.5 transform transition-transform" :class="showProTools ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+				</svg>
+			</button>
+
+			<div x-show="showProTools" x-cloak class="mt-2 p-2.5 rounded-xl border border-admin-border bg-admin-surface space-y-2">
+				<div class="flex items-center justify-between text-[11px] text-admin-content-muted">
+					<span>Твердые тона для дизайн-системы:</span>
+					<span x-show="copiedStep" class="text-admin-success font-mono font-bold" x-text="'Скопирован ' + copiedStep + '!'"></span>
+				</div>
+				<div class="grid grid-cols-6 sm:grid-cols-11 gap-1">
+					<template x-for="step in accentScale" :key="step.name">
+						<button
+							type="button"
+							@click="copyHex(step.hex, step.name)"
+							class="h-9 rounded-md flex flex-col items-center justify-between p-0.5 transition-transform hover:scale-105 active:scale-95 border border-black/10 shadow-2xs cursor-pointer select-none"
+							:style="{ backgroundColor: step.hex }"
+							:title="'Шаг ' + step.name + ' (' + step.hex + ') — клик для копирования'"
+						>
+							<span class="text-[10px] font-mono font-bold leading-none" :style="{ color: step.textColor }" x-text="step.name"></span>
+							<span class="text-[10px] font-mono leading-none opacity-80" :style="{ color: step.textColor }" x-text="step.lPercent + '%'"></span>
+						</button>
+					</template>
+				</div>
+			</div>
+		</div>
+	</div>
+}

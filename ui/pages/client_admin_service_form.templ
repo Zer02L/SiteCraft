@@ -20,7 +20,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 			</div>
 			<button
 				type="button"
-				hx-get="/client/tab/services"
+				hx-get="/admin/tab/services"
 				hx-target="#admin-tab-content"
 				hx-swap="innerHTML"
 				class="self-start sm:self-auto text-xs text-admin-content-muted hover:text-admin-content px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-hover transition-colors cursor-pointer flex items-center gap-1.5"
@@ -33,7 +33,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 		</div>
 
 		<form
-			hx-post="/client/services/save"
+			hx-post="/admin/services/save"
 			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
 			class="space-y-5 bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6"
@@ -145,7 +145,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 			<div class="pt-4 border-t border-admin-border flex items-center justify-end gap-2.5">
 				<button
 					type="button"
-					hx-get="/client/tab/services"
+					hx-get="/admin/tab/services"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
 					class="px-3.5 py-2 rounded-lg border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted text-xs font-medium transition-colors cursor-pointer"

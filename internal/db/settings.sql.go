@@ -114,6 +114,17 @@ func (q *Queries) GetSiteSettings(ctx context.Context) (SiteSetting, error) {
 	return i, err
 }
 
+const updateSiteTheme = `-- name: UpdateSiteTheme :exec
+UPDATE site_settings
+SET theme = ?,
+    updated_at = CURRENT_TIMESTAMP
+`
+
+func (q *Queries) UpdateSiteTheme(ctx context.Context, theme string) error {
+	_, err := q.db.ExecContext(ctx, updateSiteTheme, theme)
+	return err
+}
+
 const upsertSiteContent = `-- name: UpsertSiteContent :one
 INSERT INTO site_content (
     id, hero_badge, hero_title, hero_subtitle, hero_title_b, hero_subtitle_b, hero_cta_b,

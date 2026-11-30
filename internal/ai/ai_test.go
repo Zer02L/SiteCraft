@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -216,5 +218,84 @@ func TestOpenAPI_Specification(t *testing.T) {
 	paths := spec["paths"].(map[string]interface{})
 	if _, ok := paths["/api/v1/agent/articles"]; !ok {
 		t.Errorf("expected /api/v1/agent/articles path")
+	}
+}
+
+func TestCrypto_ProductionRequiresSecretKey(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("SITECRAFT_SECRET_KEY", "")
+	t.Setenv("ADMIN_SECRET_KEY", "")
+
+	if _, err := ai.Encrypt("secret-payload"); err == nil {
+		t.Fatalf("expected Encrypt to fail in production without SITECRAFT_SECRET_KEY")
+	}
+
+	t.Setenv("SITECRAFT_SECRET_KEY", "prod-master-secret-seed")
+	enc, err := ai.Encrypt("secret-payload")
+	if err != nil {
+		t.Fatalf("expected Encrypt to succeed with SITECRAFT_SECRET_KEY: %v", err)
+	}
+	dec, err := ai.Decrypt(enc)
+	if err != nil || dec != "secret-payload" {
+		t.Fatalf("Decrypt roundtrip failed: dec=%q err=%v", dec, err)
+	}
+}
+
+func TestCrypto_InstanceKeyFile(t *testing.T) {
+	t.Setenv("APP_ENV", "development")
+	t.Setenv("SITECRAFT_SECRET_KEY", "")
+	t.Setenv("ADMIN_SECRET_KEY", "")
+	t.Cleanup(func() { ai.SetKeyDir("") })
+
+	dir1 := t.TempDir()
+	ai.SetKeyDir(dir1)
+	enc, err := ai.Encrypt("instance-key-secret")
+	if err != nil {
+		t.Fatalf("Encrypt failed: %v", err)
+	}
+	keyPath := filepath.Join(dir1, ".sitecraft_master.key")
+	info, err := os.Stat(keyPath)
+	if err != nil {
+		t.Fatalf("expected instance key file %s: %v", keyPath, err)
+	}
+	if info.Mode().Perm() != 0600 {
+		t.Errorf("expected 0600 mode on %s, got %o", keyPath, info.Mode().Perm())
+	}
+
+	dec, err := ai.Decrypt(enc)
+	if err != nil || dec != "instance-key-secret" {
+		t.Fatalf("Decrypt with same key dir failed: dec=%q err=%v", dec, err)
+	}
+
+	// Different instance directory must generate a distinct key
+	dir2 := t.TempDir()
+	ai.SetKeyDir(dir2)
+	if _, err := ai.Decrypt(enc); err == nil {
+		t.Errorf("expected decryption with another instance's key file to fail")
+	}
+}
+
+func TestMCPServer_AuthCheck(t *testing.T) {
+	repo, _, _ := testutil.NewTestRepo(t)
+	mcpServer := ai.NewMCPServer(repo, func(ctx context.Context) (ai.LLMProvider, error) {
+		return nil, nil
+	})
+	mcpServer.SetAuthCheck(func(r *http.Request) bool {
+		return r.Header.Get("Authorization") == "Bearer allow-me"
+	})
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping"}`))
+	w := httptest.NewRecorder()
+	mcpServer.HandleMessage(w, req)
+	if w.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 when authCheck denies request, got %d", w.Code)
+	}
+
+	reqOK := httptest.NewRequest(http.MethodPost, "/api/v1/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping"}`))
+	reqOK.Header.Set("Authorization", "Bearer allow-me")
+	wOK := httptest.NewRecorder()
+	mcpServer.HandleMessage(wOK, reqOK)
+	if wOK.Code != http.StatusOK {
+		t.Fatalf("expected 200 when authCheck allows request, got %d", wOK.Code)
 	}
 }

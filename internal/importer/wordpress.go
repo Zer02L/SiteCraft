@@ -90,22 +90,11 @@ func New(repo *data.Repository, mediaSvc *media.Service) *Importer {
 	return &Importer{
 		repo:      repo,
 		mediaSvc:  mediaSvc,
-		sanitizer: createSanitizer(),
+		sanitizer: data.NewArticleHTMLPolicy(),
 		client: &http.Client{
 			Timeout: 10 * time.Second,
 		},
 	}
-}
-
-func createSanitizer() *bluemonday.Policy {
-	p := bluemonday.UGCPolicy()
-	p.AllowElements("figure", "figcaption", "article", "section", "header", "footer", "aside")
-	p.AllowAttrs("class", "id", "style").Globally()
-	p.AllowAttrs("src", "alt", "title", "width", "height", "loading").OnElements("img")
-	p.AllowAttrs("href", "target", "rel", "title").OnElements("a")
-	p.AllowAttrs("controls", "src", "preload").OnElements("audio", "video")
-	p.AllowAttrs("colspan", "rowspan").OnElements("td", "th")
-	return p
 }
 
 // WXRCategory represents category or post_tag in WordPress export.
@@ -291,7 +280,7 @@ func CleanContent(raw string, cleanShortcodes bool, sanitize bool, sanitizer *bl
 	// 7. Sanitize via bluemonday policy
 	if sanitize {
 		if sanitizer == nil {
-			sanitizer = createSanitizer()
+			sanitizer = data.NewArticleHTMLPolicy()
 		}
 		content = sanitizer.Sanitize(content)
 	}

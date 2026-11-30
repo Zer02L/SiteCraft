@@ -48,5 +48,99 @@
     @apply px-3 py-1.5 rounded-btn bg-primary/10 text-primary hover:bg-primary hover:text-white font-semibold transition cursor-pointer text-xs;
   }
 
+  /* Native <dialog> modal & drawer primitives (@starting-style) */
+  .sc-dialog {
+    margin: auto;
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  .sc-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .sc-dialog[open] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+  .sc-dialog::backdrop,
+  .sc-drawer-right::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  .sc-dialog[open]::backdrop,
+  .sc-drawer-right[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .sc-dialog[open]::backdrop,
+    .sc-drawer-right[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .sc-drawer-right {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: 100dvh;
+    opacity: 0;
+    transform: translateX(100%);
+    transition:
+      opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+  .sc-drawer-right[open] {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  @starting-style {
+    .sc-drawer-right[open] {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  /* Native Popover API dropdown */
+  .sc-popover {
+    inset: auto;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+    transition:
+      opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  @supports (position-area: bottom span-right) {
+    .sc-popover {
+      position-area: bottom span-right;
+      margin-top: 6px;
+    }
+  }
+  .sc-popover:popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .sc-popover:popover-open {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+
 }
 

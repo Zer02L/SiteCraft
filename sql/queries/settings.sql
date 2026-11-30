@@ -2,6 +2,11 @@
 SELECT * FROM site_settings
 LIMIT 1;
 
+-- name: UpdateSiteTheme :exec
+UPDATE site_settings
+SET theme = ?,
+    updated_at = CURRENT_TIMESTAMP;
+
 -- name: UpsertSiteSettings :one
 INSERT INTO site_settings (
     id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family,

@@ -27,14 +27,8 @@ type Config struct {
 // Open initializes the database connection, configures connection pool,
 // executes WAL and busy_timeout pragmas (for SQLite), and runs migrations.
 func Open(dsn string) (*sql.DB, *Queries, error) {
-	if dsn == "" {
-		dsn = os.Getenv("DATABASE_URL")
-	}
-	if dsn == "" {
-		dsn = "pb_data/sitecraft.db"
-	}
-
-	isPostgres := strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://")
+	dsn = ResolveDSN(dsn)
+	isPostgres := IsPostgresDSN(dsn)
 	var db *sql.DB
 	var err error
 
@@ -109,6 +103,11 @@ func Open(dsn string) (*sql.DB, *Queries, error) {
 		slog.Info("SQLite (WAL mode) connected and migrations applied successfully", "path", dbPath)
 	}
 
-	queries := New(db)
+	var queries *Queries
+	if isPostgres {
+		queries = New(NewPostgresDBTX(db))
+	} else {
+		queries = New(db)
+	}
 	return db, queries, nil
 }

@@ -29,15 +29,10 @@ func NormalizeRedirectPath(p string) string {
 	return p
 }
 
-// GetRedirectsMap loads all redirects into an in-memory map keyed by normalized source path.
-// Serves from in-memory cache when available for sub-millisecond lookups.
-func (r *Repository) GetRedirectsMap(ctx context.Context) (map[string]models.RedirectRule, error) {
-	if cached, ok := r.Cache().GetRedirects(); ok {
-		return cached, nil
-	}
+func (r *Repository) loadRedirectsToCache(ctx context.Context) error {
 	dbList, err := r.queries.ListRedirects(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list redirects: %w", err)
+		return fmt.Errorf("failed to list redirects: %w", err)
 	}
 	rules := make(map[string]models.RedirectRule, len(dbList))
 	for _, item := range dbList {
@@ -63,37 +58,52 @@ func (r *Repository) GetRedirectsMap(ctx context.Context) (map[string]models.Red
 		}
 	}
 	r.Cache().SetRedirects(rules)
-	return rules, nil
+	return nil
 }
 
-// FindRedirect performs in-memory lookup for an incoming path/URI in < 0.1 ms.
+// GetRedirectsMap loads all redirects into an in-memory map keyed by normalized source path.
+// Serves from in-memory cache when available for sub-millisecond lookups.
+func (r *Repository) GetRedirectsMap(ctx context.Context) (map[string]models.RedirectRule, error) {
+	if cached, ok := r.Cache().GetRedirects(); ok {
+		return cached, nil
+	}
+	if err := r.loadRedirectsToCache(ctx); err != nil {
+		return nil, err
+	}
+	cached, _ := r.Cache().GetRedirects()
+	return cached, nil
+}
+
+// FindRedirect performs lock-free, zero-copy in-memory lookup for an incoming path/URI.
 func (r *Repository) FindRedirect(ctx context.Context, path, requestURI string) (*models.RedirectRule, bool) {
-	rules, err := r.GetRedirectsMap(ctx)
-	if err != nil || len(rules) == 0 {
+	c := r.Cache()
+	loaded, count := c.RedirectsStats()
+	if !loaded {
+		if err := r.loadRedirectsToCache(ctx); err != nil {
+			return nil, false
+		}
+		_, count = c.RedirectsStats()
+	}
+	if count == 0 {
 		return nil, false
 	}
 
 	normReq := NormalizeRedirectPath(requestURI)
-	if rule, ok := rules[normReq]; ok {
-		return &rule, true
-	}
-
 	normPath := NormalizeRedirectPath(path)
-	if rule, ok := rules[normPath]; ok {
-		return &rule, true
-	}
-
 	trimmed := strings.TrimSuffix(normPath, "/")
-	if rule, ok := rules[trimmed]; ok {
-		return &rule, true
-	}
-
 	withSlash := trimmed + "/"
-	if rule, ok := rules[withSlash]; ok {
-		return &rule, true
-	}
 
-	return nil, false
+	rule, found, ok := c.LookupRedirect(normReq, normPath, trimmed, withSlash)
+	if !ok {
+		if err := r.loadRedirectsToCache(ctx); err != nil {
+			return nil, false
+		}
+		rule, found, _ = c.LookupRedirect(normReq, normPath, trimmed, withSlash)
+	}
+	if !found {
+		return nil, false
+	}
+	return &rule, true
 }
 
 // ListRedirects returns all redirects ordered by creation date descending.

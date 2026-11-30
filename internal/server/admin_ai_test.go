@@ -32,6 +32,8 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 		t.Fatalf("failed to commit session: %v", err)
 	}
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
+
 	sendAuthRequest := func(method, path string, body *bytes.Buffer, contentType string) *httptest.ResponseRecorder {
 		var req *http.Request
 		if body != nil {
@@ -41,6 +43,9 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 		}
 		if contentType != "" {
 			req.Header.Set("Content-Type", contentType)
+		}
+		if method != http.MethodGet && method != http.MethodHead {
+			attachCSRF(req, csrfCookie, csrfToken)
 		}
 		req = req.WithContext(ctx)
 		w := httptest.NewRecorder()
@@ -124,10 +129,20 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 		t.Errorf("expected SEO result: %s", wSEO.Body.String())
 	}
 
-	// 6. Test External AI Agent Endpoints (Inbound Protocol)
+	// 6. Test External AI Agent Endpoints (Inbound Protocol with Bearer Token Auth)
+	unauthReq := httptest.NewRequest("GET", "/api/v1/agent/info", nil)
+	unauthW := httptest.NewRecorder()
+	srv.Router.ServeHTTP(unauthW, unauthReq)
+	if unauthW.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 without Bearer token, got %d", unauthW.Code)
+	}
+
+	const agentToken = "test-mcp-bearer-token-local"
+	t.Setenv("SITECRAFT_MCP_TOKEN", agentToken)
 
 	// A. OpenAPI 3.1 Schema
 	reqOpenAPI := httptest.NewRequest("GET", "/api/v1/agent/openapi.json", nil)
+	reqOpenAPI.Header.Set("Authorization", "Bearer "+agentToken)
 	wOpenAPI := httptest.NewRecorder()
 	srv.Router.ServeHTTP(wOpenAPI, reqOpenAPI)
 	if wOpenAPI.Code != http.StatusOK {
@@ -143,6 +158,7 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 
 	// B. Agent Info endpoint with 152-FZ PII masking
 	reqInfo := httptest.NewRequest("GET", "/api/v1/agent/info", nil)
+	reqInfo.Header.Set("Authorization", "Bearer "+agentToken)
 	wInfo := httptest.NewRecorder()
 	srv.Router.ServeHTTP(wInfo, reqInfo)
 	if wInfo.Code != http.StatusOK {
@@ -160,6 +176,7 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 	}`
 	reqArt := httptest.NewRequest("POST", "/api/v1/agent/articles", bytes.NewBufferString(artPayload))
 	reqArt.Header.Set("Content-Type", "application/json")
+	reqArt.Header.Set("Authorization", "Bearer "+agentToken)
 	wArt := httptest.NewRecorder()
 	srv.Router.ServeHTTP(wArt, reqArt)
 	if wArt.Code != http.StatusCreated {
@@ -172,6 +189,7 @@ func TestAdminAI_EngineAndMCPIntegration(t *testing.T) {
 	// D. MCP Protocol (Model Context Protocol over SSE and POST)
 	mcpInit := `{"jsonrpc":"2.0","id":100,"method":"initialize","params":{}}`
 	reqMCP := httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(mcpInit))
+	reqMCP.Header.Set("Authorization", "Bearer "+agentToken)
 	wMCP := httptest.NewRecorder()
 	srv.Router.ServeHTTP(wMCP, reqMCP)
 	if wMCP.Code != http.StatusOK {

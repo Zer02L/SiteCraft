@@ -25,6 +25,17 @@ func GenerateOpenAPISpec(host string) map[string]interface{} {
 				"description": "SiteCraft Production Server",
 			},
 		},
+		"components": map[string]interface{}{
+			"securitySchemes": map[string]interface{}{
+				"bearerAuth": map[string]interface{}{
+					"type":   "http",
+					"scheme": "bearer",
+				},
+			},
+		},
+		"security": []map[string]interface{}{
+			{"bearerAuth": []string{}},
+		},
 		"paths": map[string]interface{}{
 			"/api/v1/agent/info": map[string]interface{}{
 				"get": map[string]interface{}{

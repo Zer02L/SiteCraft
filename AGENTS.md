@@ -76,7 +76,7 @@ Default section order:
 
 ## User Preferences
 
-- **SiteCraft Architecture**: Go 1.27 + Chi v5 + modernc/sqlite (PostgreSQL-ready) + sqlc + goose + scs + bimg + Templ + HTMX + Alpine.js + Tailwind CSS v4. Single binary (~22 MB), RAM ~15-20 MB, TTFB < 5ms, PageSpeed 100/100, zero Node.js runtime in production, Zero-GSAP animations, type-safe Templ, Tailwind v4 design tokens.
+- **SiteCraft Architecture**: Go 1.27 + Chi v5 + modernc/sqlite (PostgreSQL-ready) + sqlc + goose + scs + Pure-Go `golang.org/x/image` (`CGO=0`) + Templ + HTMX + Alpine.js + Tailwind CSS v4. Single binary (~22 MB), RAM ~15-20 MB, TTFB < 5ms, PageSpeed 100/100, zero Node.js runtime in production, Zero-GSAP animations, type-safe Templ, Tailwind v4 design tokens.
 - **Templ & Source Mapping Contracts**:
   - STRICT: Never edit generated `*_templ.go` files directly. Always edit the source `*.templ` file and re-generate via `templ generate`.
   - DOM Source Mapping: Base components and dynamic blocks must maintain `data-component`, `data-source`, and `data-field` attributes to allow 1:1 visual element mapping in T3 Code preview and AI inspectors.
@@ -124,7 +124,7 @@ Default section order:
 
 ## Child DOX Index
 
-- [internal/AGENTS.md](internal/AGENTS.md) — Backend core: Chi routing, SQLite/PostgreSQL data layer via sqlc & goose, HTTP handlers, middleware, SCS sessions, bimg media, caching, i18n, events, business modules, and tests.
+- [internal/AGENTS.md](internal/AGENTS.md) — Backend core: Chi routing, SQLite/PostgreSQL data layer via sqlc & goose, HTTP handlers, middleware, SCS sessions, Pure-Go media pipeline, caching, i18n, events, business modules, and tests.
 - [ui/AGENTS.md](ui/AGENTS.md) — Frontend presentation: Templ components, layouts, pages, Tailwind v4 design tokens, Go Variants (CVA), and static assets.
 - [presets/AGENTS.md](presets/AGENTS.md) — Vertical business configs: SMB niche JSON presets, theme colors, section structures, and seed data.
 - [deploy/AGENTS.md](deploy/AGENTS.md) — Deployment & operations: single-binary systemd units, Nginx/Caddy reverse proxies, modular fleet orchestration (`fleet.sh`, `scripts/fleet/`), safe deployment, and Zero-RAM watchdog monitoring.

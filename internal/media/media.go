@@ -2,17 +2,18 @@ package media
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"image/gif"
 	"image/jpeg"
 	"image/png"
 	"io"
+	"math"
 	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -29,8 +30,28 @@ var allowedMIMEs = map[string]string{
 }
 
 const (
-	MaxUploadSize = 25 << 20 // 25 MB
+	MaxUploadSize         = 25 << 20 // 25 MB
+	MaxThumbnailDimension = 2560
+	maxDecodeDimension    = 16384
+	maxDecodePixels       = 50_000_000
 )
+
+// ErrInvalidDimensions is returned when requested thumbnail dimensions are not in the allowlist.
+var ErrInvalidDimensions = errors.New("unsupported thumbnail dimensions")
+
+var allowedExplicitDimensions = map[string][2]int{
+	"150x150":   {150, 150},
+	"320x240":   {320, 240},
+	"400x300":   {400, 300},
+	"640x480":   {640, 480},
+	"800x600":   {800, 600},
+	"1024x768":  {1024, 768},
+	"1200x800":  {1200, 800},
+	"1280x720":  {1280, 720},
+	"1600x900":  {1600, 900},
+	"1920x1080": {1920, 1080},
+	"2560x1440": {2560, 1440},
+}
 
 // Service manages uploads, image conversions, resizing and cached thumbnail serving.
 type Service struct {
@@ -66,6 +87,16 @@ func NewService(baseDir string) (*Service, error) {
 	}, nil
 }
 
+// BaseDir returns the configured uploads root directory.
+func (s *Service) BaseDir() string {
+	return s.baseDir
+}
+
+// OriginalsDir returns the configured directory for original uploaded files.
+func (s *Service) OriginalsDir() string {
+	return s.origDir
+}
+
 // SaveUpload validates size & MIME type and stores file into originals directory.
 func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (string, error) {
 	if header.Size > MaxUploadSize {
@@ -79,21 +110,35 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 		return "", fmt.Errorf("failed to read file header: %w", err)
 	}
 	mimeType := http.DetectContentType(buf[:n])
+	if baseMIME, _, hasParam := strings.Cut(mimeType, ";"); hasParam {
+		mimeType = strings.TrimSpace(baseMIME)
+	}
 
 	// Fallback to header content type if detection is generic octet-stream
 	if mimeType == "application/octet-stream" && header.Header.Get("Content-Type") != "" {
-		mimeType = header.Header.Get("Content-Type")
+		hdrType := header.Header.Get("Content-Type")
+		if baseMIME, _, hasParam := strings.Cut(hdrType, ";"); hasParam {
+			hdrType = strings.TrimSpace(baseMIME)
+		}
+		mimeType = hdrType
 	}
 
-	// Normalize svg
-	if strings.Contains(strings.ToLower(header.Filename), ".svg") {
+	// Normalize and validate SVG strictly by suffix and <svg root marker
+	isSVGExt := strings.EqualFold(filepath.Ext(header.Filename), ".svg")
+	hasSVGTag := strings.Contains(strings.ToLower(string(buf[:n])), "<svg")
+	if isSVGExt {
+		if !hasSVGTag {
+			return "", errors.New("invalid SVG content: missing <svg root element")
+		}
 		mimeType = "image/svg+xml"
+	} else if mimeType == "image/svg+xml" && !hasSVGTag {
+		return "", errors.New("invalid SVG content: missing <svg root element")
 	}
 
 	ext, ok := allowedMIMEs[mimeType]
 	if !ok {
 		// Also allow webp by extension if MIME detector was uncertain
-		if strings.HasSuffix(strings.ToLower(header.Filename), ".webp") {
+		if strings.EqualFold(filepath.Ext(header.Filename), ".webp") {
 			ext = ".webp"
 		} else {
 			return "", fmt.Errorf("unsupported image format: %s", mimeType)
@@ -115,47 +160,90 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 	if err != nil {
 		return "", fmt.Errorf("failed to create destination file: %w", err)
 	}
-	defer dst.Close()
 
 	if _, err := dst.Write(buf[:n]); err != nil {
+		_ = dst.Close()
+		_ = os.Remove(dstPath)
 		return "", err
 	}
-	if _, err := io.Copy(dst, file); err != nil {
+	remainingLimit := MaxUploadSize - int64(n)
+	written, err := io.Copy(dst, io.LimitReader(file, remainingLimit+1))
+	if err != nil {
+		_ = dst.Close()
+		_ = os.Remove(dstPath)
+		return "", err
+	}
+	if written > remainingLimit {
+		_ = dst.Close()
+		_ = os.Remove(dstPath)
+		return "", fmt.Errorf("file size exceeds max %d bytes", MaxUploadSize)
+	}
+	if err := dst.Close(); err != nil {
+		_ = os.Remove(dstPath)
 		return "", err
 	}
 
 	return filename, nil
 }
 
-// ParseDimensions parses standard size aliases or WxH string (e.g., "150x150", "thumb", "sm", "md", "lg").
-func ParseDimensions(sizeStr string) (int, int) {
-	switch sizeStr {
+// ParseAllowedDimensions validates size aliases or allowlisted WxH strings (bounded by MaxThumbnailDimension).
+func ParseAllowedDimensions(sizeStr string) (int, int, bool) {
+	switch strings.ToLower(strings.TrimSpace(sizeStr)) {
 	case "thumb", "avatar":
-		return 150, 150
+		return 150, 150, true
 	case "sm":
-		return 320, 240
+		return 320, 240, true
 	case "md":
-		return 640, 480
+		return 640, 480, true
 	case "lg":
-		return 1200, 800
+		return 1200, 800, true
+	case "xl":
+		return 1920, 1280, true
 	case "raw", "original":
-		return 0, 0
+		return 0, 0, true
 	}
 
-	parts := strings.Split(strings.ToLower(sizeStr), "x")
-	if len(parts) == 2 {
-		w, _ := strconv.Atoi(parts[0])
-		h, _ := strconv.Atoi(parts[1])
-		if w > 0 && h > 0 {
-			return w, h
+	if dims, ok := allowedExplicitDimensions[strings.ToLower(strings.TrimSpace(sizeStr))]; ok {
+		if dims[0] > 0 && dims[1] > 0 && dims[0] <= MaxThumbnailDimension && dims[1] <= MaxThumbnailDimension {
+			return dims[0], dims[1], true
 		}
 	}
-	return 0, 0
+	return 0, 0, false
+}
+
+// ParseDimensions parses standard size aliases or allowlisted WxH strings.
+func ParseDimensions(sizeStr string) (int, int) {
+	w, h, ok := ParseAllowedDimensions(sizeStr)
+	if !ok {
+		return 0, 0
+	}
+	return w, h
+}
+
+func fitWithinBounds(srcW, srcH, maxW, maxH int) (int, int) {
+	if srcW <= 0 || srcH <= 0 {
+		return maxW, maxH
+	}
+	if srcW <= maxW && srcH <= maxH {
+		return srcW, srcH
+	}
+	scale := math.Min(float64(maxW)/float64(srcW), float64(maxH)/float64(srcH))
+	dstW := max(1, int(math.Round(float64(srcW)*scale)))
+	dstH := max(1, int(math.Round(float64(srcH)*scale)))
+	return dstW, dstH
 }
 
 // GetOrGenerateThumbnail returns path to cached thumbnail or original image.
 func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, error) {
+	width, height, ok := ParseAllowedDimensions(sizeStr)
+	if !ok {
+		return "", ErrInvalidDimensions
+	}
+
 	filename = filepath.Base(filename)
+	if filename == "" || filename == "." || filename == ".." {
+		return "", os.ErrNotExist
+	}
 	origPath := filepath.Join(s.origDir, filename)
 
 	// If original not found in originals, check public/ or ui/assets as fallback
@@ -168,12 +256,15 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 		}
 	}
 
-	width, height := ParseDimensions(sizeStr)
 	if width == 0 && height == 0 {
 		return origPath, nil
 	}
+	if strings.EqualFold(filepath.Ext(origPath), ".svg") {
+		return origPath, nil
+	}
 
-	cachedFile := filepath.Join(s.cacheDir, sizeStr, filename)
+	canonicalSize := fmt.Sprintf("%dx%d", width, height)
+	cachedFile := filepath.Join(s.cacheDir, canonicalSize, filename)
 	if _, err := os.Stat(cachedFile); err == nil {
 		return cachedFile, nil
 	}
@@ -193,14 +284,27 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 	}
 	defer f.Close()
 
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		// If decoding failed (e.g. raw webp), return original
+		return origPath, nil
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxDecodeDimension || cfg.Height > maxDecodeDimension || int64(cfg.Width)*int64(cfg.Height) > maxDecodePixels {
+		return "", ErrInvalidDimensions
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return origPath, nil
+	}
+
 	srcImg, format, err := image.Decode(f)
 	if err != nil {
-		// If decoding failed (e.g. svg or raw webp), return original
+		// If decoding failed (e.g. raw webp), return original
 		return origPath, nil
 	}
 
 	srcBounds := srcImg.Bounds()
-	dstImg := image.NewRGBA(image.Rect(0, 0, width, height))
+	dstW, dstH := fitWithinBounds(srcBounds.Dx(), srcBounds.Dy(), width, height)
+	dstImg := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
 	draw.BiLinear.Scale(dstImg, dstImg.Bounds(), srcImg, srcBounds, draw.Over, nil)
 
 	if err := os.MkdirAll(filepath.Dir(cachedFile), 0755); err != nil {
@@ -239,12 +343,26 @@ func (s *Service) ServeMediaHandler() http.HandlerFunc {
 
 		filePath, err := s.GetOrGenerateThumbnail(sizeStr, filename)
 		if err != nil {
+			if errors.Is(err, ErrInvalidDimensions) {
+				http.Error(w, "Invalid media dimensions", http.StatusBadRequest)
+				return
+			}
 			http.NotFound(w, r)
 			return
 		}
 
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		// Set long-term immutable cache headers
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+
+		// Serve SVG strictly sandboxed as attachment to prevent inline script execution.
+		if strings.EqualFold(filepath.Ext(filePath), ".svg") {
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
+			w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filepath.Base(filePath)))
+			w.Header().Set("Content-Type", "image/svg+xml")
+			http.ServeFile(w, r, filePath)
+			return
+		}
 
 		// Automatic WebP content negotiation: if client supports WebP,
 		// serve the WebP duplicate if available, saving bandwidth.

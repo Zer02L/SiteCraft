@@ -33,6 +33,8 @@ func TestRedirectMiddleware_And_AdminImporter(t *testing.T) {
 		t.Fatalf("failed to commit session: %v", err)
 	}
 
+	csrfCookie, csrfToken := fetchCSRF(t, srv)
+
 	sendAuthRequest := func(method, path string, body *bytes.Buffer, contentType string) *httptest.ResponseRecorder {
 		var req *http.Request
 		if body != nil {
@@ -42,6 +44,9 @@ func TestRedirectMiddleware_And_AdminImporter(t *testing.T) {
 		}
 		if contentType != "" {
 			req.Header.Set("Content-Type", contentType)
+		}
+		if method != http.MethodGet && method != http.MethodHead {
+			attachCSRF(req, csrfCookie, csrfToken)
 		}
 		req = req.WithContext(ctx)
 		w := httptest.NewRecorder()

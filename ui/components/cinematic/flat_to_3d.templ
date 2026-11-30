@@ -175,7 +175,10 @@ templ FlatTo3D(props FlatTo3DProps) {
 						}
 
 						window.addEventListener('scroll', () => this.onScroll(), { passive: true });
-						window.addEventListener('resize', () => this.onResize(), { passive: true });
+						if ('ResizeObserver' in window) {
+							this.resizeObserver = new ResizeObserver(() => this.onResize());
+							this.resizeObserver.observe(this.$el);
+						}
 						this.onScroll();
 
 						// HTMX очистка контекста WebGL
