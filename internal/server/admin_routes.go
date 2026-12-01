@@ -106,6 +106,8 @@ func (s *Server) setupAdminRoutes() {
 			admin.Post("/client/blocks/{id}/move-up", s.HandleAdminMoveBlockUp)
 			admin.Post("/admin/blocks/{id}/move-down", s.HandleAdminMoveBlockDown)
 			admin.Post("/client/blocks/{id}/move-down", s.HandleAdminMoveBlockDown)
+			admin.Post("/admin/blocks/reorder", s.HandleAdminReorderBlocks)
+			admin.Post("/client/blocks/reorder", s.HandleAdminReorderBlocks)
 			admin.Delete("/admin/blocks/{id}", s.HandleAdminDeleteBlock)
 			admin.Delete("/client/blocks/{id}", s.HandleAdminDeleteBlock)
 			admin.Post("/admin/blocks/{id}/delete", s.HandleAdminDeleteBlock)

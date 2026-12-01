@@ -3,6 +3,7 @@ package pages
 import (
 	"fmt"
 	"sitecraft/internal/models"
+	"sitecraft/ui"
 	"sitecraft/ui/pages/admin_blocks"
 )
 
@@ -40,9 +41,9 @@ templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
 		class="flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg"
 	>
 		<!-- Standalone Admin Blocks Editor scripts (Zero CDN) -->
-		<script src="/assets/js/admin-oklch-guard.js"></script>
-		<script src="/assets/js/admin-palette-extractor.js"></script>
-		<script src="/assets/js/admin-blocks-editor.js"></script>
+		<script src={ ui.AssetURL("js/admin-oklch-guard.js") }></script>
+		<script src={ ui.AssetURL("js/admin-palette-extractor.js") }></script>
+		<script src={ ui.AssetURL("js/admin-blocks-editor.js") }></script>
 
 		<!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->
 		@admin_blocks.Toolbar()
@@ -93,9 +94,9 @@ templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
 				</div>
 
 				<!-- Скроллируемое содержимое инспектора -->
-				<div class="flex-1 min-h-0 overflow-y-auto p-3.5">
+				<div x-ref="blocksScrollArea" class="flex-1 min-h-0 overflow-y-auto p-3.5">
 					<!-- Вкладка 1: Список секций лендинга -->
-					<div x-show="activeSubTab === 'blocks'" class="space-y-2.5">
+					<div id="blocks-list-container" x-show="activeSubTab === 'blocks'" class="space-y-2.5">
 						@admin_blocks.BlocksList(blocks)
 					</div>
 

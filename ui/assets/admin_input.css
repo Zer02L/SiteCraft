@@ -234,3 +234,23 @@ html.theme-crossfade *::before,
 html.theme-crossfade *::after {
   transition: none !important;
 }
+
+/* Drag-and-drop block reordering states */
+html.admin-blocks-dragging,
+html.admin-blocks-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+[data-block-item][data-dragging-placeholder="true"] {
+  opacity: 0.35;
+  border-style: dashed !important;
+  border-color: var(--admin-accent) !important;
+  background-color: var(--admin-accent-muted) !important;
+}
+.admin-block-drag-ghost {
+  pointer-events: none;
+  z-index: 60;
+  will-change: transform;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.45);
+  border-color: var(--admin-accent) !important;
+}

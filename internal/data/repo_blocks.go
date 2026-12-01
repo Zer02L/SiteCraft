@@ -229,6 +229,65 @@ func (r *Repository) SwapPageBlockOrder(ctx context.Context, id1 string, order1 
 	return nil
 }
 
+// ReorderPageBlocks updates block order_index values atomically inside a transaction and invalidates cache.
+func (r *Repository) ReorderPageBlocks(ctx context.Context, orderedIDs []string) error {
+	if len(orderedIDs) == 0 {
+		return nil
+	}
+
+	tx, err := r.rawDB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	qtx := r.queries.WithTxAware(tx)
+	existing, err := qtx.ListAllPageBlocks(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to list page blocks: %w", err)
+	}
+
+	valid := make(map[string]struct{}, len(existing))
+	for _, b := range existing {
+		valid[b.ID] = struct{}{}
+	}
+
+	finalOrder := make([]string, 0, len(existing))
+	seen := make(map[string]struct{}, len(existing))
+	for _, id := range orderedIDs {
+		if _, ok := valid[id]; !ok {
+			continue
+		}
+		if _, dup := seen[id]; dup {
+			continue
+		}
+		seen[id] = struct{}{}
+		finalOrder = append(finalOrder, id)
+	}
+	for _, b := range existing {
+		if _, ok := seen[b.ID]; !ok {
+			seen[b.ID] = struct{}{}
+			finalOrder = append(finalOrder, b.ID)
+		}
+	}
+
+	for i, id := range finalOrder {
+		if err := qtx.UpdatePageBlockOrder(ctx, db.UpdatePageBlockOrderParams{
+			ID:         id,
+			OrderIndex: int64(i + 1),
+		}); err != nil {
+			return fmt.Errorf("failed to update block order %s: %w", id, err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("failed to commit transaction: %w", err)
+	}
+
+	r.Cache().InvalidateBlocks()
+	return nil
+}
+
 // DeletePageBlock deletes a block by ID and invalidates cache.
 func (r *Repository) DeletePageBlock(ctx context.Context, id string) error {
 	if err := r.queries.DeletePageBlock(ctx, id); err != nil {

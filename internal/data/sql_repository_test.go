@@ -2,9 +2,11 @@ package data_test
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"sitecraft/internal/cache"
 	"sitecraft/internal/data"
 	"sitecraft/internal/db"
 	"sitecraft/internal/models"
@@ -194,6 +196,74 @@ func TestSQLRepositoryOperations(t *testing.T) {
 	for _, keep := range []string{"<h2>Title</h2>", "<p>Body</p>", "<figure><figcaption>Cap</figcaption></figure>", `href="https://example.com"`} {
 		if !strings.Contains(savedArt.Content, keep) {
 			t.Errorf("expected safe HTML %q preserved, got: %s", keep, savedArt.Content)
+		}
+	}
+}
+
+func TestReorderPageBlocks(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "reorder.db")
+	conn, queries, err := db.Open("file:" + dbPath + "?_pragma=busy_timeout(5000)")
+	if err != nil {
+		t.Fatalf("failed to open test db: %v", err)
+	}
+	defer conn.Close()
+
+	repo := data.NewRepository(conn, queries).WithCache(&cache.Store{})
+	ctx := context.Background()
+
+	b1, err := repo.CreatePageBlock(ctx, models.PageBlock{Type: "hero", Title: "Block 1", Order: 1, Active: true})
+	if err != nil {
+		t.Fatalf("create b1: %v", err)
+	}
+	b2, err := repo.CreatePageBlock(ctx, models.PageBlock{Type: "services", Title: "Block 2", Order: 2, Active: true})
+	if err != nil {
+		t.Fatalf("create b2: %v", err)
+	}
+	b3, err := repo.CreatePageBlock(ctx, models.PageBlock{Type: "faq", Title: "Block 3", Order: 3, Active: true})
+	if err != nil {
+		t.Fatalf("create b3: %v", err)
+	}
+
+	// Warm blocks cache before reordering
+	initialCached, err := repo.GetPageBlocks(ctx)
+	if err != nil || len(initialCached) != 3 {
+		t.Fatalf("warm GetPageBlocks failed: len=%d err=%v", len(initialCached), err)
+	}
+
+	// Reorder to [b3, b1, b2]
+	if err := repo.ReorderPageBlocks(ctx, []string{b3.ID, b1.ID, b2.ID}); err != nil {
+		t.Fatalf("ReorderPageBlocks failed: %v", err)
+	}
+
+	cachedAfter, err := repo.GetPageBlocks(ctx)
+	if err != nil {
+		t.Fatalf("GetPageBlocks after reorder failed: %v", err)
+	}
+	wantIDs := []string{b3.ID, b1.ID, b2.ID}
+	if len(cachedAfter) != len(wantIDs) {
+		t.Fatalf("expected %d blocks, got %d", len(wantIDs), len(cachedAfter))
+	}
+	for i, wantID := range wantIDs {
+		if cachedAfter[i].ID != wantID || cachedAfter[i].Order != i+1 {
+			t.Errorf("pos %d: got id=%s order=%d, want id=%s order=%d", i, cachedAfter[i].ID, cachedAfter[i].Order, wantID, i+1)
+		}
+	}
+
+	// Deduplication, unknown ID filtering, and preservation of omitted blocks
+	if err := repo.ReorderPageBlocks(ctx, []string{"unknown-id", b2.ID, b2.ID, ""}); err != nil {
+		t.Fatalf("ReorderPageBlocks partial/dedup failed: %v", err)
+	}
+	afterPartial, err := repo.GetAllPageBlocks(ctx)
+	if err != nil {
+		t.Fatalf("GetAllPageBlocks failed: %v", err)
+	}
+	wantPartial := []string{b2.ID, b3.ID, b1.ID}
+	if len(afterPartial) != len(wantPartial) {
+		t.Fatalf("expected %d blocks after partial reorder, got %d", len(wantPartial), len(afterPartial))
+	}
+	for i, wantID := range wantPartial {
+		if afterPartial[i].ID != wantID || afterPartial[i].Order != i+1 {
+			t.Errorf("partial pos %d: got id=%s order=%d, want id=%s order=%d", i, afterPartial[i].ID, afterPartial[i].Order, wantID, i+1)
 		}
 	}
 }

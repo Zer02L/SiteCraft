@@ -12,6 +12,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"fmt"
 	"sitecraft/internal/models"
+	"sitecraft/ui"
 	"sitecraft/ui/pages/admin_blocks"
 )
 
@@ -67,13 +68,52 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("adminBlocksEditor(%s)", initialBlocksConfig(settings))).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 39, Col: 78}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 40, Col: 78}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg\"><!-- Standalone Admin Blocks Editor scripts (Zero CDN) --><script src=\"/assets/js/admin-oklch-guard.js\"></script><script src=\"/assets/js/admin-palette-extractor.js\"></script><script src=\"/assets/js/admin-blocks-editor.js\"></script><!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg\"><!-- Standalone Admin Blocks Editor scripts (Zero CDN) --><script src=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var3 string
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ui.AssetURL("js/admin-oklch-guard.js")).ResolveURL(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 44, Col: 54}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"></script><script src=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var4 string
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ui.AssetURL("js/admin-palette-extractor.js")).ResolveURL(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 45, Col: 60}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"></script><script src=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var5 string
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ui.AssetURL("js/admin-blocks-editor.js")).ResolveURL(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 46, Col: 56}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"></script><!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -81,20 +121,20 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<!-- 2. IDE Split-Studio: Инспектор слева + Живой холст справа --><div class=\"flex-1 min-h-0 flex flex-col md:flex-row md:overflow-hidden w-full\"><!-- Левая колонка: Вкладки + Список секций / Тюнер дизайн-системы --><div x-show=\"responsiveView === 'both' || responsiveView === 'blocks'\" :class=\"responsiveView === 'blocks' ? 'w-full max-w-4xl mx-auto my-5 rounded-xl border border-admin-border bg-admin-surface flex flex-col max-h-full overflow-hidden' : 'w-full md:w-[360px] lg:w-[390px] shrink-0 md:h-full border-b md:border-b-0 md:border-r border-admin-border bg-admin-surface flex flex-col min-h-0'\"><!-- Вкладки инспектора и действие добавления --><div class=\"flex items-center justify-between gap-2 px-3.5 pt-2.5 border-b border-admin-border shrink-0\"><div class=\"flex items-center gap-5\"><button type=\"button\" @click=\"activeSubTab = 'blocks'\" :class=\"activeSubTab === 'blocks' ? 'text-admin-content font-semibold border-admin-accent' : 'text-admin-content-muted hover:text-admin-content border-transparent'\" class=\"pb-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Секции</span> <span class=\"px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-admin-surface-muted text-admin-content-muted border border-admin-border\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<!-- 2. IDE Split-Studio: Инспектор слева + Живой холст справа --><div class=\"flex-1 min-h-0 flex flex-col md:flex-row md:overflow-hidden w-full\"><!-- Левая колонка: Вкладки + Список секций / Тюнер дизайн-системы --><div x-show=\"responsiveView === 'both' || responsiveView === 'blocks'\" :class=\"responsiveView === 'blocks' ? 'w-full max-w-4xl mx-auto my-5 rounded-xl border border-admin-border bg-admin-surface flex flex-col max-h-full overflow-hidden' : 'w-full md:w-[360px] lg:w-[390px] shrink-0 md:h-full border-b md:border-b-0 md:border-r border-admin-border bg-admin-surface flex flex-col min-h-0'\"><!-- Вкладки инспектора и действие добавления --><div class=\"flex items-center justify-between gap-2 px-3.5 pt-2.5 border-b border-admin-border shrink-0\"><div class=\"flex items-center gap-5\"><button type=\"button\" @click=\"activeSubTab = 'blocks'\" :class=\"activeSubTab === 'blocks' ? 'text-admin-content font-semibold border-admin-accent' : 'text-admin-content-muted hover:text-admin-content border-transparent'\" class=\"pb-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Секции</span> <span class=\"px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums bg-admin-surface-muted text-admin-content-muted border border-admin-border\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", len(blocks)))
+		var templ_7745c5c3_Var6 string
+		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", len(blocks)))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 68, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_blocks.templ`, Line: 69, Col: 40}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span></button> <button type=\"button\" @click=\"activeSubTab = 'theme'\" :class=\"activeSubTab === 'theme' ? 'text-admin-content font-semibold border-admin-accent' : 'text-admin-content-muted hover:text-admin-content border-transparent'\" class=\"pb-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Дизайн-система</span></button></div><button type=\"button\" onclick=\"document.getElementById('new-block-dialog').showModal()\" x-show=\"activeSubTab === 'blocks'\" class=\"mb-2 px-2.5 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-xs font-medium text-admin-content transition-colors inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5 text-admin-accent\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg> <span>Секция</span></button></div><!-- Скроллируемое содержимое инспектора --><div class=\"flex-1 min-h-0 overflow-y-auto p-3.5\"><!-- Вкладка 1: Список секций лендинга --><div x-show=\"activeSubTab === 'blocks'\" class=\"space-y-2.5\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</span></button> <button type=\"button\" @click=\"activeSubTab = 'theme'\" :class=\"activeSubTab === 'theme' ? 'text-admin-content font-semibold border-admin-accent' : 'text-admin-content-muted hover:text-admin-content border-transparent'\" class=\"pb-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Дизайн-система</span></button></div><button type=\"button\" onclick=\"document.getElementById('new-block-dialog').showModal()\" x-show=\"activeSubTab === 'blocks'\" class=\"mb-2 px-2.5 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-xs font-medium text-admin-content transition-colors inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5 text-admin-accent\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg> <span>Секция</span></button></div><!-- Скроллируемое содержимое инспектора --><div x-ref=\"blocksScrollArea\" class=\"flex-1 min-h-0 overflow-y-auto p-3.5\"><!-- Вкладка 1: Список секций лендинга --><div id=\"blocks-list-container\" x-show=\"activeSubTab === 'blocks'\" class=\"space-y-2.5\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -102,7 +142,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</div><!-- Вкладка 2: Дизайн-система (OKLCH Тюнер токенов и пресетов) --><div x-show=\"activeSubTab === 'theme'\" x-cloak class=\"space-y-4 text-xs\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div><!-- Вкладка 2: Дизайн-система (OKLCH Тюнер токенов и пресетов) --><div x-show=\"activeSubTab === 'theme'\" x-cloak class=\"space-y-4 text-xs\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -110,7 +150,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></div></div><!-- Правая колонка: Холст Live Preview -->")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</div></div></div><!-- Правая колонка: Холст Live Preview -->")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -118,7 +158,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div><!-- Диалоговые окна добавления и редактирования секций -->")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div><!-- Диалоговые окна добавления и редактирования секций -->")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -126,7 +166,7 @@ func AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

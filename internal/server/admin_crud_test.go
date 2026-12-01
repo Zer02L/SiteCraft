@@ -12,6 +12,7 @@ import (
 
 	"sitecraft/internal/auth"
 	"sitecraft/internal/db"
+	"sitecraft/internal/models"
 )
 
 func TestP3_AdminMediaUploadAndTab(t *testing.T) {
@@ -179,5 +180,106 @@ func TestP3_AdminSettingsAndPasswordChange(t *testing.T) {
 	}
 	if !auth.CheckPassword("newSecret456", afterOK.ClientAdminPasswordHash) {
 		t.Fatalf("expected new password to verify against stored hash")
+	}
+}
+
+func TestAdminBlocksReorder(t *testing.T) {
+	srv, sqlDB := setupTestServer(t)
+	defer func() { _ = sqlDB.Close() }()
+	adminCtx, csrfCookie, csrfToken := newAdminSessionAndCSRF(t, srv)
+
+	ctx := context.Background()
+	b1, err := srv.Repo.CreatePageBlock(ctx, models.PageBlock{Type: "hero", Title: "Первый блок", Order: 1, Active: true})
+	if err != nil {
+		t.Fatalf("create block 1: %v", err)
+	}
+	b2, err := srv.Repo.CreatePageBlock(ctx, models.PageBlock{Type: "services", Title: "Второй блок", Order: 2, Active: true})
+	if err != nil {
+		t.Fatalf("create block 2: %v", err)
+	}
+	b3, err := srv.Repo.CreatePageBlock(ctx, models.PageBlock{Type: "faq", Title: "Третий блок", Order: 3, Active: true})
+	if err != nil {
+		t.Fatalf("create block 3: %v", err)
+	}
+
+	// 1. Missing CSRF token must be rejected with 400
+	noCSRFReq := httptest.NewRequest(http.MethodPost, "/admin/blocks/reorder", strings.NewReader(`{"ids":["`+b3.ID+`","`+b1.ID+`","`+b2.ID+`"]}`))
+	noCSRFReq.Header.Set("Content-Type", "application/json")
+	noCSRFReq.Header.Set("Origin", "http://"+noCSRFReq.Host)
+	noCSRFRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(noCSRFRR, noCSRFReq.WithContext(adminCtx))
+	if noCSRFRR.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 when CSRF token missing, got %d", noCSRFRR.Code)
+	}
+
+	// 2. Empty ids must be rejected with 400
+	emptyReq := httptest.NewRequest(http.MethodPost, "/admin/blocks/reorder", strings.NewReader(`{"ids":[]}`))
+	emptyReq.Header.Set("Content-Type", "application/json")
+	attachCSRF(emptyReq, csrfCookie, csrfToken)
+	emptyRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(emptyRR, emptyReq.WithContext(adminCtx))
+	if emptyRR.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for empty ids, got %d", emptyRR.Code)
+	}
+
+	// 3. Reorder via JSON + HX-Request on /admin/blocks/reorder
+	jsonBody := `{"ids":["` + b3.ID + `","` + b1.ID + `","` + b2.ID + `"]}`
+	req := httptest.NewRequest(http.MethodPost, "/admin/blocks/reorder", strings.NewReader(jsonBody))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("HX-Request", "true")
+	attachCSRF(req, csrfCookie, csrfToken)
+	rr := httptest.NewRecorder()
+	srv.Router.ServeHTTP(rr, req.WithContext(adminCtx))
+	if rr.Code != http.StatusOK {
+		t.Fatalf("expected 200 on JSON reorder, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if trig := rr.Header().Get("HX-Trigger"); trig != "refreshChecklist" {
+		t.Errorf("expected HX-Trigger refreshChecklist, got %q", trig)
+	}
+
+	html := rr.Body.String()
+	for _, want := range []string{"data-blocks-sortable", "data-block-item", "data-drag-handle"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("expected rendered BlocksList to contain %q", want)
+		}
+	}
+	pos3 := strings.Index(html, b3.ID)
+	pos1 := strings.Index(html, b1.ID)
+	pos2 := strings.Index(html, b2.ID)
+	if pos3 == -1 || pos1 == -1 || pos2 == -1 || !(pos3 < pos1 && pos1 < pos2) {
+		t.Errorf("expected rendered card order b3 < b1 < b2, got positions %d, %d, %d", pos3, pos1, pos2)
+	}
+
+	gotBlocks, err := srv.Repo.GetAllPageBlocks(ctx)
+	if err != nil {
+		t.Fatalf("GetAllPageBlocks failed: %v", err)
+	}
+	wantJSONOrder := []string{b3.ID, b1.ID, b2.ID}
+	for i, wantID := range wantJSONOrder {
+		if gotBlocks[i].ID != wantID {
+			t.Errorf("DB order[%d] = %s, want %s", i, gotBlocks[i].ID, wantID)
+		}
+	}
+
+	// 4. Reorder via form-encoded POST on /client/blocks/reorder
+	form := url.Values{"ids": {b2.ID, b3.ID, b1.ID}}
+	formReq := httptest.NewRequest(http.MethodPost, "/client/blocks/reorder", strings.NewReader(form.Encode()))
+	formReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(formReq, csrfCookie, csrfToken)
+	formRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(formRR, formReq.WithContext(adminCtx))
+	if formRR.Code != http.StatusOK {
+		t.Fatalf("expected 200 on form reorder, got %d: %s", formRR.Code, formRR.Body.String())
+	}
+
+	gotAfterForm, err := srv.Repo.GetAllPageBlocks(ctx)
+	if err != nil {
+		t.Fatalf("GetAllPageBlocks after form failed: %v", err)
+	}
+	wantFormOrder := []string{b2.ID, b3.ID, b1.ID}
+	for i, wantID := range wantFormOrder {
+		if gotAfterForm[i].ID != wantID {
+			t.Errorf("DB order after form[%d] = %s, want %s", i, gotAfterForm[i].ID, wantID)
+		}
 	}
 }

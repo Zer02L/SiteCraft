@@ -1,12 +1,15 @@
 package server
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"sitecraft/internal/models"
 	"sitecraft/internal/typography"
 	"sitecraft/ui/pages"
+	"sitecraft/ui/pages/admin_blocks"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -158,6 +161,70 @@ func (s *Server) HandleAdminMoveBlockDown(w http.ResponseWriter, r *http.Request
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
+}
+
+func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	var rawIDs []string
+
+	ct := strings.ToLower(strings.TrimSpace(r.Header.Get("Content-Type")))
+	if strings.HasPrefix(ct, "application/json") {
+		var payload struct {
+			IDs []string `json:"ids"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			http.Error(w, "invalid json payload", http.StatusBadRequest)
+			return
+		}
+		rawIDs = payload.IDs
+	} else {
+		if strings.HasPrefix(ct, "multipart/form-data") {
+			_ = r.ParseMultipartForm(1 << 20)
+		} else {
+			_ = r.ParseForm()
+		}
+		rawIDs = r.Form["ids"]
+		if len(rawIDs) == 0 {
+			if order := strings.TrimSpace(r.FormValue("order")); order != "" {
+				rawIDs = strings.Split(order, ",")
+			}
+		}
+	}
+
+	ids := make([]string, 0, len(rawIDs))
+	for _, id := range rawIDs {
+		if trimmed := strings.TrimSpace(id); trimmed != "" {
+			ids = append(ids, trimmed)
+		}
+	}
+	if len(ids) == 0 {
+		http.Error(w, "empty block order", http.StatusBadRequest)
+		return
+	}
+
+	if err := s.Repo.ReorderPageBlocks(ctx, ids); err != nil {
+		slog.Error("failed to reorder page blocks", "error", err)
+		http.Error(w, "failed to reorder blocks", http.StatusInternalServerError)
+		return
+	}
+
+	s.publishSiteMutated(ctx, "blocks")
+	w.Header().Set("HX-Trigger", "refreshChecklist")
+
+	if r.Header.Get("HX-Request") == "true" || strings.Contains(r.Header.Get("Accept"), "text/html") {
+		blocks, err := s.Repo.GetAllPageBlocks(ctx)
+		if err != nil {
+			slog.Error("failed to load page blocks after reorder", "error", err)
+			http.Error(w, "failed to load blocks", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = admin_blocks.BlocksList(blocks).Render(ctx, w)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(`{"status":"ok"}`))
 }
 
 func (s *Server) HandleAdminDeleteBlock(w http.ResponseWriter, r *http.Request) {

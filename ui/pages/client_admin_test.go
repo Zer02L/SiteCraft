@@ -89,3 +89,30 @@ func TestClientDashboardWorkbenchContracts(t *testing.T) {
 		}
 	}
 }
+
+func TestAdminBlocksTabDragMarkup(t *testing.T) {
+	blocks := []models.PageBlock{
+		{ID: "blk-1", Type: "hero", Title: "Главный экран", Order: 1, Active: true},
+		{ID: "blk-2", Type: "services", Title: "Услуги", Order: 2, Active: true},
+	}
+	settings := models.SiteSettings{SiteName: "Craft Studio"}
+
+	var buf bytes.Buffer
+	if err := AdminBlocksTab(blocks, settings).Render(context.Background(), &buf); err != nil {
+		t.Fatalf("render AdminBlocksTab: %v", err)
+	}
+	out := buf.String()
+
+	for _, want := range []string{
+		`id="blocks-list-container"`,
+		`data-blocks-sortable`,
+		`data-block-item`,
+		`data-drag-handle`,
+		`aria-label="Изменить порядок секции Главный экран"`,
+		`admin-blocks-editor.js?v=`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("AdminBlocksTab markup missing %q", want)
+		}
+	}
+}

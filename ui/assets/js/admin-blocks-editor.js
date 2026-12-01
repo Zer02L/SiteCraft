@@ -44,6 +44,117 @@ function getCsrfHeaders() {
 	return (meta && meta.content) ? { 'X-CSRF-Token': meta.content } : {};
 }
 
+function getBlockOrder(list) {
+	if (!list) return [];
+	return Array.from(list.querySelectorAll('[data-block-item]'))
+		.map(function(el) { return el.getAttribute('data-block-id'); })
+		.filter(Boolean);
+}
+
+function refreshBlockIndices(list, draggedCard, ghost) {
+	if (!list) return;
+	var cards = Array.from(list.querySelectorAll('[data-block-item]'));
+	cards.forEach(function(item, idx) {
+		var num = String(idx + 1);
+		var badge = item.querySelector('[data-block-index]');
+		if (badge) badge.textContent = num;
+		if (ghost && item === draggedCard) {
+			var ghostBadge = ghost.querySelector('[data-block-index]');
+			if (ghostBadge) ghostBadge.textContent = num;
+		}
+	});
+}
+
+function createDragGhost(card, rect) {
+	var ghost = card.cloneNode(true);
+	// Mark x-ignore before appending to body so Alpine does not initialize the detached clone out of scope.
+	ghost._x_ignore = true;
+	ghost.setAttribute('x-ignore', '');
+	ghost.removeAttribute('id');
+	ghost.removeAttribute('data-block-item');
+	ghost.removeAttribute('data-block-id');
+	ghost.removeAttribute('data-dragging-placeholder');
+	ghost.setAttribute('aria-hidden', 'true');
+	ghost.querySelectorAll('[popover]').forEach(function(el) { el.remove(); });
+	ghost.querySelectorAll('[id]').forEach(function(el) { el.removeAttribute('id'); });
+	ghost.querySelectorAll('[style]').forEach(function(el) {
+		if (el.style) {
+			el.style.removeProperty('anchor-name');
+			el.style.removeProperty('position-anchor');
+		}
+	});
+	ghost.style.position = 'fixed';
+	ghost.style.left = rect.left + 'px';
+	ghost.style.top = rect.top + 'px';
+	ghost.style.width = rect.width + 'px';
+	ghost.style.margin = '0';
+	ghost.classList.add('admin-block-drag-ghost');
+	document.body.appendChild(ghost);
+	return ghost;
+}
+
+function updateDropSlot(state, clientY) {
+	if (!state || !state.list || !state.card) return;
+	var cards = Array.from(state.list.querySelectorAll('[data-block-item]'));
+	var draggedIdx = cards.indexOf(state.card);
+	if (draggedIdx === -1) return;
+
+	for (var i = 0; i < draggedIdx; i++) {
+		var rectUp = cards[i].getBoundingClientRect();
+		if (clientY < rectUp.top + rectUp.height / 2) {
+			state.list.insertBefore(state.card, cards[i]);
+			refreshBlockIndices(state.list, state.card, state.ghost);
+			return;
+		}
+	}
+	for (var j = cards.length - 1; j > draggedIdx; j--) {
+		var rectDown = cards[j].getBoundingClientRect();
+		if (clientY > rectDown.top + rectDown.height / 2) {
+			state.list.insertBefore(state.card, cards[j].nextSibling);
+			refreshBlockIndices(state.list, state.card, state.ghost);
+			return;
+		}
+	}
+}
+
+function startAutoScroll(state) {
+	var edge = 48;
+	var maxStep = 14;
+	function step() {
+		if (!state.active) return;
+		var sc = state.scrollArea;
+		var scrolled = false;
+		if (sc && sc.scrollHeight > sc.clientHeight + 1) {
+			var r = sc.getBoundingClientRect();
+			if (state.lastY < r.top + edge && sc.scrollTop > 0) {
+				var ratioUp = Math.min(1, (r.top + edge - state.lastY) / edge);
+				sc.scrollTop -= Math.max(2, Math.round(maxStep * ratioUp));
+				scrolled = true;
+			} else if (state.lastY > r.bottom - edge && sc.scrollTop + sc.clientHeight < sc.scrollHeight) {
+				var ratioDown = Math.min(1, (state.lastY - (r.bottom - edge)) / edge);
+				sc.scrollTop += Math.max(2, Math.round(maxStep * ratioDown));
+				scrolled = true;
+			}
+		} else {
+			var vh = window.innerHeight || document.documentElement.clientHeight;
+			if (state.lastY < edge && window.scrollY > 0) {
+				var wUp = Math.min(1, (edge - state.lastY) / edge);
+				window.scrollBy(0, -Math.max(2, Math.round(maxStep * wUp)));
+				scrolled = true;
+			} else if (state.lastY > vh - edge) {
+				var wDown = Math.min(1, (state.lastY - (vh - edge)) / edge);
+				window.scrollBy(0, Math.max(2, Math.round(maxStep * wDown)));
+				scrolled = true;
+			}
+		}
+		if (scrolled) {
+			updateDropSlot(state, state.lastY);
+		}
+		state.rafId = window.requestAnimationFrame(step);
+	}
+	state.rafId = window.requestAnimationFrame(step);
+}
+
 // 3. Alpine.data component registration
 (function() {
 	function registerBlocksEditor() {
@@ -65,6 +176,9 @@ function getCsrfHeaders() {
 				containerWidth: 900,
 				selectedBlockId: '',
 				responsiveView: 'both',
+				_dragState: null,
+				_reorderSeq: 0,
+				_boundPointerDown: null,
 				editBlock: {
 					id: '',
 					title: '',
@@ -158,6 +272,10 @@ function getCsrfHeaders() {
 					if ('ResizeObserver' in window && this.$el) {
 						this._resizeObserver = new ResizeObserver(() => { this.updateContainerWidth(); });
 						this._resizeObserver.observe(this.$el);
+					}
+					if (this.$el) {
+						this._boundPointerDown = (e) => this.onBlockPointerDown(e);
+						this.$el.addEventListener('pointerdown', this._boundPointerDown);
 					}
 					window.addEventListener('message', (e) => {
 						if (e.data && e.data.type === 'PREVIEW_BLOCK_CLICKED') {
@@ -550,11 +668,250 @@ function getCsrfHeaders() {
 							this.saveStatus = 'Ошибка сохранения';
 						});
 				},
+				destroy() {
+					this.cancelBlockDrag();
+					if (this.$el && this._boundPointerDown) {
+						this.$el.removeEventListener('pointerdown', this._boundPointerDown);
+						this._boundPointerDown = null;
+					}
+					if (this._resizeObserver) {
+						this._resizeObserver.disconnect();
+						this._resizeObserver = null;
+					}
+				},
+				onBlockPointerDown(e) {
+					if (e.button !== 0 || this._dragState) return;
+					var card = e.target.closest('[data-block-item]');
+					if (!card) return;
+					var list = card.closest('[data-blocks-sortable]');
+					if (!list || list.querySelectorAll('[data-block-item]').length < 2) return;
+
+					var handle = e.target.closest('[data-drag-handle]');
+					if (!handle) {
+						if (e.pointerType !== 'mouse') return;
+						if (e.target.closest('button, a, input, select, textarea, label, [popover]')) return;
+					} else {
+						e.preventDefault();
+					}
+
+					list.querySelectorAll('[popover]:popover-open').forEach(function(el) {
+						try { el.hidePopover(); } catch (_) {}
+					});
+
+					var self = this;
+					var state = {
+						pointerId: e.pointerId,
+						startX: e.clientX,
+						startY: e.clientY,
+						activationY: e.clientY,
+						lastY: e.clientY,
+						fromHandle: !!handle,
+						card: card,
+						list: list,
+						scrollArea: this.$refs.blocksScrollArea || null,
+						active: false,
+						ghost: null,
+						initialOrder: getBlockOrder(list),
+						initialNodes: Array.from(list.children),
+						rafId: 0
+					};
+
+					state.onMove = function(ev) { self.onBlockPointerMove(ev); };
+					state.onUp = function(ev) { self.onBlockPointerUp(ev); };
+					state.onCancel = function(ev) {
+						if (!self._dragState || ev.pointerId !== self._dragState.pointerId) return;
+						self.cancelBlockDrag();
+					};
+					state.onKeyDown = function(ev) {
+						if (ev.key === 'Escape' && self._dragState && self._dragState.active) {
+							ev.preventDefault();
+							self.cancelBlockDrag();
+						}
+					};
+
+					this._dragState = state;
+					window.addEventListener('pointermove', state.onMove, { passive: false });
+					window.addEventListener('pointerup', state.onUp);
+					window.addEventListener('pointercancel', state.onCancel);
+					window.addEventListener('keydown', state.onKeyDown);
+				},
+				onBlockPointerMove(e) {
+					var state = this._dragState;
+					if (!state || e.pointerId !== state.pointerId) return;
+					state.lastY = e.clientY;
+
+					if (!state.active) {
+						var dx = e.clientX - state.startX;
+						var dy = e.clientY - state.startY;
+						var threshold = state.fromHandle ? 4 : 6;
+						if (Math.hypot(dx, dy) < threshold) return;
+
+						state.active = true;
+						state.activationY = e.clientY;
+						var sel = window.getSelection ? window.getSelection() : null;
+						if (sel && sel.removeAllRanges) sel.removeAllRanges();
+						try { state.card.setPointerCapture(state.pointerId); } catch (_) {}
+
+						var frame = document.getElementById('preview-canvas');
+						if (frame) frame.style.pointerEvents = 'none';
+						document.documentElement.classList.add('admin-blocks-dragging');
+
+						var rect = state.card.getBoundingClientRect();
+						state.ghost = createDragGhost(state.card, rect);
+						state.card.setAttribute('data-dragging-placeholder', 'true');
+						startAutoScroll(state);
+					}
+
+					e.preventDefault();
+					if (state.ghost) {
+						var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						var scalePart = reducedMotion ? '' : ' scale(1.015)';
+						state.ghost.style.transform = 'translate3d(0, ' + Math.round(e.clientY - state.activationY) + 'px, 0)' + scalePart;
+					}
+					updateDropSlot(state, e.clientY);
+				},
+				cleanupBlockDrag(state, restoreOriginal) {
+					if (!state) return;
+					window.removeEventListener('pointermove', state.onMove);
+					window.removeEventListener('pointerup', state.onUp);
+					window.removeEventListener('pointercancel', state.onCancel);
+					window.removeEventListener('keydown', state.onKeyDown);
+					if (state.rafId) {
+						window.cancelAnimationFrame(state.rafId);
+						state.rafId = 0;
+					}
+					var frame = document.getElementById('preview-canvas');
+					if (frame) frame.style.pointerEvents = '';
+					document.documentElement.classList.remove('admin-blocks-dragging');
+					try {
+						if (state.card && state.card.hasPointerCapture && state.card.hasPointerCapture(state.pointerId)) {
+							state.card.releasePointerCapture(state.pointerId);
+						}
+					} catch (_) {}
+					if (state.card) state.card.removeAttribute('data-dragging-placeholder');
+					if (state.ghost && state.ghost.parentNode) state.ghost.parentNode.removeChild(state.ghost);
+
+					if (restoreOriginal && state.list && state.initialNodes) {
+						state.initialNodes.forEach(function(node) { state.list.appendChild(node); });
+						refreshBlockIndices(state.list);
+					}
+					state.active = false;
+					if (this._dragState === state) this._dragState = null;
+				},
+				cancelBlockDrag() {
+					if (!this._dragState) return;
+					var state = this._dragState;
+					var wasActive = state.active;
+					this.cleanupBlockDrag(state, wasActive);
+				},
+				onBlockPointerUp(e) {
+					var state = this._dragState;
+					if (!state || e.pointerId !== state.pointerId) return;
+					var wasActive = state.active;
+					this.cleanupBlockDrag(state, false);
+					if (!wasActive) return;
+
+					var suppressClick = function(ev) {
+						ev.preventDefault();
+						ev.stopPropagation();
+						window.removeEventListener('click', suppressClick, true);
+					};
+					window.addEventListener('click', suppressClick, true);
+					setTimeout(function() {
+						window.removeEventListener('click', suppressClick, true);
+					}, 100);
+
+					var newOrder = getBlockOrder(state.list);
+					if (newOrder.join(',') !== state.initialOrder.join(',')) {
+						this.persistBlockOrder(newOrder, state.initialNodes);
+					}
+				},
+				moveBlockByKeyboard(handleEl, delta) {
+					if (!handleEl || this._dragState) return;
+					var card = handleEl.closest('[data-block-item]');
+					var list = card ? card.closest('[data-blocks-sortable]') : null;
+					if (!card || !list) return;
+					var cards = Array.from(list.querySelectorAll('[data-block-item]'));
+					var idx = cards.indexOf(card);
+					var targetIdx = idx + delta;
+					if (idx === -1 || targetIdx < 0 || targetIdx >= cards.length) return;
+
+					var initialNodes = Array.from(list.children);
+					var blockId = card.getAttribute('data-block-id');
+					if (delta < 0) {
+						list.insertBefore(card, cards[targetIdx]);
+					} else {
+						list.insertBefore(card, cards[targetIdx].nextSibling);
+					}
+					refreshBlockIndices(list);
+					this.persistBlockOrder(getBlockOrder(list), initialNodes, blockId);
+				},
+				persistBlockOrder(orderedIds, fallbackNodes, refocusBlockId) {
+					var seq = ++this._reorderSeq;
+					var self = this;
+					this.saveStatus = '';
+
+					fetch('/admin/blocks/reorder', {
+						method: 'POST',
+						headers: Object.assign({
+							'Content-Type': 'application/json',
+							'Accept': 'text/html',
+							'HX-Request': 'true'
+						}, getCsrfHeaders()),
+						body: JSON.stringify({ ids: orderedIds })
+					})
+						.then(function(res) {
+							if (!res.ok) {
+								throw new Error('HTTP ' + res.status);
+							}
+							return res.text();
+						})
+						.then(function(html) {
+							if (seq === self._reorderSeq && !self._dragState) {
+								var container = document.getElementById('blocks-list-container');
+								if (container && html) {
+									container.innerHTML = html;
+									if (window.htmx && typeof window.htmx.process === 'function') {
+										window.htmx.process(container);
+									}
+									if (refocusBlockId) {
+										var escapedId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(refocusBlockId) : refocusBlockId;
+										var nextHandle = container.querySelector('[data-block-id="' + escapedId + '"] [data-drag-handle]');
+										if (nextHandle && typeof nextHandle.focus === 'function') {
+											nextHandle.focus();
+										}
+									}
+								}
+							}
+							self.refreshCanvas();
+							window.dispatchEvent(new CustomEvent('admin-toast', {
+								detail: { message: 'Порядок секций сохранён', tone: 'success' }
+							}));
+						})
+						.catch(function() {
+							if (seq === self._reorderSeq && !self._dragState && fallbackNodes) {
+								var list = document.getElementById('blocks-sortable-list');
+								if (list) {
+									fallbackNodes.forEach(function(node) { list.appendChild(node); });
+									refreshBlockIndices(list);
+								}
+							}
+							self.saveStatus = 'Ошибка сохранения порядка секций';
+							window.dispatchEvent(new CustomEvent('admin-toast', {
+								detail: { message: 'Не удалось сохранить порядок секций', tone: 'error' }
+							}));
+						});
+				},
 				refreshCanvas() {
 					const frame = document.getElementById('preview-canvas');
-					if (frame) {
-						frame.src = frame.src;
-					}
+					if (!frame) return;
+					try {
+						if (frame.contentWindow && frame.contentWindow.location) {
+							frame.contentWindow.location.reload();
+							return;
+						}
+					} catch (_) {}
+					frame.src = frame.src;
 				},
 				...(window.SitePaletteExtractor ? window.SitePaletteExtractor.methods(getCsrfHeaders) : {})
 			};
