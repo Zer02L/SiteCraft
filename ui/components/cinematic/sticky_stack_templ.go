@@ -9,6 +9,8 @@ package cinematic
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "strconv"
+
 type StickyFeatureItem struct {
 	Number      string
 	Title       string
@@ -50,7 +52,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 				var templ_7745c5c3_Var2 string
 				templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(subtitle)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 15, Col: 100}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 17, Col: 100}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 				if templ_7745c5c3_Err != nil {
@@ -69,7 +71,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 				var templ_7745c5c3_Var3 string
 				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 18, Col: 88}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 20, Col: 88}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 				if templ_7745c5c3_Err != nil {
@@ -120,9 +122,9 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var6 string
-				templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.EscapeString(string(rune(idx)))).Resolve(ctx)
+				templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(idx)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 48, Col: 65}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 50, Col: 45}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 				if templ_7745c5c3_Err != nil {
@@ -149,7 +151,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Number)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 51, Col: 22}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 53, Col: 22}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -162,7 +164,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 53, Col: 80}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 55, Col: 80}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -175,7 +177,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Description)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 54, Col: 73}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 56, Col: 73}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -201,7 +203,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 				}
 				var templ_7745c5c3_Var10 = []any{"sticky-feature-card p-8 rounded-3xl border transition duration-300",
 					templ.KV("border-accent/40 bg-surface shadow-lg", idx == 0),
-					templ.KV("border-surface-muted/60 bg-surface/40 hover:bg-surface/80 opacity-70", idx > 0),
+					templ.KV("border-surface-muted/60 bg-surface/95 hover:bg-surface", idx > 0),
 				}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var10...)
 				if templ_7745c5c3_Err != nil {
@@ -221,9 +223,9 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.EscapeString(string(rune(idx)))).Resolve(ctx)
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(idx)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 75, Col: 64}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 77, Col: 44}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 				if templ_7745c5c3_Err != nil {
@@ -250,7 +252,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Number)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 78, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 80, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -263,7 +265,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 81, Col: 19}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 83, Col: 19}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
@@ -276,7 +278,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(feat.Description)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 84, Col: 25}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/components/cinematic/sticky_stack.templ`, Line: 86, Col: 25}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
@@ -287,7 +289,7 @@ func StickyStack(title string, subtitle string, features []StickyFeatureItem) te
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div></div></section><script>\n\t\t(function() {\n\t\t\tfunction initStickyStack() {\n\t\t\t\tdocument.querySelectorAll('[data-sticky-stack]').forEach(function(section) {\n\t\t\t\t\tvar cards = section.querySelectorAll('[data-feature-index]');\n\t\t\t\t\tvar visuals = section.querySelectorAll('[data-visual-index]');\n\t\t\t\t\tif (cards.length === 0 || visuals.length === 0) return;\n\n\t\t\t\t\tfunction setActive(targetIdx) {\n\t\t\t\t\t\tcards.forEach(function(c) {\n\t\t\t\t\t\t\tvar active = c.dataset.featureIndex === targetIdx;\n\t\t\t\t\t\t\tc.classList.toggle('border-accent/40', active);\n\t\t\t\t\t\t\tc.classList.toggle('bg-surface', active);\n\t\t\t\t\t\t\tc.classList.toggle('shadow-lg', active);\n\t\t\t\t\t\t\tc.classList.toggle('opacity-70', !active);\n\t\t\t\t\t\t});\n\t\t\t\t\t\tvisuals.forEach(function(v) {\n\t\t\t\t\t\t\tvar active = v.dataset.visualIndex === targetIdx;\n\t\t\t\t\t\t\tv.classList.toggle('opacity-100', active);\n\t\t\t\t\t\t\tv.classList.toggle('scale-100', active);\n\t\t\t\t\t\t\tv.classList.toggle('opacity-0', !active);\n\t\t\t\t\t\t\tv.classList.toggle('scale-95', !active);\n\t\t\t\t\t\t\tv.classList.toggle('pointer-events-none', !active);\n\t\t\t\t\t\t});\n\t\t\t\t\t}\n\n\t\t\t\t\tvar observer = new IntersectionObserver(function(entries) {\n\t\t\t\t\t\tentries.forEach(function(entry) {\n\t\t\t\t\t\t\tif (entry.isIntersecting) {\n\t\t\t\t\t\t\t\tsetActive(entry.target.dataset.featureIndex);\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t});\n\t\t\t\t\t}, {\n\t\t\t\t\t\troot: null,\n\t\t\t\t\t\trootMargin: '-30% 0px -40% 0px',\n\t\t\t\t\t\tthreshold: 0\n\t\t\t\t\t});\n\n\t\t\t\t\tcards.forEach(function(card) {\n\t\t\t\t\t\tobserver.observe(card);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t}\n\n\t\t\tif (document.readyState === 'loading') {\n\t\t\t\tdocument.addEventListener('DOMContentLoaded', initStickyStack);\n\t\t\t} else {\n\t\t\t\tinitStickyStack();\n\t\t\t}\n\t\t\tdocument.addEventListener('htmx:afterSwap', initStickyStack);\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div></div></section><script>\n\t\t(function() {\n\t\t\tfunction initStickyStack() {\n\t\t\t\tdocument.querySelectorAll('[data-sticky-stack]').forEach(function(section) {\n\t\t\t\t\tvar cards = section.querySelectorAll('[data-feature-index]');\n\t\t\t\t\tvar visuals = section.querySelectorAll('[data-visual-index]');\n\t\t\t\t\tif (cards.length === 0 || visuals.length === 0) return;\n\n\t\t\t\t\tfunction setActive(targetIdx) {\n\t\t\t\t\t\tcards.forEach(function(c) {\n\t\t\t\t\t\t\tvar active = c.dataset.featureIndex === targetIdx;\n\t\t\t\t\t\t\tc.classList.toggle('border-accent/40', active);\n\t\t\t\t\t\t\tc.classList.toggle('bg-surface', active);\n\t\t\t\t\t\t\tc.classList.toggle('shadow-lg', active);\n\t\t\t\t\t\t});\n\t\t\t\t\t\tvisuals.forEach(function(v) {\n\t\t\t\t\t\t\tvar active = v.dataset.visualIndex === targetIdx;\n\t\t\t\t\t\t\tv.classList.toggle('opacity-100', active);\n\t\t\t\t\t\t\tv.classList.toggle('scale-100', active);\n\t\t\t\t\t\t\tv.classList.toggle('opacity-0', !active);\n\t\t\t\t\t\t\tv.classList.toggle('scale-95', !active);\n\t\t\t\t\t\t\tv.classList.toggle('pointer-events-none', !active);\n\t\t\t\t\t\t});\n\t\t\t\t\t}\n\n\t\t\t\t\tvar observer = new IntersectionObserver(function(entries) {\n\t\t\t\t\t\tentries.forEach(function(entry) {\n\t\t\t\t\t\t\tif (entry.isIntersecting) {\n\t\t\t\t\t\t\t\tsetActive(entry.target.dataset.featureIndex);\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t});\n\t\t\t\t\t}, {\n\t\t\t\t\t\troot: null,\n\t\t\t\t\t\trootMargin: '-30% 0px -40% 0px',\n\t\t\t\t\t\tthreshold: 0\n\t\t\t\t\t});\n\n\t\t\t\t\tcards.forEach(function(card) {\n\t\t\t\t\t\tobserver.observe(card);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t}\n\n\t\t\tif (document.readyState === 'loading') {\n\t\t\t\tdocument.addEventListener('DOMContentLoaded', initStickyStack);\n\t\t\t} else {\n\t\t\t\tinitStickyStack();\n\t\t\t}\n\t\t\tdocument.addEventListener('htmx:afterSwap', initStickyStack);\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

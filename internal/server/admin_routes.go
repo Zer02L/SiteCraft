@@ -27,11 +27,11 @@ func (s *Server) setupAdminRoutes() {
 			http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
 		})
 		adminArea.Get("/client", func(w http.ResponseWriter, r *http.Request) {
-			target := "/admin"
+			target := safeLocalRedirectTarget("/admin", r.Host)
 			if r.URL.RawQuery != "" {
-				target += "?" + r.URL.RawQuery
+				target = safeLocalRedirectTarget("/admin?"+r.URL.RawQuery, r.Host)
 			}
-			http.Redirect(w, r, target, http.StatusMovedPermanently)
+			http.Redirect(w, r, target, http.StatusMovedPermanently) //nolint:gosec // G710: strictly local /admin path validated via safeLocalRedirectTarget
 		})
 
 		// 2. Protected Admin Group
@@ -210,12 +210,13 @@ func (s *Server) setupAdminRoutes() {
 
 			// Mirror under /client/* for full backwards compatibility
 			admin.Get("/client/*", func(w http.ResponseWriter, r *http.Request) {
-				path := strings.TrimPrefix(r.URL.Path, "/client")
-				target := "/admin" + path
+				path := "/" + strings.TrimLeft(strings.TrimPrefix(r.URL.Path, "/client"), "/")
+				raw := "/admin" + path
 				if r.URL.RawQuery != "" {
-					target += "?" + r.URL.RawQuery
+					raw += "?" + r.URL.RawQuery
 				}
-				http.Redirect(w, r, target, http.StatusTemporaryRedirect)
+				target := safeLocalRedirectTarget(raw, r.Host)
+				http.Redirect(w, r, target, http.StatusTemporaryRedirect) //nolint:gosec // G710: strictly local /admin path validated via safeLocalRedirectTarget
 			})
 		})
 	})

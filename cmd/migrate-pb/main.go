@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"flag"
 	"fmt"
@@ -92,15 +93,37 @@ func migrateDatabase(sourcePath, targetPath string) error {
 	return nil
 }
 
+var allowedMigrationTables = map[string]bool{
+	"site_settings":  true,
+	"site_content":   true,
+	"page_blocks":    true,
+	"services":       true,
+	"leads":          true,
+	"articles":       true,
+	"service_orders": true,
+	"coupons":        true,
+	"resources":      true,
+	"branches":       true,
+	"reviews":        true,
+	"vacancies":      true,
+	"chat_messages":  true,
+}
+
 func migrateTable(src, dst *sql.DB, tableName string) {
+	if !allowedMigrationTables[tableName] {
+		log.Printf("[Migration] Skipping unknown table %s\n", tableName)
+		return
+	}
+	ctx := context.Background()
+
 	// Check if source table exists
 	var count int
-	err := src.QueryRow("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", tableName).Scan(&count)
+	err := src.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", tableName).Scan(&count)
 	if err != nil || count == 0 {
 		return
 	}
 
-	rows, err := src.Query("SELECT * FROM " + tableName)
+	rows, err := src.QueryContext(ctx, "SELECT * FROM "+tableName) //nolint:gosec // G202: tableName is validated against allowedMigrationTables
 	if err != nil {
 		log.Printf("[Migration] Could not query source table %s: %v\n", tableName, err)
 		return
@@ -113,7 +136,7 @@ func migrateTable(src, dst *sql.DB, tableName string) {
 	}
 
 	// Fetch destination table columns
-	dstColsRows, err := dst.Query("PRAGMA table_info(" + tableName + ")")
+	dstColsRows, err := dst.QueryContext(ctx, "PRAGMA table_info("+tableName+")")
 	if err != nil {
 		return
 	}
@@ -128,6 +151,10 @@ func migrateTable(src, dst *sql.DB, tableName string) {
 		if err := dstColsRows.Scan(&cid, &name, &colType, &notNull, &dfltValue, &pk); err == nil {
 			dstColsMap[name] = true
 		}
+	}
+	if err := dstColsRows.Err(); err != nil {
+		log.Printf("[Migration] Column iteration error for %s: %v\n", tableName, err)
+		return
 	}
 
 	// Common columns
@@ -149,14 +176,14 @@ func migrateTable(src, dst *sql.DB, tableName string) {
 		placeholders[i] = "?"
 	}
 
-	insertSQL := fmt.Sprintf(
+	insertSQL := fmt.Sprintf( //nolint:gosec // G201: tableName and destination columns come from allowlist/PRAGMA
 		"INSERT OR REPLACE INTO %s (%s) VALUES (%s)",
 		tableName,
 		strings.Join(validCols, ", "),
 		strings.Join(placeholders, ", "),
 	)
 
-	tx, err := dst.Begin()
+	tx, err := dst.BeginTx(ctx, nil)
 	if err != nil {
 		log.Printf("[Migration] Could not begin transaction for %s: %v\n", tableName, err)
 		return
@@ -179,9 +206,13 @@ func migrateTable(src, dst *sql.DB, tableName string) {
 			insertVals[i] = rawVals[idx]
 		}
 
-		if _, err := tx.Exec(insertSQL, insertVals...); err == nil {
+		if _, err := tx.ExecContext(ctx, insertSQL, insertVals...); err == nil {
 			inserted++
 		}
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("[Migration] Row iteration error for %s: %v\n", tableName, err)
+		return
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -193,19 +224,22 @@ func migrateTable(src, dst *sql.DB, tableName string) {
 }
 
 func migrateFiles(srcDir, dstDir string) (int, error) {
-	if err := os.MkdirAll(dstDir, 0755); err != nil {
+	if err := os.MkdirAll(dstDir, 0o750); err != nil {
 		return 0, err
 	}
 
 	count := 0
-	err := filepath.Walk(srcDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info == nil || info.IsDir() {
+	err := filepath.Walk(srcDir, func(path string, info os.FileInfo, walkErr error) error {
+		if walkErr != nil {
+			return nil //nolint:nilerr // best-effort skip unreadable legacy file
+		}
+		if info == nil || info.IsDir() {
 			return nil
 		}
 
-		rel, err := filepath.Rel(srcDir, path)
-		if err != nil {
-			return nil
+		rel, relErr := filepath.Rel(srcDir, path)
+		if relErr != nil {
+			return nil //nolint:nilerr // best-effort skip file outside root
 		}
 
 		// Flatten directory structure or preserve file names

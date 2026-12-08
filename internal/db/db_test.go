@@ -2,6 +2,9 @@ package db_test
 
 import (
 	"context"
+	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"sitecraft/internal/db"
@@ -66,5 +69,34 @@ func TestOpenAndMigrations(t *testing.T) {
 	}
 	if count != 1 {
 		t.Errorf("expected count 1, got %d", count)
+	}
+}
+
+func TestOpenFileURIDoesNotCreateFileDir(t *testing.T) {
+	tmp := t.TempDir()
+	t.Chdir(tmp)
+
+	conn, _, err := db.Open("file:memdb_noleak?mode=memory&cache=shared")
+	if err != nil {
+		t.Fatalf("db.Open memory URI failed: %v", err)
+	}
+	_ = conn.Close()
+
+	if _, err := os.Stat(filepath.Join(tmp, "file:")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected no file: dir for memory URI, stat err=%v", err)
+	}
+
+	nestedDSN := "file:" + filepath.Join(tmp, "nested", "test.db")
+	conn2, _, err := db.Open(nestedDSN)
+	if err != nil {
+		t.Fatalf("db.Open nested file URI failed: %v", err)
+	}
+	_ = conn2.Close()
+
+	if _, err := os.Stat(filepath.Join(tmp, "file:")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected no file: dir for nested file URI, stat err=%v", err)
+	}
+	if _, err := os.Stat(filepath.Join(tmp, "nested", "test.db")); err != nil {
+		t.Fatalf("expected nested/test.db to exist, err=%v", err)
 	}
 }

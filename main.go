@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
+	nethttp_pprof "net/http/pprof"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -37,6 +40,7 @@ func main() {
 	var httpFlag string
 	var dirFlag string
 	var testConfigFlag bool
+	var pprofFlag bool
 
 	rootCmd := &cobra.Command{
 		Use:   "sitecraft",
@@ -51,7 +55,7 @@ func main() {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runServe(dbDSN, portFlag, httpFlag, dirFlag, presetFlag, themeFlag)
+			return runServe(dbDSN, portFlag, httpFlag, dirFlag, presetFlag, themeFlag, pprofFlag)
 		},
 	}
 
@@ -62,13 +66,14 @@ func main() {
 	rootCmd.PersistentFlags().StringVar(&httpFlag, "http", "", "HTTP server listen address (alias for --port, e.g. 0.0.0.0:8080 or :8090)")
 	rootCmd.PersistentFlags().StringVar(&dirFlag, "dir", "", "Data directory (e.g. ./data)")
 	rootCmd.PersistentFlags().BoolVar(&testConfigFlag, "test-config", false, "Test database connection, schema and configuration without starting server")
+	rootCmd.PersistentFlags().BoolVar(&pprofFlag, "pprof", false, "Expose net/http/pprof strictly on 127.0.0.1:6060 (or set DEV_PPROF=1)")
 
 	// 1. serve command
 	serveCmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Starts the high-performance HTTP web server and background workers",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runServe(dbDSN, portFlag, httpFlag, dirFlag, presetFlag, themeFlag)
+			return runServe(dbDSN, portFlag, httpFlag, dirFlag, presetFlag, themeFlag, pprofFlag)
 		},
 	}
 	serveCmd.Flags().StringVar(&httpFlag, "http", "", "HTTP server listen address")
@@ -105,7 +110,7 @@ func main() {
 
 			if dirFlag != "" && dbDSN == "" {
 				cleanDir := filepath.Clean(dirFlag)
-				_ = os.MkdirAll(cleanDir, 0755)
+				_ = os.MkdirAll(cleanDir, 0o750)
 				dbDSN = filepath.Join(cleanDir, "sitecraft.db")
 			}
 
@@ -146,7 +151,7 @@ func main() {
 
 			if dirFlag != "" && dbDSN == "" {
 				cleanDir := filepath.Clean(dirFlag)
-				_ = os.MkdirAll(cleanDir, 0755)
+				_ = os.MkdirAll(cleanDir, 0o750)
 				dbDSN = filepath.Join(cleanDir, "sitecraft.db")
 			}
 
@@ -185,9 +190,13 @@ func main() {
 	}
 }
 
-func runServe(dbDSN, port, httpFlag, dirFlag, presetFlag, themeFlag string) error {
+func runServe(dbDSN, port, httpFlag, dirFlag, presetFlag, themeFlag string, enablePprof bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	if enablePprof || os.Getenv("DEV_PPROF") == "1" || strings.EqualFold(os.Getenv("DEV_PPROF"), "true") {
+		startPprofServer(ctx)
+	}
 
 	// Prioritize --http if provided (e.g. 0.0.0.0:8080, 127.0.0.1:8090, :8090, 8080)
 	if httpFlag != "" {
@@ -209,7 +218,7 @@ func runServe(dbDSN, port, httpFlag, dirFlag, presetFlag, themeFlag string) erro
 	// If --dir is specified and dbDSN is empty, use dir
 	if dirFlag != "" && dbDSN == "" {
 		cleanDir := filepath.Clean(dirFlag)
-		_ = os.MkdirAll(cleanDir, 0755)
+		_ = os.MkdirAll(cleanDir, 0o750)
 		dbDSN = filepath.Join(cleanDir, "sitecraft.db")
 	}
 
@@ -374,4 +383,33 @@ func runTestConfig(dbDSN, dirFlag string) error {
 	fmt.Println("✅ [PASS] All configuration and pre-flight checks passed!")
 	fmt.Println("==================================================")
 	return nil
+}
+
+func startPprofServer(ctx context.Context) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/debug/pprof/", nethttp_pprof.Index)
+	mux.HandleFunc("/debug/pprof/cmdline", nethttp_pprof.Cmdline)
+	mux.HandleFunc("/debug/pprof/profile", nethttp_pprof.Profile)
+	mux.HandleFunc("/debug/pprof/symbol", nethttp_pprof.Symbol)
+	mux.HandleFunc("/debug/pprof/trace", nethttp_pprof.Trace)
+
+	pprofSrv := &http.Server{
+		Addr:              "127.0.0.1:6060",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		defer cancel()
+		_ = pprofSrv.Shutdown(shutdownCtx)
+	}()
+
+	go func() {
+		slog.Info("Dev pprof server listening", "addr", "http://127.0.0.1:6060/debug/pprof/")
+		if err := pprofSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			slog.Error("Dev pprof server failed", "error", err)
+		}
+	}()
 }

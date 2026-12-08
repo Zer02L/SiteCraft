@@ -3,6 +3,7 @@
 Canonical pattern for creating high-performance architectural 3D scroll transitions (Exploded Axo, Section Sweep, Card Model) in SiteCraft with Go, Templ, Alpine.js, Tailwind v4 tokens, OGL WebGL, and ГОСТ a11y compliance.
 
 ## Architecture Highlights
+
 - **100% OGL (`/assets/js/ogl.mjs`)**: Minimalist WebGL engine (~39 KB gzip), 0 external CDNs, ~20 MB RAM.
 - **Procedural Geometry**: Walls, slabs, roofs, and framing generated directly in code (< 120 KB total footprint).
 - **Dolly-Zoom (Long-Lens trick)**: Transforms 1.5° flat isometric drawing into a wide 60° eye-level perspective as you scroll.

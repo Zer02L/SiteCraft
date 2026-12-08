@@ -7,6 +7,16 @@ linters:
     - staticcheck
     - ineffassign
     - unused
+    - gosec
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    - noctx
+    - errorlint
+    - nilerr
+    - durationcheck
+    - gocritic
+    - thelper
 
   exclusions:
     generated: lax
@@ -28,3 +38,11 @@ linters:
       - linters:
           - staticcheck
         text: "QF10.*"
+      - linters:
+          - gosec
+        path: "_test\\.go$"
+        text: "G101"
+      - linters:
+          - noctx
+        path: "_test\\.go$"
+        text: "httptest\\.NewRequest"

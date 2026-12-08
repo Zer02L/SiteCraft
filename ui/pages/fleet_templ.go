@@ -49,7 +49,7 @@ func FleetDashboardPage(settings models.SiteSettings, sites []models.FleetSite, 
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"min-h-screen bg-slate-950 text-slate-100 font-sans\"><!-- Шапка Fleet Dashboard --><header class=\"border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between\"><div class=\"flex items-center gap-3\"><div class=\"w-10 h-10 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center font-bold\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"fleet-theme min-h-screen bg-surface text-content font-sans\"><!-- Шапка Fleet Dashboard --><header class=\"border-b border-content/10 bg-surface-muted/60 backdrop-blur sticky top-0 z-30\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between\"><div class=\"flex items-center gap-3\"><div class=\"w-10 h-10 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center font-bold\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -57,7 +57,7 @@ func FleetDashboardPage(settings models.SiteSettings, sites []models.FleetSite, 
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div><div><h1 class=\"text-base sm:text-lg font-extrabold text-white flex items-center gap-2\"><span>Fleet Master Dashboard</span> <span class=\"px-2 py-0.5 rounded-full text-[10px] bg-amber-400/20 text-amber-300 font-mono\">Agency Pro</span></h1><p class=\"text-xs text-slate-400\">Управление парком изолированных бинарников (Zero-SMS & Zero-Node.js)</p></div></div><div class=\"flex items-center gap-3\"><a href=\"/client\" class=\"px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-2 border border-slate-700/60\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div><div><h1 class=\"text-base sm:text-lg font-extrabold text-white flex items-center gap-2\"><span>Fleet Master Dashboard</span> <span class=\"px-2 py-0.5 rounded-full text-[10px] bg-amber-400/20 text-amber-300 font-mono\">Agency Pro</span></h1><p class=\"text-xs text-content-muted\">Управление парком изолированных бинарников (Zero-SMS & Zero-Node.js)</p></div></div><div class=\"flex items-center gap-3\"><a href=\"/client\" class=\"px-3.5 py-2 rounded-xl bg-primary text-content/80 hover:text-white hover:bg-primary-light text-xs font-semibold transition flex items-center gap-2 border border-content/10\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -117,7 +117,7 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div x-data=\"{\n\t\t\tcreateModal: false\n\t\t}\" class=\"space-y-6\"><!-- Метрики пула сайтов --><div class=\"grid grid-cols-1 sm:grid-cols-3 gap-4\"><div class=\"p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between\"><div><p class=\"text-xs text-slate-400 font-medium\">Всего экземпляров</p><h3 class=\"text-2xl font-black text-white mt-1\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div x-data=\"{\n\t\t\tcreateModal: false\n\t\t}\" class=\"space-y-6\"><!-- Метрики пула сайтов --><div class=\"grid grid-cols-1 sm:grid-cols-3 gap-4\"><div class=\"p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between\"><div><p class=\"text-xs text-content-muted font-medium\">Всего экземпляров</p><h3 class=\"text-2xl font-black text-white mt-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -138,7 +138,7 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div></div><div class=\"p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between\"><div><p class=\"text-xs text-slate-400 font-medium\">Активны (В сети)</p><h3 class=\"text-2xl font-black text-emerald-400 mt-1\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div></div><div class=\"p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between\"><div><p class=\"text-xs text-content-muted font-medium\">Активны (В сети)</p><h3 class=\"text-2xl font-black text-emerald-400 mt-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -159,20 +159,20 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div></div><div class=\"p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between\"><div><p class=\"text-xs text-slate-400 font-medium\">Остановлены</p><h3 class=\"text-2xl font-black text-slate-400 mt-1\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div></div><div class=\"p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between\"><div><p class=\"text-xs text-content-muted font-medium\">Остановлены</p><h3 class=\"text-2xl font-black text-content-muted mt-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", stats.StoppedSites))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 94, Col: 96}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 94, Col: 100}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</h3></div><div class=\"w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</h3></div><div class=\"w-12 h-12 rounded-xl bg-primary text-content-muted flex items-center justify-center\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -180,7 +180,7 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div></div></div><!-- Панель управления списком --><div class=\"flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4\"><div><h2 class=\"text-lg font-bold text-white\">Список инстансов клиентов</h2><p class=\"text-xs text-slate-400\">Каждый сайт работает в изолированном процессе SQLite WAL без пересечений памяти</p></div><button type=\"button\" x-on:click=\"createModal = true\" class=\"px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div></div></div><!-- Панель управления списком --><div class=\"flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4\"><div><h2 class=\"text-lg font-bold text-white\">Список инстансов клиентов</h2><p class=\"text-xs text-content-muted\">Каждый сайт работает в изолированном процессе SQLite WAL без пересечений памяти</p></div><button type=\"button\" x-on:click=\"createModal = true\" class=\"px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-on-accent font-bold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -188,12 +188,12 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<span>Создать новый сайт</span></button></div><!-- Таблица сайтов --><div class=\"tabular-nums bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl\"><div class=\"overflow-x-auto\"><table class=\"w-full text-left text-xs\"><thead class=\"bg-slate-800/60 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800\"><tr><th class=\"px-5 py-3.5\">ID Сайта / Проект</th><th class=\"px-5 py-3.5\">Пресет / Ниша</th><th class=\"px-5 py-3.5\">Порт & Ссылки</th><th class=\"px-5 py-3.5\">Статус / PID</th><th class=\"px-5 py-3.5 text-right\">Действия</th></tr></thead> <tbody id=\"fleet-sites-table\" class=\"divide-y divide-slate-800 text-slate-300\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<span>Создать новый сайт</span></button></div><!-- Таблица сайтов --><div class=\"tabular-nums bg-surface-muted border border-content/10 rounded-3xl overflow-hidden shadow-xl\"><div class=\"overflow-x-auto\"><table class=\"w-full text-left text-xs\"><thead class=\"bg-primary/60 text-content-muted uppercase tracking-wider text-[10px] border-b border-content/10\"><tr><th class=\"px-5 py-3.5\">ID Сайта / Проект</th><th class=\"px-5 py-3.5\">Пресет / Ниша</th><th class=\"px-5 py-3.5\">Порт & Ссылки</th><th class=\"px-5 py-3.5\">Статус / PID</th><th class=\"px-5 py-3.5 text-right\">Действия</th></tr></thead> <tbody id=\"fleet-sites-table\" class=\"divide-y divide-content/10 text-content/80\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(sites) == 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<tr><td colspan=\"5\" class=\"px-5 py-12 text-center text-slate-500\"><div class=\"max-w-xs mx-auto space-y-2\"><p class=\"font-medium text-slate-400\">Инстансы еще не созданы</p><p class=\"text-[11px]\">Нажмите «Создать новый сайт», чтобы инициализировать первый клиентский инстанс.</p></div></td></tr>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<tr><td colspan=\"5\" class=\"px-5 py-12 text-center text-content-muted/80\"><div class=\"max-w-xs mx-auto space-y-2\"><p class=\"font-medium text-content-muted\">Инстансы еще не созданы</p><p class=\"text-[11px]\">Нажмите «Создать новый сайт», чтобы инициализировать первый клиентский инстанс.</p></div></td></tr>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -205,7 +205,7 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 				}
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</tbody></table></div></div><!-- Модальное окно создания сайта --><dialog x-effect=\"if (createModal) { if (!$el.open) $el.showModal(); } else { if ($el.open) $el.close(); }\" @close=\"createModal = false\" @click=\"if ($event.target === $el) $el.close()\" class=\"sc-dialog p-4 bg-transparent border-0 max-w-md w-full\"><div class=\"bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative\"><button type=\"button\" x-on:click=\"createModal = false\" class=\"absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg\" aria-label=\"Закрыть\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</tbody></table></div></div><!-- Модальное окно создания сайта --><dialog x-effect=\"if (createModal) { if (!$el.open) $el.showModal(); } else { if ($el.open) $el.close(); }\" @close=\"createModal = false\" @click=\"if ($event.target === $el) $el.close()\" class=\"sc-dialog p-4 bg-transparent border-0 max-w-md w-full\"><div class=\"bg-surface-muted border border-content/10 rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative\"><button type=\"button\" x-on:click=\"createModal = false\" class=\"absolute top-4 right-4 text-content-muted hover:text-white p-1 rounded-lg\" aria-label=\"Закрыть\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -221,7 +221,7 @@ func FleetTabContent(sites []models.FleetSite, stats models.FleetStats) templ.Co
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><div><h3 class=\"font-bold text-base text-white\">Создать клиентский инстанс</h3><p class=\"text-xs text-slate-400\">Инициализация базы данных и пресета</p></div></div><div id=\"fleet-create-result\" class=\"mb-4\"></div><form hx-post=\"/api/fleet/create\" hx-target=\"#fleet-create-result\" hx-swap=\"innerHTML\" @fleet-updated.window=\"setTimeout(() => { window.location.reload(); }, 1200)\" class=\"space-y-4\"><div><label class=\"block text-xs font-semibold text-slate-400 mb-1\">Идентификатор сайта (латиница)</label> <input type=\"text\" name=\"site_id\" required pattern=\"[a-z0-9_-]+\" placeholder=\"auto-master\" class=\"w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"><p class=\"text-[10px] text-slate-500 mt-0.5\">Только строчные латинские буквы, цифры и дефис</p></div><div class=\"grid grid-cols-2 gap-3\"><div><label class=\"block text-xs font-semibold text-slate-400 mb-1\">Нишевый пресет</label> <select name=\"preset\" class=\"w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"><option value=\"legal\">Юрист / Нотариус</option> <option value=\"medical\">Медицина / Стоматология</option> <option value=\"auto\">Автосервис / Детейлинг</option> <option value=\"beauty\">Салон красоты / SPA</option></select></div><div><label class=\"block text-xs font-semibold text-slate-400 mb-1\">HTTP-порт</label> <input type=\"text\" name=\"port\" value=\"8091\" required class=\"w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"></div></div><div class=\"pt-2\"><button type=\"submit\" class=\"w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><div><h3 class=\"font-bold text-base text-white\">Создать клиентский инстанс</h3><p class=\"text-xs text-content-muted\">Инициализация базы данных и пресета</p></div></div><div id=\"fleet-create-result\" class=\"mb-4\"></div><form hx-post=\"/api/fleet/create\" hx-target=\"#fleet-create-result\" hx-swap=\"innerHTML\" @fleet-updated.window=\"setTimeout(() => { window.location.reload(); }, 1200)\" class=\"space-y-4\"><div><label class=\"block text-xs font-semibold text-content-muted mb-1\">Идентификатор сайта (латиница)</label> <input type=\"text\" name=\"site_id\" required pattern=\"[a-z0-9_-]+\" placeholder=\"auto-master\" class=\"w-full px-3.5 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"><p class=\"text-[10px] text-content-muted/80 mt-0.5\">Только строчные латинские буквы, цифры и дефис</p></div><div class=\"grid grid-cols-2 gap-3\"><div><label class=\"block text-xs font-semibold text-content-muted mb-1\">Нишевый пресет</label> <select name=\"preset\" class=\"w-full px-3 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"><option value=\"legal\">Юрист / Нотариус</option> <option value=\"medical\">Медицина / Стоматология</option> <option value=\"auto\">Автосервис / Детейлинг</option> <option value=\"beauty\">Салон красоты / SPA</option></select></div><div><label class=\"block text-xs font-semibold text-content-muted mb-1\">HTTP-порт</label> <input type=\"text\" name=\"port\" value=\"8091\" required class=\"w-full px-3.5 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary\"></div></div><div class=\"pt-2\"><button type=\"submit\" class=\"w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-on-accent font-bold text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -267,7 +267,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\" class=\"hover:bg-slate-800/30 transition\"><td class=\"px-5 py-4\"><div class=\"font-bold text-white text-xs\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\" class=\"hover:bg-primary/30 transition\"><td class=\"px-5 py-4\"><div class=\"font-bold text-white text-xs\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -285,14 +285,14 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if site.CreatedAt != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div class=\"text-[10px] text-slate-500 font-mono mt-0.5\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div class=\"text-[10px] text-content-muted/80 font-mono mt-0.5\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(site.CreatedAt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 249, Col: 77}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 249, Col: 84}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -303,7 +303,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</td><td class=\"px-5 py-4\"><span class=\"inline-block px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px]\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</td><td class=\"px-5 py-4\"><span class=\"inline-block px-2.5 py-1 rounded-lg bg-primary text-content/80 border border-content/15 font-mono text-[11px]\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -316,14 +316,14 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</span></td><td class=\"px-5 py-4\"><div class=\"flex items-center gap-2\"><span class=\"font-mono text-slate-400 text-xs\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</span></td><td class=\"px-5 py-4\"><div class=\"flex items-center gap-2\"><span class=\"font-mono text-content-muted text-xs\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(site.Port)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 261, Col: 62}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/fleet.templ`, Line: 261, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
@@ -355,7 +355,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</a> <span class=\"text-slate-600\">•</span> <a href=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</a> <span class=\"text-content-muted/50\">•</span> <a href=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -368,7 +368,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-slate-400 hover:text-white inline-flex items-center gap-1 text-[11px]\"><span>Админка</span></a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-content-muted hover:text-white inline-flex items-center gap-1 text-[11px]\"><span>Админка</span></a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -396,7 +396,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 text-[11px]\"><span class=\"w-1.5 h-1.5 rounded-full bg-slate-500\"></span> <span>Остановлен</span></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-content-muted border border-content/15 text-[11px]\"><span class=\"w-1.5 h-1.5 rounded-full bg-content-muted\"></span> <span>Остановлен</span></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -544,7 +544,7 @@ func FleetSiteRow(site models.FleetSite) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "\"> <input type=\"hidden\" name=\"action\" value=\"backup\"> <button type=\"submit\" class=\"p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition cursor-pointer\" title=\"Сделать бэкап\" aria-label=\"Создать бэкап инстанса\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "\"> <input type=\"hidden\" name=\"action\" value=\"backup\"> <button type=\"submit\" class=\"p-1.5 rounded-lg bg-primary text-content-muted hover:text-white hover:bg-primary-light transition cursor-pointer\" title=\"Сделать бэкап\" aria-label=\"Создать бэкап инстанса\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

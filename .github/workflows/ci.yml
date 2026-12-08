@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  check:
+  quality-gates:
     name: Quality Gates
     runs-on: ubuntu-latest
     steps:
@@ -17,5 +17,83 @@ jobs:
       - name: Setup mise and toolchain
         uses: jdx/mise-action@v2
 
-      - name: Run Quality Gates (includes -race, modern-web, agnix)
+      - name: Run Quality Gates (includes -race, modern-web, agnix, sqlc, sh, biome)
         run: mise run check
+
+      - name: Verify generated artifacts are clean
+        run: git diff --exit-code ui/assets/styles.css ui/assets/admin.css ':(glob)ui/**/*_templ.go' ':(glob)internal/db/*.sql.go'
+
+  build-and-security:
+    name: Build & Container Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup mise and toolchain
+        uses: jdx/mise-action@v2
+
+      - name: Build production binary
+        run: mise run build
+
+      - name: Enforce binary size budget (<= 28 MiB)
+        run: |
+          size=$(wc -c < bin/server)
+          echo "bin/server size: ${size} bytes"
+          test "$size" -le 29360128
+
+      - name: Lint Dockerfile and Containerfile
+        run: mise run container:lint
+
+      - name: Scan configs and dependencies with Trivy
+        run: mise run container:scan
+
+  postgres-integration:
+    name: Live PostgreSQL Integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: sitecraft
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: sitecraft_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sitecraft -d sitecraft_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup mise and toolchain
+        uses: jdx/mise-action@v2
+
+      - name: Run PostgreSQL integration tests
+        env:
+          TEST_POSTGRES_DSN: postgres://sitecraft@localhost:5432/sitecraft_test?sslmode=disable
+        run: go test -v -race -run TestPostgresIntegration ./internal/db/... ./internal/data/... ./internal/auth/...
+
+  browser-e2e-and-lighthouse:
+    name: Browser E2E, a11y & Lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup mise and toolchain
+        uses: jdx/mise-action@v2
+
+      - name: Setup Node.js for Lighthouse CI only
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Lighthouse CI CLI
+        run: npm install -g @lhci/cli@0.15.1
+
+      - name: Run Go E2E, axe-core, and Lighthouse checks
+        run: mise run test:e2e

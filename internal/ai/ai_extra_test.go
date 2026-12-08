@@ -1,6 +1,7 @@
 package ai
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -56,7 +57,7 @@ func TestCryptoRoundTrip(t *testing.T) {
 }
 
 func TestHandleOpenAPI(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "https://example.com/api/v1/agent/openapi.json", nil)
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "https://example.com/api/v1/agent/openapi.json", nil)
 	rr := httptest.NewRecorder()
 	HandleOpenAPI(rr, req)
 

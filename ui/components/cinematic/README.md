@@ -9,6 +9,7 @@
 ## 📑 Полная матрица 31 модуля
 
 ### 🌀 1. Scroll-Driven модули (10 из 10)
+
 | # | Модуль | Файл Templ | Реализация без GSAP |
 |---|---|---|---|
 | 01 | **Text Mask Reveal** | [`text_mask.templ`](text_mask.templ) | **Motion One (~3.8 KB)** • Непрерывный субпиксельный скраббинг |
@@ -25,6 +26,7 @@
 ---
 
 ### 🖱️ 2. Cursor & Hover модули (8 из 8)
+
 | # | Модуль | Файл Templ | Реализация |
 |---|---|---|---|
 | 11 | **Cursor-Reactive** | [`cursor_reactive.templ`](cursor_reactive.templ) | 3D-наклон карточки (Tilt) + магнитная кнопка |
@@ -39,6 +41,7 @@
 ---
 
 ### 👆 3. Click & Tap модули (6 из 6)
+
 | # | Модуль | Файл Templ | Реализация |
 |---|---|---|---|
 | 19 | **View Transition Morphing** | [`view_transitions.templ`](view_transitions.templ) | Морфинг карточки в модалку через нативный View Transition API |
@@ -51,6 +54,7 @@
 ---
 
 ### 🔮 4. Ambient & Auto модули (7 из 7)
+
 | # | Модуль | Файл Templ | Реализация |
 |---|---|---|---|
 | 25 | **Text Scramble Decode** | [`text_scramble.templ`](text_scramble.templ) | Раскодирование символов («матрица») на RAF |
@@ -66,6 +70,7 @@
 ---
 
 ## ♿ Архитектурные стандарты SiteCraft
+
 1. **Zero External Runtime:** 0 КБ внешних скриптов, 0 зависимостей от сторонних CDN или npm.
 2. **ГОСТ a11y & Reduced Motion:** При включении режима доступности или `@media (prefers-reduced-motion)` агрессивные анимации автоматически выключаются.
 3. **HTMX Совместимость:** Обработчики событий поддерживают `htmx:afterSwap`.

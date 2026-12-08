@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -22,7 +23,7 @@ func (r *Repository) GetSiteSettings(ctx context.Context) (models.SiteSettings, 
 	}
 
 	row, err := r.queries.GetSiteSettings(ctx)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		// Return defaults
 		def := models.SiteSettings{
 			ID:                  uuid.New().String(),
@@ -205,7 +206,7 @@ func (r *Repository) GetSiteContent(ctx context.Context) (models.SiteContent, er
 	}
 
 	row, err := r.queries.GetSiteContent(ctx)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return models.SiteContent{
 			ID:           uuid.New().String(),
 			HeroTitle:    "SiteCraft",

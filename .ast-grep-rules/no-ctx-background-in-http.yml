@@ -1,0 +1,23 @@
+id: no-ctx-background-in-http
+message: "Запрещён context.Background() внутри HTTP-хендлеров! Используйте r.Context() или context.WithoutCancel(r.Context())."
+severity: error
+language: go
+files:
+  - "internal/server/*.go"
+ignores:
+  - "internal/server/*_test.go"
+rule:
+  pattern:
+    context: "package p; func _() { _ = context.Background() }"
+    selector: call_expression
+  inside:
+    stopBy: end
+    any:
+      - kind: method_declaration
+        has:
+          pattern: http.ResponseWriter
+          stopBy: end
+      - kind: func_literal
+        has:
+          pattern: http.ResponseWriter
+          stopBy: end

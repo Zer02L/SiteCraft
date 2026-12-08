@@ -30,67 +30,69 @@ AUTORUN=""
 
 # Парсинг опциональных CLI аргументов (если переданы)
 while [[ "$#" -gt 0 ]]; do
-    case $1 in
-        --name=*) NAME="${1#*=}" ;;
-        --preset=*) PRESET="${1#*=}" ;;
-        --theme=*) THEME="${1#*=}" ;;
-        --port=*) PORT="${1#*=}" ;;
-        --admin-email=*) ADMIN_EMAIL="${1#*=}" ;;
-        --admin-pass=*) ADMIN_PASS="${1#*=}" ;;
-        --autorun) AUTORUN="yes" ;;
-        -h|--help)
-            echo "Использование: $0 [опции]"
-            echo "  --name=<имя>         Имя исполняемого файла (по умолчанию: sitecraft-app)"
-            echo "  --preset=<пресет>    Нишевый пресет: legal, medical, auto, beauty"
-            echo "  --theme=<тема>       Дизайн-тема: legal, medical, auto, beauty, tech, dark"
-            echo "  --port=<порт>        Порт сервера (по умолчанию: 8090)"
-            echo "  --admin-email=<email> Email суперпользователя"
-            echo "  --admin-pass=<пароль> Пароль суперпользователя"
-            echo "  --autorun            Автоматически запустить сервер после сборки"
-            exit 0
-            ;;
-        *) echo "Неизвестный параметр: $1"; exit 1 ;;
-    esac
-    shift
+  case $1 in
+    --name=*) NAME="${1#*=}" ;;
+    --preset=*) PRESET="${1#*=}" ;;
+    --theme=*) THEME="${1#*=}" ;;
+    --port=*) PORT="${1#*=}" ;;
+    --admin-email=*) ADMIN_EMAIL="${1#*=}" ;;
+    --admin-pass=*) ADMIN_PASS="${1#*=}" ;;
+    --autorun) AUTORUN="yes" ;;
+    -h | --help)
+      echo "Использование: $0 [опции]"
+      echo "  --name=<имя>         Имя исполняемого файла (по умолчанию: sitecraft-app)"
+      echo "  --preset=<пресет>    Нишевый пресет: legal, medical, auto, beauty"
+      echo "  --theme=<тема>       Дизайн-тема: legal, medical, auto, beauty, tech, dark"
+      echo "  --port=<порт>        Порт сервера (по умолчанию: 8090)"
+      echo "  --admin-email=<email> Email суперпользователя"
+      echo "  --admin-pass=<пароль> Пароль суперпользователя"
+      echo "  --autorun            Автоматически запустить сервер после сборки"
+      exit 0
+      ;;
+    *)
+      echo "Неизвестный параметр: $1"; exit 1
+      ;;
+  esac
+  shift
 done
 
 # ----------------------------------------------------
 # 1. Интерактивный выбор ниши / пресета
 # ----------------------------------------------------
 if [ -z "$PRESET" ]; then
-    echo -e "${BOLD}Выберите сферу деятельности сайта (пресет структуры и контента):${RESET}"
-    echo -e "  ${GREEN}1)${RESET} ⚖️  Юриспруденция / Нотариус / Адвокат    (${CYAN}legal${RESET})"
-    echo -e "  ${GREEN}2)${RESET} 🏥 Медицинский центр / Клиника / УЗИ   (${CYAN}medical${RESET})"
-    echo -e "  ${GREEN}3)${RESET} 🚗 Автосервис / СТО / Диагностика      (${CYAN}auto${RESET})"
-    echo -e "  ${GREEN}4)${RESET} 🌸 Салон красоты / SPA / Стилисты      (${CYAN}beauty${RESET})"
-    echo -e "  ${GREEN}5)${RESET} 🧪 Тестовый полигон всех 20 модулей    (${CYAN}test${RESET})"
-    echo ""
-    read -p "Введите номер [1-5] (по умолчанию 1): " PRESET_CHOICE
+  echo -e "${BOLD}Выберите сферу деятельности сайта (пресет структуры и контента):${RESET}"
+  echo -e "  ${GREEN}1)${RESET} ⚖️  Юриспруденция / Нотариус / Адвокат    (${CYAN}legal${RESET})"
+  echo -e "  ${GREEN}2)${RESET} 🏥 Медицинский центр / Клиника / УЗИ   (${CYAN}medical${RESET})"
+  echo -e "  ${GREEN}3)${RESET} 🚗 Автосервис / СТО / Диагностика      (${CYAN}auto${RESET})"
+  echo -e "  ${GREEN}4)${RESET} 🌸 Салон красоты / SPA / Стилисты      (${CYAN}beauty${RESET})"
+  echo -e "  ${GREEN}5)${RESET} 🧪 Тестовый полигон всех 20 модулей    (${CYAN}test${RESET})"
+  echo ""
+  read -r -p "Введите номер [1-5] (по умолчанию 1): " PRESET_CHOICE
 
-    case "$PRESET_CHOICE" in
-        2) PRESET="medical" ;;
-        3) PRESET="auto" ;;
-        4) PRESET="beauty" ;;
-        5) PRESET="test" ;;
-        *) PRESET="legal" ;;
-    esac
+  case "$PRESET_CHOICE" in
+    2) PRESET="medical" ;;
+    3) PRESET="auto" ;;
+    4) PRESET="beauty" ;;
+    5) PRESET="test" ;;
+    *) PRESET="legal" ;;
+  esac
 fi
 
 # ----------------------------------------------------
 # 2. Тема оформления (автоматически соответствует пресету, если не передана явно через аргументы)
 # ----------------------------------------------------
 if [ -z "$THEME" ]; then
-    THEME="$PRESET"
+  THEME="$PRESET"
 fi
 
 # ----------------------------------------------------
 # 3. Имя бинарника / проекта
 # ----------------------------------------------------
 if [ -z "$NAME" ]; then
-    DEFAULT_NAME="${PRESET}-site"
-    echo ""
-    read -p "Имя выходного бинарного файла [Enter для '${DEFAULT_NAME}']: " INPUT_NAME
-    NAME="${INPUT_NAME:-$DEFAULT_NAME}"
+  DEFAULT_NAME="${PRESET}-site"
+  echo ""
+  read -r -p "Имя выходного бинарного файла [Enter для '${DEFAULT_NAME}']: " INPUT_NAME
+  NAME="${INPUT_NAME:-$DEFAULT_NAME}"
 fi
 
 # ----------------------------------------------------
@@ -98,10 +100,10 @@ fi
 # ----------------------------------------------------
 echo ""
 echo -e "${BOLD}Настройка суперпользователя PocketBase:${RESET}"
-read -p "Email админа [Enter для '${ADMIN_EMAIL}']: " INPUT_EMAIL
+read -r -p "Email админа [Enter для '${ADMIN_EMAIL}']: " INPUT_EMAIL
 ADMIN_EMAIL="${INPUT_EMAIL:-$ADMIN_EMAIL}"
 
-read -p "Пароль админа [Enter для '${ADMIN_PASS}']: " INPUT_PASS
+read -r -p "Пароль админа [Enter для '${ADMIN_PASS}']: " INPUT_PASS
 ADMIN_PASS="${INPUT_PASS:-$ADMIN_PASS}"
 
 # ----------------------------------------------------
@@ -119,11 +121,11 @@ echo ""
 
 # Проверка окружения сборки: Devenv или локальные утилиты
 RUN_PREFIX=""
-if ! command -v templ &> /dev/null || ! command -v tailwindcss &> /dev/null; then
-    if command -v devenv &> /dev/null; then
-        echo -e "${PURPLE}ℹ️ Утилиты сборки будут запущены через devenv shell...${RESET}"
-        RUN_PREFIX="devenv shell --"
-    fi
+if ! command -v templ &>/dev/null || ! command -v tailwindcss &>/dev/null; then
+  if command -v devenv &>/dev/null; then
+    echo -e "${PURPLE}ℹ️ Утилиты сборки будут запущены через devenv shell...${RESET}"
+    RUN_PREFIX="devenv shell --"
+  fi
 fi
 
 # ----------------------------------------------------
@@ -131,27 +133,28 @@ fi
 # ----------------------------------------------------
 echo -e "🔨 ${BOLD}[1/4] Компиляция Templ шаблонов...${RESET}"
 if [ -n "$RUN_PREFIX" ]; then
-    $RUN_PREFIX templ generate
+  $RUN_PREFIX templ generate
 else
-    export PATH="$(go env GOPATH 2>/dev/null)/bin:$PATH"
-    templ generate
+  GOPATH_BIN="$(go env GOPATH 2>/dev/null)/bin"
+  export PATH="${GOPATH_BIN}:$PATH"
+  templ generate
 fi
 
 echo -e "🎨 ${BOLD}[2/4] Минификация Tailwind CSS (styles.css + admin.css)...${RESET}"
 if [ -n "$RUN_PREFIX" ]; then
-    $RUN_PREFIX tailwindcss -i ui/assets/input.css -o ui/assets/styles.css --minify
-    $RUN_PREFIX tailwindcss -i ui/assets/admin_input.css -o ui/assets/admin.css --minify
+  $RUN_PREFIX tailwindcss -i ui/assets/input.css -o ui/assets/styles.css --minify
+  $RUN_PREFIX tailwindcss -i ui/assets/admin_input.css -o ui/assets/admin.css --minify
 else
-    tailwindcss -i ui/assets/input.css -o ui/assets/styles.css --minify
-    tailwindcss -i ui/assets/admin_input.css -o ui/assets/admin.css --minify
+  tailwindcss -i ui/assets/input.css -o ui/assets/styles.css --minify
+  tailwindcss -i ui/assets/admin_input.css -o ui/assets/admin.css --minify
 fi
 
 echo -e "⚙️  ${BOLD}[3/4] Компиляция единого бинарника Go (Single Binary)...${RESET}"
 mkdir -p bin
 if [ -n "$RUN_PREFIX" ]; then
-    $RUN_PREFIX go build -ldflags="-s -w" -o "bin/$NAME" .
+  $RUN_PREFIX go build -ldflags="-s -w" -o "bin/$NAME" .
 else
-    go build -ldflags="-s -w" -o "bin/$NAME" .
+  go build -ldflags="-s -w" -o "bin/$NAME" .
 fi
 
 echo -e "👤 ${BOLD}[4/4] Инициализация базы данных и пресета...${RESET}"
@@ -167,31 +170,31 @@ echo ""
 # 7. Запуск сервера (по запросу)
 # ----------------------------------------------------
 if [ -z "$AUTORUN" ]; then
-    echo -e "Желаете запустить сервер прямо сейчас? (${GREEN}http://127.0.0.1:${PORT}${RESET})"
-    read -p "[Y/n]: " LAUNCH_CHOICE
-    case "$LAUNCH_CHOICE" in
-        [nN][oO]|[nN])
-            AUTORUN="no"
-            ;;
-        *)
-            AUTORUN="yes"
-            ;;
-    esac
+  echo -e "Желаете запустить сервер прямо сейчас? (${GREEN}http://127.0.0.1:${PORT}${RESET})"
+  read -r -p "[Y/n]: " LAUNCH_CHOICE
+  case "$LAUNCH_CHOICE" in
+    [nN][oO] | [nN])
+      AUTORUN="no"
+      ;;
+    *)
+      AUTORUN="yes"
+      ;;
+  esac
 fi
 
 if [ "$AUTORUN" = "yes" ]; then
-    echo ""
-    echo -e "🚀 ${BOLD}Запуск сервера SiteCraft...${RESET}"
-    echo -e "  🌐 Публичный сайт:   ${CYAN}http://127.0.0.1:${PORT}${RESET}"
-    echo -e "  ⚙️  Панель управления: ${CYAN}http://127.0.0.1:${PORT}/_/${RESET}"
-    echo -e "     Логин:  ${BOLD}$ADMIN_EMAIL${RESET}"
-    echo -e "     Пароль: ${BOLD}$ADMIN_PASS${RESET}"
-    echo -e "  (Для остановки нажмите Ctrl+C)"
-    echo ""
-    exec "./bin/$NAME" serve --http="127.0.0.1:${PORT}" --preset="$PRESET" --theme="$THEME"
+  echo ""
+  echo -e "🚀 ${BOLD}Запуск сервера SiteCraft...${RESET}"
+  echo -e "  🌐 Публичный сайт:   ${CYAN}http://127.0.0.1:${PORT}${RESET}"
+  echo -e "  ⚙️  Панель управления: ${CYAN}http://127.0.0.1:${PORT}/_/${RESET}"
+  echo -e "     Логин:  ${BOLD}$ADMIN_EMAIL${RESET}"
+  echo -e "     Пароль: ${BOLD}$ADMIN_PASS${RESET}"
+  echo -e "  (Для остановки нажмите Ctrl+C)"
+  echo ""
+  exec "./bin/$NAME" serve --http="127.0.0.1:${PORT}" --preset="$PRESET" --theme="$THEME"
 else
-    echo "Для ручного запуска выполните:"
-    echo -e "  ${BOLD}./bin/$NAME serve --http=127.0.0.1:${PORT} --preset=$PRESET --theme=$THEME${RESET}"
-    echo ""
-    echo "Панель управления PocketBase: http://127.0.0.1:${PORT}/_/"
+  echo "Для ручного запуска выполните:"
+  echo -e "  ${BOLD}./bin/$NAME serve --http=127.0.0.1:${PORT} --preset=$PRESET --theme=$THEME${RESET}"
+  echo ""
+  echo "Панель управления PocketBase: http://127.0.0.1:${PORT}/_/"
 fi

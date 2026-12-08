@@ -47,20 +47,20 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 		<!-- Zero-JS CSS Scroll Progress Indicator -->
 		<div class="scroll-progress-bar absolute bottom-0 left-0 right-0 h-[2px] bg-accent z-50 pointer-events-none"></div>
 
-		<div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
-			<div class="flex items-center space-x-3">
-				<div class="w-10 h-10 rounded-full bg-primary-dark border border-accent/40 flex items-center justify-center text-accent shadow-inner animate-pulse-glow">
+		<div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center gap-3">
+			<div class="flex items-center space-x-3 min-w-0">
+				<div class="w-10 h-10 shrink-0 rounded-full bg-primary-dark border border-accent/40 flex items-center justify-center text-accent shadow-inner animate-pulse-glow">
 					@icons.Scale(templ.Attributes{"class": "w-5 h-5 a11y-keep-icon"})
 				</div>
-				<div>
-					<div class="text-on-primary font-serif-title font-bold text-lg tracking-wide leading-tight">{ content.HeroTitle }</div>
-					<div class="text-xs text-accent font-medium">{ content.OwnerName }</div>
+				<div class="min-w-0">
+					<div class="text-on-primary font-serif-title font-bold text-lg tracking-wide leading-tight truncate max-w-[260px]">{ content.HeroTitle }</div>
+					<div class="text-xs text-on-primary/80 font-medium truncate max-w-[260px]">{ content.OwnerName }</div>
 				</div>
 			</div>
 
 
 			<!-- Desktop Nav -->
-			<nav class="hidden md:flex items-center space-x-5 text-sm font-medium">
+			<nav class="hidden xl:flex items-center space-x-4 text-sm font-medium shrink-0">
 				<a href="/#about" class="hover:text-accent transition">{ i18n.T(ctx, "nav.about") }</a>
 				<a href="/#schedule" class="hover:text-accent transition">{ i18n.T(ctx, "nav.schedule") }</a>
 				<a href="/#services" class="hover:text-accent transition">{ i18n.T(ctx, "nav.services") }</a>
@@ -177,6 +177,7 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 						@click="toggleNight()"
 						class="p-1.5 rounded border border-current/20 text-xs hover:border-accent hover:text-accent transition bg-surface/5 cursor-pointer"
 						:title="isNight ? 'Переключить на дневной режим' : 'Переключить на ночной режим'"
+						aria-label="Переключить тему день/ночь"
 					>
 						<span x-show="!isNight" title="Ночной режим">🌙</span>
 						<span x-show="isNight" title="Дневной режим">☀️</span>
@@ -198,7 +199,7 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 			</nav>
 
 			<!-- Mobile Controls -->
-			<div class="md:hidden flex items-center gap-2">
+			<div class="xl:hidden flex items-center gap-2 shrink-0">
 				@LanguageSwitcher()
 				if settings.EnableA11y {
 					<button
@@ -239,6 +240,7 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 
 		<!-- Mobile Menu Drawer (Alpine.js) -->
 		<div
+			data-mobile-drawer="1"
 			x-show="mobileMenuOpen"
 			x-cloak
 			x-transition:enter="transition ease-out duration-200"
@@ -247,7 +249,7 @@ templ HeaderClassic(content models.SiteContent, settings models.SiteSettings) {
 			x-transition:leave="transition ease-in duration-150"
 			x-transition:leave-start="opacity-100 translate-y-0"
 			x-transition:leave-end="opacity-0 -translate-y-2"
-			class="md:hidden bg-primary-dark/95 backdrop-blur-md border-b border-primary-light px-4 py-4 space-y-3"
+			class="xl:hidden bg-primary-dark/95 backdrop-blur-md border-b border-primary-light px-4 py-4 space-y-3"
 		>
 			<nav class="flex flex-col space-y-2 text-sm font-medium">
 				<a href="/#about" @click="mobileMenuOpen = false" class="py-2 px-3 rounded hover:bg-surface/10 hover:text-accent transition">{ i18n.T(ctx, "nav.about") }</a>
@@ -269,15 +271,15 @@ templ HeaderMinimal(content models.SiteContent, settings models.SiteSettings) {
 	>
 		<div class="scroll-progress-bar absolute bottom-0 left-0 right-0 h-[2px] bg-accent z-50 pointer-events-none"></div>
 
-		<div class="max-w-6xl mx-auto px-4 py-2.5 flex justify-between items-center">
+		<div class="max-w-6xl mx-auto px-4 py-2.5 flex justify-between items-center gap-3">
 			<!-- Бренд / Название -->
-			<a href="/" class="flex items-center space-x-2.5 group">
-				<div class="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent group-hover:scale-105 transition">
+			<a href="/" class="flex items-center space-x-2.5 group min-w-0">
+				<div class="w-8 h-8 shrink-0 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent group-hover:scale-105 transition">
 					@icons.Scale(templ.Attributes{"class": "w-4 h-4 a11y-keep-icon"})
 				</div>
-				<div>
-					<div class="text-on-primary font-serif-title font-bold text-base leading-tight tracking-wide group-hover:text-accent transition">{ content.HeroTitle }</div>
-					<div class="text-[11px] text-accent/80 font-medium">{ content.OwnerName }</div>
+				<div class="min-w-0">
+					<div class="text-on-primary font-serif-title font-bold text-base leading-tight tracking-wide group-hover:text-accent transition truncate max-w-[260px]">{ content.HeroTitle }</div>
+					<div class="text-[11px] text-on-primary/80 font-medium truncate max-w-[260px]">{ content.OwnerName }</div>
 				</div>
 			</a>
 
@@ -301,6 +303,7 @@ templ HeaderMinimal(content models.SiteContent, settings models.SiteSettings) {
 					onclick="window.toggleNightMode && window.toggleNightMode()"
 					class="p-1.5 rounded border border-current/20 text-xs hover:border-accent hover:text-accent transition bg-surface/5 cursor-pointer"
 					title="Переключить тему"
+					aria-label="Переключить тему день/ночь"
 				>
 					🌙
 				</button>
@@ -347,7 +350,7 @@ templ HeaderCentered(content models.SiteContent, settings models.SiteSettings) {
 				</div>
 				<div class="text-left sm:text-center">
 					<div class="text-on-primary font-serif-title font-bold text-lg sm:text-xl tracking-wider leading-tight group-hover:text-accent transition">{ content.HeroTitle }</div>
-					<div class="text-xs text-accent font-medium tracking-wide">{ content.OwnerName }</div>
+					<div class="text-xs text-on-primary/80 font-medium tracking-wide">{ content.OwnerName }</div>
 				</div>
 			</a>
 		</div>
@@ -409,6 +412,7 @@ templ HeaderCentered(content models.SiteContent, settings models.SiteSettings) {
 
 		<!-- Mobile Menu Drawer (Alpine.js) -->
 		<div
+			data-mobile-drawer="1"
 			x-show="mobileMenuOpen"
 			x-cloak
 			class="md:hidden bg-primary-dark/95 backdrop-blur-md border-b border-primary-light px-4 py-3 space-y-2 text-sm text-center"

@@ -57,7 +57,17 @@
 /* Полное выключение анимаций для режима слабовидящих или настроек ОС */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
-  .scroll-progress-bar {
+  .scroll-progress-bar,
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .animate-fade-in-down,
+  .animate-slide-in-left,
+  .animate-slide-in-right,
+  .animate-zoom-in,
+  .animate-float,
+  .animate-pulse-glow,
+  .animate-shimmer,
+  .animate-glitch {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

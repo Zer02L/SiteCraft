@@ -388,7 +388,7 @@ templ TokenTunerTokens() {
 						:style="{ backgroundColor: tokens.surface }"
 						title="Открыть палитру фона"
 					>
-						<span class="w-1.5 h-1.5 rounded-full bg-slate-400 opacity-0 hover:opacity-100 transition-opacity"></span>
+						<span class="w-1.5 h-1.5 rounded-full bg-admin-content-subtle opacity-0 hover:opacity-100 transition-opacity"></span>
 					</button>
 					<div class="min-w-0">
 						<div class="text-admin-content font-semibold text-xs leading-tight">Фон страниц (Surface 60%)</div>
@@ -434,7 +434,7 @@ templ TokenTunerTokens() {
 								:style="{ backgroundColor: swatch.hex }"
 								:title="swatch.name + ' (' + swatch.hex + ')'"
 							>
-								<span x-show="tokens.surface.toLowerCase() === swatch.hex.toLowerCase()" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+								<span x-show="tokens.surface.toLowerCase() === swatch.hex.toLowerCase()" class="w-1.5 h-1.5 rounded-full bg-admin-content-muted"></span>
 							</button>
 						</template>
 					</div>

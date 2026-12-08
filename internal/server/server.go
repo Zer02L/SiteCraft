@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -134,6 +135,8 @@ func (s *Server) setupRoutes() {
 	s.Router.Get("/blog", s.HandleBlogList)
 	s.Router.Get("/blog/{slug}", s.HandleBlogPost)
 	s.Router.Get("/sitemap.xml", s.HandleSitemap)
+	s.Router.Get("/robots.txt", s.HandleRobotsTxt)
+	s.Router.Get("/favicon.ico", s.HandleFavicon)
 	s.Router.Get("/track", s.HandleTrackerPage)
 	s.Router.Get("/track/{code}", s.HandleTrackOrder)
 	s.Router.Get("/privacy", s.HandlePrivacy)
@@ -216,7 +219,7 @@ func (s *Server) newPaymentProvider(settings models.SiteSettings) modules.Paymen
 }
 
 func parseSiteEnvFile(path string) map[string]string {
-	f, err := os.Open(path)
+	f, err := os.Open(filepath.Clean(path)) //nolint:gosec // G703: server-controlled fleet directory path
 	if err != nil {
 		return nil
 	}
@@ -242,7 +245,7 @@ func parseSiteEnvFile(path string) map[string]string {
 }
 
 func isFleetPIDAlive(pidPath string) (string, bool) {
-	raw, err := os.ReadFile(pidPath)
+	raw, err := os.ReadFile(filepath.Clean(pidPath)) //nolint:gosec // G703: server-controlled fleet directory path
 	if err != nil {
 		return "", false
 	}
@@ -252,7 +255,7 @@ func isFleetPIDAlive(pidPath string) (string, bool) {
 		return "", false
 	}
 	err = syscall.Kill(pid, 0)
-	if err == nil || err == syscall.EPERM {
+	if err == nil || errors.Is(err, syscall.EPERM) {
 		return pidStr, true
 	}
 	return "", false

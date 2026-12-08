@@ -70,12 +70,13 @@ window.SiteOklchGuard = window.SiteOklchGuard || {
 			       t.gL >= -eps && t.gL <= (1 + eps) &&
 			       t.bL >= -eps && t.bL <= (1 + eps);
 		};
-		var safeC = Math.max(0, C);
-		var test = toLinear(L, safeC, H);
+		let safeC = Math.max(0, C);
+		let test = toLinear(L, safeC, H);
 		if (!inGamut(test)) {
-			var low = 0, high = safeC;
-			for (var iter = 0; iter < 10; iter++) {
-				var mid = (low + high) / 2;
+			let low = 0;
+			let high = safeC;
+			for (let iter = 0; iter < 10; iter++) {
+				const mid = (low + high) / 2;
 				if (inGamut(toLinear(L, mid, H))) {
 					low = mid;
 				} else {
@@ -120,10 +121,10 @@ window.SiteOklchGuard = window.SiteOklchGuard || {
 			{ name: '900', l: 0.18 },
 			{ name: '950', l: 0.10 }
 		];
-		var list = [];
-		for (var i = 0; i < steps.length; i++) {
-			var s = steps[i];
-			var res = this.oklchToRgb(s.l, C, H);
+		const list = [];
+		for (let i = 0; i < steps.length; i++) {
+			const s = steps[i];
+			const res = this.oklchToRgb(s.l, C, H);
 			list.push({
 				name: s.name,
 				lPercent: Math.round(s.l * 100),
@@ -151,12 +152,13 @@ window.SiteOklchGuard = window.SiteOklchGuard || {
 		var targetAA = minAA || 4.5;
 		var targetAAA = minAAA || 7.0;
 
-		var findLForRatio = (targetRatio) => {
-			var low = 0.0, high = 1.0;
-			for (var i = 0; i < 20; i++) {
-				var mid = (low + high) / 2;
-				var res = this.oklchToRgb(mid, C, H);
-				var ratio = this.calcRatio(res.lum, bgLum);
+		const findLForRatio = (targetRatio) => {
+			let low = 0.0;
+			let high = 1.0;
+			for (let i = 0; i < 20; i++) {
+				const mid = (low + high) / 2;
+				const res = this.oklchToRgb(mid, C, H);
+				const ratio = this.calcRatio(res.lum, bgLum);
 				if (isLightBg) {
 					if (ratio > targetRatio) low = mid;
 					else high = mid;
@@ -178,9 +180,9 @@ window.SiteOklchGuard = window.SiteOklchGuard || {
 		};
 	},
 	getGradientCss: function(H, C) {
-		var stops = [];
-		for (var step = 5; step <= 95; step += 15) {
-			var rgb = this.oklchToRgb(step / 100, C, H);
+		const stops = [];
+		for (let step = 5; step <= 95; step += 15) {
+			const rgb = this.oklchToRgb(step / 100, C, H);
 			stops.push(rgb.hex + ' ' + step + '%');
 		}
 		return 'linear-gradient(to right, #000000 0%, ' + stops.join(', ') + ', #ffffff 100%)';

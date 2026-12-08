@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net/url"
 	"strings"
 
+	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
 
 	"github.com/a-h/templ"
@@ -64,6 +66,27 @@ func resolveSEO(title, description string, settings models.SiteSettings, seoOpt 
 		OGType:      "website",
 		TwitterCard: "summary_large_image",
 	}
+}
+
+// resolveHreflangBase returns a clean absolute base URL (without query/fragment) for SEO hreflang links.
+func resolveHreflangBase(ctx context.Context, canonicalURL string) string {
+	raw := strings.TrimSpace(canonicalURL)
+	if !strings.HasPrefix(raw, "http://") && !strings.HasPrefix(raw, "https://") {
+		raw = strings.TrimSpace(i18n.RequestURL(ctx))
+	}
+	if !strings.HasPrefix(raw, "http://") && !strings.HasPrefix(raw, "https://") {
+		return ""
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return ""
+	}
+	u.RawQuery = ""
+	u.Fragment = ""
+	if u.Path == "" {
+		u.Path = "/"
+	}
+	return u.String()
 }
 
 // RenderJSONLD renders a raw application/ld+json script block safely without templ escaping.

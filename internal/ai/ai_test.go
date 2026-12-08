@@ -105,7 +105,7 @@ func TestMCPServer_ProtocolAndDraftFirst(t *testing.T) {
 
 	// 1. Initialize
 	initReq := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`
-	req := httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(initReq))
+	req := httptest.NewRequestWithContext(context.Background(), "POST", "/api/v1/mcp", bytes.NewBufferString(initReq))
 	w := httptest.NewRecorder()
 	mcpServer.HandleMessage(w, req)
 
@@ -123,7 +123,7 @@ func TestMCPServer_ProtocolAndDraftFirst(t *testing.T) {
 
 	// 2. Tools List
 	listReq := `{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}`
-	req = httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(listReq))
+	req = httptest.NewRequestWithContext(context.Background(), "POST", "/api/v1/mcp", bytes.NewBufferString(listReq))
 	w = httptest.NewRecorder()
 	mcpServer.HandleMessage(w, req)
 
@@ -145,7 +145,7 @@ func TestMCPServer_ProtocolAndDraftFirst(t *testing.T) {
 			}
 		}
 	}`
-	req = httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(createReq))
+	req = httptest.NewRequestWithContext(context.Background(), "POST", "/api/v1/mcp", bytes.NewBufferString(createReq))
 	w = httptest.NewRecorder()
 	mcpServer.HandleMessage(w, req)
 
@@ -180,7 +180,7 @@ func TestMCPServer_ProtocolAndDraftFirst(t *testing.T) {
 			}
 		}
 	}`
-	req = httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(seoReq))
+	req = httptest.NewRequestWithContext(context.Background(), "POST", "/api/v1/mcp", bytes.NewBufferString(seoReq))
 	w = httptest.NewRecorder()
 	mcpServer.HandleMessage(w, req)
 
@@ -201,7 +201,7 @@ func TestMCPServer_ProtocolAndDraftFirst(t *testing.T) {
 			"arguments": {}
 		}
 	}`
-	req = httptest.NewRequest("POST", "/api/v1/mcp", bytes.NewBufferString(infoReq))
+	req = httptest.NewRequestWithContext(context.Background(), "POST", "/api/v1/mcp", bytes.NewBufferString(infoReq))
 	w = httptest.NewRecorder()
 	mcpServer.HandleMessage(w, req)
 

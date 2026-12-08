@@ -79,6 +79,16 @@ func (q *Queries) CreateReview(ctx context.Context, arg CreateReviewParams) (Rev
 	return i, err
 }
 
+const deleteReview = `-- name: DeleteReview :exec
+DELETE FROM reviews
+WHERE id = ?
+`
+
+func (q *Queries) DeleteReview(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteReview, id)
+	return err
+}
+
 const listPublishedReviews = `-- name: ListPublishedReviews :many
 SELECT id, author_name, rating, comment, order_id, photo, is_published, source, created_at FROM reviews
 WHERE is_published = 1
@@ -164,15 +174,5 @@ WHERE id = ?
 
 func (q *Queries) ToggleReview(ctx context.Context, id string) error {
 	_, err := q.db.ExecContext(ctx, toggleReview, id)
-	return err
-}
-
-const deleteReview = `-- name: DeleteReview :exec
-DELETE FROM reviews
-WHERE id = ?
-`
-
-func (q *Queries) DeleteReview(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, deleteReview, id)
 	return err
 }

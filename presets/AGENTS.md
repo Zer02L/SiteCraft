@@ -39,7 +39,8 @@ Owns the collection of pre-configured business templates (legal, medical, auto, 
 
 ## Verification
 
-- Run preset validation tests: `go test -v ./internal/data`
+- Run preset schema, theme, and registry render tests: `mise exec -- go test -v ./internal/data/... ./internal/theme/... ./ui/registry/...`
+- Validate preset JSON formatting and lint rules: `mise run biome:lint`
 
 ## Child DOX Index
 

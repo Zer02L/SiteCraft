@@ -116,7 +116,7 @@ func CSRFProtection(exemptPrefixes ...string) func(http.Handler) http.Handler {
 		csrfHandler.SetIsTLSFunc(func(r *http.Request) bool {
 			return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 		})
-		csrfHandler.SetBaseCookie(http.Cookie{
+		csrfHandler.SetBaseCookie(http.Cookie{ //nolint:gosec // G124: Secure derives from env/TLS check; HttpOnly is explicitly true
 			Name:     nosurf.CookieName,
 			Path:     "/",
 			HttpOnly: true,

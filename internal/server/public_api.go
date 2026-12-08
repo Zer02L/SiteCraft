@@ -234,16 +234,17 @@ func isHoneypotFilled(r *http.Request) bool {
 func (s *Server) HandleSetLang(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
 	normalized := i18n.Normalize(code)
-	http.SetCookie(w, &http.Cookie{
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive UI locale cookie; Secure set when TLS active
 		Name:     i18n.CookieName,
 		Value:    normalized,
 		Path:     "/",
 		MaxAge:   365 * 24 * 3600,
 		SameSite: http.SameSiteLaxMode,
+		Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
 		HttpOnly: false,
 	})
 	target := safeLocalRedirectTarget(r.Header.Get("Referer"), r.Host)
-	http.Redirect(w, r, target, http.StatusSeeOther)
+	http.Redirect(w, r, target, http.StatusSeeOther) //nolint:gosec // G710: target validated by safeLocalRedirectTarget
 }
 
 // HandleCreateLead creates a new lead and emits event.

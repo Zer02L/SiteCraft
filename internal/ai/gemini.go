@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // GeminiClient interacts with Google Gemini REST API.
@@ -23,7 +24,7 @@ type GeminiClient struct {
 func NewGeminiClient(baseURL, apiKey, model string, client *http.Client) *GeminiClient {
 	baseURL = strings.TrimRight(baseURL, "/")
 	if client == nil {
-		client = http.DefaultClient
+		client = buildHTTPClient("", 60*time.Second)
 	}
 	return &GeminiClient{
 		baseURL:    baseURL,
@@ -104,13 +105,13 @@ func (c *GeminiClient) GenerateContent(ctx context.Context, prompt string, opts 
 	}
 
 	reqURL := fmt.Sprintf("%s/%s:generateContent?key=%s", c.baseURL, model, url.QueryEscape(c.apiKey))
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqURL, bytes.NewReader(bodyBytes))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqURL, bytes.NewReader(bodyBytes)) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("failed to create Gemini request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("HTTP request to Gemini failed: %w", err)
 	}

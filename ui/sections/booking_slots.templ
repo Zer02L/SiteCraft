@@ -295,6 +295,8 @@ templ BookingSlots(content models.SiteContent, bookedSlots map[string][]string, 
 			</div>
 
 			<form
+				action="/api/leads"
+				method="POST"
 				hx-post="/api/leads"
 				hx-target="#booking-response"
 				hx-swap="innerHTML transition:true"
@@ -313,8 +315,9 @@ templ BookingSlots(content models.SiteContent, bookedSlots map[string][]string, 
 				<input type="hidden" name="resource_id" :value="selectedResource"/>
 
 				<div>
-					<label class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.name_label") }</label>
+					<label for="booking-name" class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.name_label") }</label>
 					<input
+						id="booking-name"
 						type="text"
 						name="name"
 						x-model="name"
@@ -329,8 +332,9 @@ templ BookingSlots(content models.SiteContent, bookedSlots map[string][]string, 
 				</div>
 
 				<div>
-					<label class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.phone_label") }</label>
+					<label for="booking-phone" class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.phone_label") }</label>
 					<input
+						id="booking-phone"
 						type="tel"
 						name="phone"
 						x-model="phone"
@@ -345,8 +349,9 @@ templ BookingSlots(content models.SiteContent, bookedSlots map[string][]string, 
 				</div>
 
 				<div>
-					<label class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.comment_label") }</label>
+					<label for="booking-comment" class="form-label text-xs font-medium text-content">{ i18n.T(ctx, "booking.comment_label") }</label>
 					<textarea
+						id="booking-comment"
 						name="comment"
 						x-model="comment"
 						rows="2"

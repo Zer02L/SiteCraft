@@ -5,6 +5,7 @@ Canonical pattern for integrating Three.js for specialized 3D tasks (interactive
 ---
 
 ## 🎯 Когда использовать Three.js вместо OGL
+
 - **OGL (`/assets/js/ogl.mjs`, ~39 KB)** — базовый движок SiteCraft для процедурных фонов, волн, частиц, плоттерных эффектов и аксонометрических скролл-трансформаций (Flat-to-3D).
 - **Three.js (`/assets/js/vendor/three.module.min.js`)** — подключается **только On-Demand** для:
   1. Загрузки сложных 3D-моделей в формате glTF/GLB с Draco/Meshopt компрессией.
@@ -389,7 +390,8 @@ gltf-transform optimize input_model.glb output_model.glb \
   --texture-size 1024
 ```
 
-### Бюджеты для 3D-ассетов в SiteCraft:
+### Бюджеты для 3D-ассетов в SiteCraft
+
 - **Размер GLB файла**: до **1.5–2.5 МБ** (с Draco/Meshopt).
 - **Разрешение текстур**: не более **1024x1024** для материалов деталей, **2048x2048** только для главного кузова/фасада.
 - **Количество треугольников (Polycount)**: до 100 000 полигонов на всю модель.

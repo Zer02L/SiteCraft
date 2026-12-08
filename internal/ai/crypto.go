@@ -83,7 +83,8 @@ func getMasterKey() ([]byte, error) {
 }
 
 func loadOrCreateInstanceKey(keyPath string) ([]byte, error) {
-	if raw, err := os.ReadFile(keyPath); err == nil {
+	cleanPath := filepath.Clean(keyPath)
+	if raw, err := os.ReadFile(cleanPath); err == nil { //nolint:gosec // G703: server-controlled data directory key file
 		key, decErr := hex.DecodeString(strings.TrimSpace(string(raw)))
 		if decErr != nil || len(key) != 32 {
 			return nil, fmt.Errorf("invalid master key file %s", keyPath)
@@ -93,7 +94,7 @@ func loadOrCreateInstanceKey(keyPath string) ([]byte, error) {
 		return nil, fmt.Errorf("failed to read master key file: %w", err)
 	}
 
-	if err := os.MkdirAll(filepath.Dir(keyPath), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(cleanPath), 0o700); err != nil { //nolint:gosec // G703: server-controlled data directory key file
 		return nil, fmt.Errorf("failed to create key directory: %w", err)
 	}
 
@@ -102,10 +103,10 @@ func loadOrCreateInstanceKey(keyPath string) ([]byte, error) {
 		return nil, fmt.Errorf("failed to generate master key: %w", err)
 	}
 
-	f, err := os.OpenFile(keyPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	f, err := os.OpenFile(cleanPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600) //nolint:gosec // G703: server-controlled data directory key file
 	if err != nil {
 		if os.IsExist(err) {
-			raw, readErr := os.ReadFile(keyPath)
+			raw, readErr := os.ReadFile(cleanPath) //nolint:gosec // G703: server-controlled data directory key file
 			if readErr != nil {
 				return nil, fmt.Errorf("failed to read existing master key: %w", readErr)
 			}

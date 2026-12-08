@@ -98,6 +98,9 @@ func (r *Repository) CreatePageBlock(ctx context.Context, block models.PageBlock
 	if block.ID == "" {
 		block.ID = uuid.New().String()
 	}
+	if block.Type == "rich_text" || block.Type == "html" {
+		block.Content = SanitizeArticleHTML(block.Content)
+	}
 	payloadBytes, _ := json.Marshal(block.Payload)
 	act := int64(1)
 	if !block.Active {
@@ -182,12 +185,16 @@ func (r *Repository) UpdatePageBlock(ctx context.Context, block models.PageBlock
 	if title == "" {
 		title = existing.Title
 	}
+	content := block.Content
+	if blockType == "rich_text" || blockType == "html" {
+		content = SanitizeArticleHTML(content)
+	}
 
 	_, err = r.queries.UpdatePageBlock(ctx, db.UpdatePageBlockParams{
 		ID:         block.ID,
 		Type:       blockType,
 		Title:      title,
-		Content:    block.Content,
+		Content:    content,
 		OrderIndex: existing.OrderIndex,
 		Active:     active,
 		Payload:    payloadStr,

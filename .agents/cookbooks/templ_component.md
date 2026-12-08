@@ -47,7 +47,8 @@ templ Notice(props NoticeProps) {
 }
 ```
 
-## Important Rules:
+## Important Rules
+
 1. Always run `templ generate` after editing any `.templ` file.
 2. Use semantic tokens (`rounded-card`, `bg-accent`, `text-content`, etc.) rather than hardcoded pixel/hex values.
 3. Accept optional `Class string` and `Attrs templ.Attributes` for composition and HTMX attributes.

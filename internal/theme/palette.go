@@ -146,6 +146,16 @@ func colorDistSqr(r1, g1, b1, r2, g2, b2 uint8) float64 {
 	return dr*dr + dg*dg + db*db
 }
 
+func clampUint8(v int64) uint8 {
+	if v <= 0 {
+		return 0
+	}
+	if v >= 255 {
+		return 255
+	}
+	return uint8(v)
+}
+
 // ExtractPaletteFromImage processes an image, quantizes dominant colors,
 // and constructs balanced 60-30-10 website theme palettes.
 func ExtractPaletteFromImage(img image.Image) (*ImageThemePalette, error) {
@@ -183,9 +193,9 @@ func ExtractPaletteFromImage(img image.Image) (*ImageThemePalette, error) {
 			}
 
 			// Convert to standard 8-bit channels
-			r := uint8(r16 >> 8)
-			g := uint8(g16 >> 8)
-			b := uint8(b16 >> 8)
+			r := uint8((r16 >> 8) & 0xff)
+			g := uint8((g16 >> 8) & 0xff)
+			b := uint8((b16 >> 8) & 0xff)
 
 			// 5-bit key
 			key := (uint32(r>>3) << 10) | (uint32(g>>3) << 5) | uint32(b>>3)
@@ -218,9 +228,9 @@ func ExtractPaletteFromImage(img image.Image) (*ImageThemePalette, error) {
 			continue
 		}
 		clusters = append(clusters, rawCluster{
-			r:     uint8(bd.rSum / int64(cnt)),
-			g:     uint8(bd.gSum / int64(cnt)),
-			b:     uint8(bd.bSum / int64(cnt)),
+			r:     clampUint8(bd.rSum / int64(cnt)),
+			g:     clampUint8(bd.gSum / int64(cnt)),
+			b:     clampUint8(bd.bSum / int64(cnt)),
 			count: cnt,
 		})
 	}

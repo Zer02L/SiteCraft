@@ -1,5 +1,7 @@
 package cinematic
 
+import "strconv"
+
 type StickyFeatureItem struct {
 	Number      string
 	Title       string
@@ -45,7 +47,7 @@ templ StickyStack(title string, subtitle string, features []StickyFeatureItem) {
 									templ.KV("opacity-100 scale-100", idx == 0),
 									templ.KV("opacity-0 scale-95 pointer-events-none", idx > 0),
 								}
-								data-visual-index={ templ.EscapeString(string(rune(idx))) }
+								data-visual-index={ strconv.Itoa(idx) }
 							>
 								<div class="w-16 h-16 rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-2xl font-bold mb-4 shadow-sm">
 									{ feat.Number }
@@ -70,9 +72,9 @@ templ StickyStack(title string, subtitle string, features []StickyFeatureItem) {
 						class={
 							"sticky-feature-card p-8 rounded-3xl border transition duration-300",
 							templ.KV("border-accent/40 bg-surface shadow-lg", idx == 0),
-							templ.KV("border-surface-muted/60 bg-surface/40 hover:bg-surface/80 opacity-70", idx > 0),
+							templ.KV("border-surface-muted/60 bg-surface/95 hover:bg-surface", idx > 0),
 						}
-						data-feature-index={ templ.EscapeString(string(rune(idx))) }
+						data-feature-index={ strconv.Itoa(idx) }
 					>
 						<div class="text-xs font-mono font-bold text-accent mb-3 tracking-widest">
 							{ feat.Number }
@@ -103,7 +105,6 @@ templ StickyStack(title string, subtitle string, features []StickyFeatureItem) {
 							c.classList.toggle('border-accent/40', active);
 							c.classList.toggle('bg-surface', active);
 							c.classList.toggle('shadow-lg', active);
-							c.classList.toggle('opacity-70', !active);
 						});
 						visuals.forEach(function(v) {
 							var active = v.dataset.visualIndex === targetIdx;

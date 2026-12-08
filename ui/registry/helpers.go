@@ -157,7 +157,7 @@ func ParseQuizPayload(payload map[string]interface{}, theme string) models.QuizP
 
 func QuizOptionDefault(args ...interface{}) []models.QuizOption {
 	var opts []models.QuizOption
-	for i := 0; i < len(args); i += 3 {
+	for i := 0; i+2 < len(args); i += 3 {
 		title, _ := args[i].(string)
 		desc, _ := args[i+1].(string)
 		var price float64

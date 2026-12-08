@@ -1,6 +1,7 @@
 # 📦 SiteCraft Client Runtime & JS Registry
 
 Вся клиентская JavaScript-инфраструктура движка **SiteCraft** строится на принципах:
+
 * **Zero External CDN Runtime:** Все критические библиотеки скомпилированы в бинарник Go (`ui.AssetsFS()`) и отдаются локально по адресу `/assets/js/*`.
 * **100% Offline-Ready & Интранет-готовность:** Сайт не зависит от доступности зарубежных CDN (`unpkg`, `jsdelivr`, `cdnjs`), блокировок РКН или медленного внешнего DNS.
 * **PageSpeed 100/100:** Минимальный суммарный объем JS по сети (**< 80 КБ gzip** на весь стек).
@@ -27,6 +28,7 @@
 При разработке новых модулей и секций строго запрещено подключать следующие классы библиотек:
 
 ### 1. ⚠️ Монолитные 3D-движки в глобальном бандле (Three.js, Babylon.js)
+
 * **Почему запрещено глобально:** Прямое подключение `three.js` в `<head>` весит ~600 КБ (~170 КБ gzip), немедленно инициализирует тяжелый WebGL-контекст, потребляет до 300 МБ RAM и сбивает Google PageSpeed до 60–80 баллов, вызывая зависания в мобильных браузерах и Telegram Mini Apps.
 * **Базовый 3D-стек по умолчанию:**
   * Для процедурных фонов, волн, частиц и архитектурных проекций (Flat-to-3D) — **OGL** (`/assets/js/ogl.mjs`, всего ~39 КБ gzip).
@@ -39,23 +41,27 @@
   3. **Demand-Driven Rendering (Рендеринг по событию)**: Запрещен непрерывный цикл `requestAnimationFrame` на статичных сценах! Отрисовка кадра `renderer.render(scene, camera)` вызывается только при вращении камеры пользователем, смене цвета/детали или во время активной интерполяции. При выходе холста из вьюпорта RAF обязательно останавливается (`x-intersect:leave`).
   4. **Strict Memory Cleanup on HTMX (`dispose`)**: WebGL-ресурсы не удаляются сборщиком мусора JS автоматически. При смене экрана по `htmx:beforeCleanupElement` обязателен рекурсивный вызов `.geometry.dispose()`, `.material.dispose()`, `.texture.dispose()` и `renderer.forceContextLoss()`.
   5. **GPU Caps & a11y**: Принудительное ограничение разрешения `Math.min(window.devicePixelRatio, 2)` (защита от перегрева на Retina 3x), поддержка `@media (prefers-reduced-motion: reduce)` и наличие семантического HTML-дублера для скринридеров (ГОСТ).
-  * Подробный канонический паттерн и примеры см. в [`.agents/cookbooks/threejs_module.md`](../../.agents/cookbooks/threejs_module.md).
+  * Подробный канонический паттерн и примеры см. в [`.agents/cookbooks/threejs_module.md`](../../../.agents/cookbooks/threejs_module.md).
 
 ### 2. ❌ GSAP (GreenSock) и ScrollTrigger
+
 * **Почему запрещено:** Весит более 65 КБ gzip, имеет лицензионные ограничения для коммерческих продуктов, постоянно держит слушатели скролла в Main Thread.
 * **Что использовать вместо этого:**
   * **Motion One** (`/assets/js/motion.min.js`, всего ~3.8 КБ gzip) — использует нативный Web Animations API (WAAPI), выполняет анимации прямо в потоке композитора GPU без просадок FPS.
   * Нативные CSS-анимации Tailwind v4 (`animate-fade-in`, `@keyframes`).
 
 ### 3. ❌ Устаревшие JS-комбайны (Lodash, Underscore, jQuery, Moment.js, Day.js)
+
 * **Почему запрещено:** В современном JavaScript ES2022+ есть нативные `structuredClone`, `Array.prototype.flat`, `Object.fromEntries`, а вся сложная бизнес-логика дат, фильтраций и валют в SiteCraft выполняется на **бэкенде Go** (`time.Time`).
 * **Что использовать вместо этого:** Нативный чистый Vanilla JS.
 
 ### 4. ❌ Сторонние библиотеки тяжелых графиков (Chart.js, ApexCharts, Highcharts)
+
 * **Почему запрещено:** Бандлы от 100 до 350 КБ ради 1–2 статических графиков в админке или на странице отчетов.
 * **Что использовать вместо этого:** Генерация чистого векторного SVG прямо в шаблоне Templ на сервере с последующим кэшированием в `sync.RWMutex`.
 
 ### 5. ❌ Прямые внешние CDN-ссылки (`unpkg.com`, `jsdelivr.net`, `cdnjs`)
+
 * **Почему запрещено:**
   * Риск недоступности при блокировках или падении стороннего CDN.
   * Дополнительные задержки на DNS-lookup и TLS Handshake к сторонним хостам.
@@ -63,8 +69,10 @@
 * **Правило:** Все внешние библиотеки должны сохраняться в `ui/assets/js/` и отдаваться через собственный сервер SiteCraft.
 
 ### 6. ❌ Игнорирование очистки памяти при HTMX DOM-swaps
+
 * **Почему опасно:** При смене содержимого страниц через `hx-swap` глобальные таймеры (`setInterval`), анимационные циклы (`requestAnimationFrame`) и WebGL-контексты остаются висеть в памяти браузера, создавая утечки (memory leak).
 * **Правило:** Всегда вешать очистку на событие `htmx:beforeCleanupElement`:
+
   ```javascript
   document.body.addEventListener('htmx:beforeCleanupElement', (e) => {
       if (e.target.contains(container)) {

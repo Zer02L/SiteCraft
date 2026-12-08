@@ -11,6 +11,7 @@ import (
 )
 
 func setupTestDB(t *testing.T) *sql.DB {
+	t.Helper()
 	conn, _, err := db.Open("file:authtest?mode=memory&cache=shared")
 	if err != nil {
 		t.Fatalf("failed to open test db: %v", err)

@@ -13,7 +13,18 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 	<!-- Article Editor Controller (Transliteration, DnD, Quill Init) -->
 	<script src="/assets/js/admin-article-editor.js"></script>
 
-	<div class="w-full" :class="focusMode ? 'max-w-3xl mx-auto' : ''">
+	<div
+		x-data={ fmt.Sprintf("articleEditor({ initialTitle: %s, initialSlug: %s, initialTags: %s, initialCover: %s, isNew: %t })",
+			escapeJSONString(article.Title),
+			escapeJSONString(article.Slug),
+			tagsToJSON(article.Tags),
+			escapeJSONString(article.CoverImage),
+			isNew,
+		) }
+		x-init="init()"
+		class="w-full"
+		:class="focusMode ? 'max-w-3xl mx-auto' : ''"
+	>
 		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-admin-border">
 			<div>
 				if isNew {
@@ -73,14 +84,6 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 			@htmx:after-request="$dispatch('exit-focus-mode')"
 			hx-encoding="multipart/form-data"
 			enctype="multipart/form-data"
-			x-data={ fmt.Sprintf("articleEditor({ initialTitle: %s, initialSlug: %s, initialTags: %s, initialCover: %s, isNew: %t })",
-				escapeJSONString(article.Title),
-				escapeJSONString(article.Slug),
-				tagsToJSON(article.Tags),
-				escapeJSONString(article.CoverImage),
-				isNew,
-			) }
-			x-init="init()"
 			class="grid gap-6 items-start"
 			:class="focusMode ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]'"
 		>

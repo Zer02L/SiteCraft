@@ -788,7 +788,12 @@ func TestP1_3_Sitemap_ICS_SSE_And_Fleet(t *testing.T) {
 	_ = readUntil(chatReader, "data: connected")
 
 	msgForm := url.Values{"session_id": {"sess-p1"}, "message": {"Привет <script>x</script>"}}
-	sendResp, err := ts.Client().PostForm(ts.URL+"/api/chat/send", msgForm)
+	sendReq, err := http.NewRequestWithContext(ctx, http.MethodPost, ts.URL+"/api/chat/send", strings.NewReader(msgForm.Encode()))
+	if err != nil {
+		t.Fatalf("NewRequestWithContext /api/chat/send: %v", err)
+	}
+	sendReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	sendResp, err := ts.Client().Do(sendReq)
 	if err != nil {
 		t.Fatalf("POST /api/chat/send: %v", err)
 	}
@@ -845,8 +850,8 @@ func TestP1_3_Sitemap_ICS_SSE_And_Fleet(t *testing.T) {
 
 	site1Dir := filepath.Join(fleetDir, "alpha-law")
 	site2Dir := filepath.Join(fleetDir, "beta-auto")
-	_ = os.MkdirAll(site1Dir, 0755)
-	_ = os.MkdirAll(site2Dir, 0755)
+	_ = os.MkdirAll(site1Dir, 0o750)
+	_ = os.MkdirAll(site2Dir, 0o750)
 	_ = os.WriteFile(filepath.Join(site1Dir, "site.env"), []byte("SITE_ID=alpha-law\nPRESET=legal\nPORT=8091\nCREATED_AT=2026-11-30\n"), 0600)
 	_ = os.WriteFile(filepath.Join(site1Dir, "app.pid"), []byte(strconv.Itoa(os.Getpid())+"\n"), 0600)
 	_ = os.WriteFile(filepath.Join(site2Dir, "site.env"), []byte("SITE_ID=beta-auto\nPRESET=auto\nPORT=8092\nCREATED_AT=2026-11-30\n"), 0600)

@@ -161,7 +161,16 @@ func SendTelegramMessage(token string, bodyData map[string]interface{}) {
 		return
 	}
 
-	resp, err := httpClient.Post(apiURL, "application/json", bytes.NewReader(payloadBytes))
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, bytes.NewReader(payloadBytes))
+	if err != nil {
+		slog.Error("Failed to create TG request", "error", err)
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		slog.Error("Failed to send Telegram alert", "error", err)
 		return
@@ -180,7 +189,9 @@ func sendWebhook(webhookURL string, lead models.Lead) {
 		return
 	}
 
-	req, err := http.NewRequest("POST", webhookURL, bytes.NewReader(payloadBytes))
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhookURL, bytes.NewReader(payloadBytes))
 	if err != nil {
 		slog.Error("Failed to create webhook request", "error", err)
 		return

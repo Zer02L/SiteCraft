@@ -1,0 +1,48 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"files": {
+		"includes": [
+			"ui/assets/js/*.js",
+			"!ui/assets/js/*.min.js",
+			"!ui/assets/js/ogl.mjs",
+			"ui/assets/css/*.css",
+			"!ui/assets/css/quill.snow.css",
+			"!ui/assets/css/shadcn.css",
+			"!ui/assets/css/tw-animate.css",
+			"presets/*.json",
+			"!e2e/vendor",
+			"!dist",
+			"!tmp",
+			"!.worktrees"
+		]
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["ui/assets/css/*.css"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noImportantStyles": "off"
+					}
+				}
+			}
+		}
+	],
+	"javascript": {
+		"globals": ["Alpine", "htmx", "Quill", "Motion"]
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	}
+}

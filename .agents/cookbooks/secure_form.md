@@ -62,7 +62,8 @@ func HandlePublicFormSubmit(queries db.Querier, w http.ResponseWriter, r *http.R
 }
 ```
 
-## Honeypot Frontend Snippet (`.templ`):
+## Honeypot Frontend Snippet (`.templ`)
+
 ```html
 <div class="hidden" aria-hidden="true" tabindex="-1">
     <label for="website_company_url">Do not fill</label>

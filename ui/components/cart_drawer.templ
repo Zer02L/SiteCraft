@@ -264,8 +264,9 @@ templ CartDrawer(settings models.SiteSettings) {
 							<h3 class="font-bold text-sm text-content tracking-tight">Данные для оформления</h3>
 
 							<div>
-								<label class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Ваше имя</label>
+								<label for="cart-name" class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Ваше имя</label>
 								<input
+									id="cart-name"
 									type="text"
 									name="name"
 									required
@@ -275,8 +276,9 @@ templ CartDrawer(settings models.SiteSettings) {
 							</div>
 
 							<div>
-								<label class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Номер телефона</label>
+								<label for="cart-phone" class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Номер телефона</label>
 								<input
+									id="cart-phone"
 									type="tel"
 									name="phone"
 									required
@@ -314,8 +316,9 @@ templ CartDrawer(settings models.SiteSettings) {
 							</div>
 
 							<div x-show="$store.cart.deliveryType === 'courier'" class="space-y-1.5 pt-1">
-								<label class="block text-[11px] font-semibold text-content-muted uppercase tracking-wider">Тарифная зона доставки</label>
+								<label for="cart-delivery-zone" class="block text-[11px] font-semibold text-content-muted uppercase tracking-wider">Тарифная зона доставки</label>
 								<select
+									id="cart-delivery-zone"
 									name="delivery_zone"
 									x-model="$store.cart.deliveryZone"
 									class="w-full px-3 py-2 rounded-input border border-content/20 bg-surface text-content text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus:border-accent"
@@ -327,8 +330,9 @@ templ CartDrawer(settings models.SiteSettings) {
 							</div>
 
 							<div>
-								<label class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Адрес доставки или комментарий</label>
+								<label for="cart-comment" class="block text-xs font-semibold text-content-muted uppercase tracking-wider mb-1">Адрес доставки или комментарий</label>
 								<textarea
+									id="cart-comment"
 									name="comment"
 									rows="2"
 									placeholder="Адрес доставки, удобное время или пожелания..."
@@ -338,7 +342,7 @@ templ CartDrawer(settings models.SiteSettings) {
 
 							<!-- Модуль #4: Промокоды и купоны -->
 							<div class="space-y-1.5 pt-1">
-								<label class="block text-xs font-semibold text-content-muted uppercase tracking-wider">Промокод на скидку</label>
+								<label for="cart-coupon-input" class="block text-xs font-semibold text-content-muted uppercase tracking-wider">Промокод на скидку</label>
 								<div class="flex items-center gap-2">
 									<input
 										type="text"

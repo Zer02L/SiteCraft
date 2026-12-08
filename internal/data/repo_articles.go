@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strings"
 
 	"sitecraft/internal/db"
@@ -130,7 +131,7 @@ func (r *Repository) SaveArticle(ctx context.Context, item models.ArticleItem) e
 			SeoDescription: item.SEODescription,
 			Tags:           tags,
 		})
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			_, err = r.queries.CreateArticle(ctx, db.CreateArticleParams{
 				ID:             item.ID,
 				Title:          item.Title,

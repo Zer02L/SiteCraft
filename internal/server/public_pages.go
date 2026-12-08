@@ -323,3 +323,16 @@ func (s *Server) HandleVIPClub(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.VIPClub(settings, content, nil).Render(ctx, w)
 }
+
+// HandleRobotsTxt serves crawler directives for SEO and search engines.
+func (s *Server) HandleRobotsTxt(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write([]byte("User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /client/\n"))
+}
+
+// HandleFavicon responds cleanly so browser /favicon.ico requests do not log 404 console errors.
+func (s *Server) HandleFavicon(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusNoContent)
+}

@@ -24,12 +24,12 @@ window.openBlockEditor = function(id, title, content, bType, variant) {
 			variantRow.style.display = 'none';
 		}
 	}
-	var dlg = document.getElementById('edit-block-dialog');
+	const dlg = document.getElementById('edit-block-dialog');
 	if (dlg) {
-		var root = dlg.closest('[x-data]');
+		const root = dlg.closest('[x-data]');
 		if (root && window.Alpine) {
 			try {
-				var d = Alpine.$data(root);
+				const d = Alpine.$data(root);
 				if (d) {
 					d.editBlock = { id: id, title: title, content: content, type: bType, variant: variant || 'classic' };
 				}
@@ -55,11 +55,11 @@ function refreshBlockIndices(list, draggedCard, ghost) {
 	if (!list) return;
 	var cards = Array.from(list.querySelectorAll('[data-block-item]'));
 	cards.forEach(function(item, idx) {
-		var num = String(idx + 1);
-		var badge = item.querySelector('[data-block-index]');
+		const num = String(idx + 1);
+		const badge = item.querySelector('[data-block-index]');
 		if (badge) badge.textContent = num;
 		if (ghost && item === draggedCard) {
-			var ghostBadge = ghost.querySelector('[data-block-index]');
+			const ghostBadge = ghost.querySelector('[data-block-index]');
 			if (ghostBadge) ghostBadge.textContent = num;
 		}
 	});
@@ -99,16 +99,16 @@ function updateDropSlot(state, clientY) {
 	var draggedIdx = cards.indexOf(state.card);
 	if (draggedIdx === -1) return;
 
-	for (var i = 0; i < draggedIdx; i++) {
-		var rectUp = cards[i].getBoundingClientRect();
+	for (let i = 0; i < draggedIdx; i++) {
+		const rectUp = cards[i].getBoundingClientRect();
 		if (clientY < rectUp.top + rectUp.height / 2) {
 			state.list.insertBefore(state.card, cards[i]);
 			refreshBlockIndices(state.list, state.card, state.ghost);
 			return;
 		}
 	}
-	for (var j = cards.length - 1; j > draggedIdx; j--) {
-		var rectDown = cards[j].getBoundingClientRect();
+	for (let j = cards.length - 1; j > draggedIdx; j--) {
+		const rectDown = cards[j].getBoundingClientRect();
 		if (clientY > rectDown.top + rectDown.height / 2) {
 			state.list.insertBefore(state.card, cards[j].nextSibling);
 			refreshBlockIndices(state.list, state.card, state.ghost);
@@ -122,27 +122,27 @@ function startAutoScroll(state) {
 	var maxStep = 14;
 	function step() {
 		if (!state.active) return;
-		var sc = state.scrollArea;
-		var scrolled = false;
+		const sc = state.scrollArea;
+		let scrolled = false;
 		if (sc && sc.scrollHeight > sc.clientHeight + 1) {
-			var r = sc.getBoundingClientRect();
+			const r = sc.getBoundingClientRect();
 			if (state.lastY < r.top + edge && sc.scrollTop > 0) {
-				var ratioUp = Math.min(1, (r.top + edge - state.lastY) / edge);
+				const ratioUp = Math.min(1, (r.top + edge - state.lastY) / edge);
 				sc.scrollTop -= Math.max(2, Math.round(maxStep * ratioUp));
 				scrolled = true;
 			} else if (state.lastY > r.bottom - edge && sc.scrollTop + sc.clientHeight < sc.scrollHeight) {
-				var ratioDown = Math.min(1, (state.lastY - (r.bottom - edge)) / edge);
+				const ratioDown = Math.min(1, (state.lastY - (r.bottom - edge)) / edge);
 				sc.scrollTop += Math.max(2, Math.round(maxStep * ratioDown));
 				scrolled = true;
 			}
 		} else {
-			var vh = window.innerHeight || document.documentElement.clientHeight;
+			const vh = window.innerHeight || document.documentElement.clientHeight;
 			if (state.lastY < edge && window.scrollY > 0) {
-				var wUp = Math.min(1, (edge - state.lastY) / edge);
+				const wUp = Math.min(1, (edge - state.lastY) / edge);
 				window.scrollBy(0, -Math.max(2, Math.round(maxStep * wUp)));
 				scrolled = true;
 			} else if (state.lastY > vh - edge) {
-				var wDown = Math.min(1, (state.lastY - (vh - edge)) / edge);
+				const wDown = Math.min(1, (state.lastY - (vh - edge)) / edge);
 				window.scrollBy(0, Math.max(2, Math.round(maxStep * wDown)));
 				scrolled = true;
 			}
@@ -552,7 +552,7 @@ function startAutoScroll(state) {
 					this.contrastRatio = Math.round(ratio * 10) / 10;
 					this.contrastPass = ratio >= (isAccent ? 3.0 : 4.5);
 					if (sendUpdate) {
-						var key = this.inspectRole === 'primary' ? '--color-primary' : (this.inspectRole === 'accent' ? '--color-accent' : '--color-surface');
+						const key = this.inspectRole === 'primary' ? '--color-primary' : (this.inspectRole === 'accent' ? '--color-accent' : '--color-surface');
 						const frame = document.getElementById('preview-canvas');
 						if (frame && frame.contentWindow) {
 							frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: key, value: res.hex }, '*');
@@ -598,22 +598,22 @@ function startAutoScroll(state) {
 					if (!seed) return;
 					this.tokens.accent = seed;
 					if (window.SiteOklchGuard) {
-						var rgb = window.SiteOklchGuard.hexToRgb(seed);
-						var oklch = window.SiteOklchGuard.rgbToOklch(rgb.r, rgb.g, rgb.b);
-						var h = oklch.h;
-						var isDarkTheme = this.themePreset === 'main-night';
+						const rgb = window.SiteOklchGuard.hexToRgb(seed);
+						const oklch = window.SiteOklchGuard.rgbToOklch(rgb.r, rgb.g, rgb.b);
+						const h = oklch.h;
+						const isDarkTheme = this.themePreset === 'main-night';
 
 						// 1. Harmonies are only a start (угол hue для текста)
-						var textHue = h;
+						let textHue = h;
 						if (this.harmonyPreset === 'complementary') textHue = (h + 180) % 360;
 						else if (this.harmonyPreset === 'analogous') textHue = (h + 30) % 360;
 						else if (this.harmonyPreset === 'split') textHue = (h + 150) % 360;
 						else if (this.harmonyPreset === 'triadic') textHue = (h + 120) % 360;
 
 						// 2. Neutrals with a temperature (угол и примесь для фона)
-						var bgHue = h;
-						var bgChroma = 0.008;
-						var textChroma = 0.035; // One Loud Color: умеренная насыщенность текста
+						let bgHue = h;
+						let bgChroma = 0.008;
+						let textChroma = 0.035; // One Loud Color: умеренная насыщенность текста
 						if (this.neutralTemp === 'clean') {
 							bgChroma = 0.0;
 							textChroma = 0.0;
@@ -627,15 +627,15 @@ function startAutoScroll(state) {
 
 						if (isDarkTheme) {
 							// Темная тема: глубокий брендовый фон и светлый читаемый текст
-							var bgRes = window.SiteOklchGuard.oklchToRgb(0.12, Math.max(0.01, bgChroma * 2), bgHue);
-							var primRes = window.SiteOklchGuard.oklchToRgb(0.96, textChroma, textHue);
+							const bgRes = window.SiteOklchGuard.oklchToRgb(0.12, Math.max(0.01, bgChroma * 2), bgHue);
+							const primRes = window.SiteOklchGuard.oklchToRgb(0.96, textChroma, textHue);
 							this.tokens.surface = bgRes.hex;
 							this.tokens.primary = primRes.hex;
 						} else {
 							// Светлая тема: чистый/тонированный светлый фон и глубокий читаемый текст
-							var bgRes = window.SiteOklchGuard.oklchToRgb(0.985, bgChroma, bgHue);
+							const bgRes = window.SiteOklchGuard.oklchToRgb(0.985, bgChroma, bgHue);
 							// Светлота 18% с тонким оттенком дает статус AAA (≥7:1)
-							var primRes = window.SiteOklchGuard.oklchToRgb(0.18, textChroma, textHue);
+							const primRes = window.SiteOklchGuard.oklchToRgb(0.18, textChroma, textHue);
 							this.tokens.surface = bgRes.hex;
 							this.tokens.primary = primRes.hex;
 						}
@@ -741,22 +741,22 @@ function startAutoScroll(state) {
 					state.lastY = e.clientY;
 
 					if (!state.active) {
-						var dx = e.clientX - state.startX;
-						var dy = e.clientY - state.startY;
-						var threshold = state.fromHandle ? 4 : 6;
+						const dx = e.clientX - state.startX;
+						const dy = e.clientY - state.startY;
+						const threshold = state.fromHandle ? 4 : 6;
 						if (Math.hypot(dx, dy) < threshold) return;
 
 						state.active = true;
 						state.activationY = e.clientY;
-						var sel = window.getSelection ? window.getSelection() : null;
+						const sel = window.getSelection ? window.getSelection() : null;
 						if (sel && sel.removeAllRanges) sel.removeAllRanges();
 						try { state.card.setPointerCapture(state.pointerId); } catch (_) {}
 
-						var frame = document.getElementById('preview-canvas');
+						const frame = document.getElementById('preview-canvas');
 						if (frame) frame.style.pointerEvents = 'none';
 						document.documentElement.classList.add('admin-blocks-dragging');
 
-						var rect = state.card.getBoundingClientRect();
+						const rect = state.card.getBoundingClientRect();
 						state.ghost = createDragGhost(state.card, rect);
 						state.card.setAttribute('data-dragging-placeholder', 'true');
 						startAutoScroll(state);
@@ -764,8 +764,8 @@ function startAutoScroll(state) {
 
 					e.preventDefault();
 					if (state.ghost) {
-						var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-						var scalePart = reducedMotion ? '' : ' scale(1.015)';
+						const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						const scalePart = reducedMotion ? '' : ' scale(1.015)';
 						state.ghost.style.transform = 'translate3d(0, ' + Math.round(e.clientY - state.activationY) + 'px, 0)' + scalePart;
 					}
 					updateDropSlot(state, e.clientY);
@@ -868,15 +868,15 @@ function startAutoScroll(state) {
 						})
 						.then(function(html) {
 							if (seq === self._reorderSeq && !self._dragState) {
-								var container = document.getElementById('blocks-list-container');
+								const container = document.getElementById('blocks-list-container');
 								if (container && html) {
 									container.innerHTML = html;
 									if (window.htmx && typeof window.htmx.process === 'function') {
 										window.htmx.process(container);
 									}
 									if (refocusBlockId) {
-										var escapedId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(refocusBlockId) : refocusBlockId;
-										var nextHandle = container.querySelector('[data-block-id="' + escapedId + '"] [data-drag-handle]');
+										const escapedId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(refocusBlockId) : refocusBlockId;
+										const nextHandle = container.querySelector('[data-block-id="' + escapedId + '"] [data-drag-handle]');
 										if (nextHandle && typeof nextHandle.focus === 'function') {
 											nextHandle.focus();
 										}
@@ -890,7 +890,7 @@ function startAutoScroll(state) {
 						})
 						.catch(function() {
 							if (seq === self._reorderSeq && !self._dragState && fallbackNodes) {
-								var list = document.getElementById('blocks-sortable-list');
+								const list = document.getElementById('blocks-sortable-list');
 								if (list) {
 									fallbackNodes.forEach(function(node) { list.appendChild(node); });
 									refreshBlockIndices(list);
@@ -911,7 +911,7 @@ function startAutoScroll(state) {
 							return;
 						}
 					} catch (_) {}
-					frame.src = frame.src;
+					frame.setAttribute('src', frame.getAttribute('src') || '/?preview=true');
 				},
 				...(window.SitePaletteExtractor ? window.SitePaletteExtractor.methods(getCsrfHeaders) : {})
 			};

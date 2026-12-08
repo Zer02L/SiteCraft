@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // OpenAICompatibleClient interacts with any OpenAI-compatible API endpoint
@@ -24,7 +25,7 @@ type OpenAICompatibleClient struct {
 func NewOpenAICompatibleClient(baseURL, apiKey, model, provider string, client *http.Client) *OpenAICompatibleClient {
 	baseURL = strings.TrimRight(baseURL, "/")
 	if client == nil {
-		client = http.DefaultClient
+		client = buildHTTPClient("", 60*time.Second)
 	}
 	return &OpenAICompatibleClient{
 		baseURL:    baseURL,
@@ -91,7 +92,7 @@ func (c *OpenAICompatibleClient) GenerateContent(ctx context.Context, prompt str
 	}
 
 	url := c.baseURL + "/chat/completions"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes)) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
 	}
@@ -101,7 +102,7 @@ func (c *OpenAICompatibleClient) GenerateContent(ctx context.Context, prompt str
 		req.Header.Set("Authorization", "Bearer "+c.apiKey)
 	}
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("HTTP request failed: %w", err)
 	}

@@ -10,5 +10,4 @@ exclude = [
     '^https?://127\.0\.0\.1',
     '^https?://domain:port',
     '^https?://t\.me/',
-    '^file:///home/zerg/',
 ]

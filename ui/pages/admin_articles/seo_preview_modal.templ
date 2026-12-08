@@ -43,25 +43,25 @@ templ SEOPreviewModal(article models.ArticleItem) {
 					<span>Сниппет в поисковой выдаче (SERP)</span>
 					<span class="text-admin-accent text-[11px]">Google & Яндекс</span>
 				</div>
-				<div class="p-4 rounded-xl bg-white text-slate-900 border border-slate-200 space-y-1 font-sans">
-					<div class="flex items-center gap-1.5 text-xs text-slate-600">
-						<span class="w-4 h-4 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+				<div class="p-4 rounded-xl bg-admin-surface text-admin-content border border-admin-border space-y-1 font-sans">
+					<div class="flex items-center gap-1.5 text-xs text-admin-content-muted">
+						<span class="w-4 h-4 rounded-full bg-admin-surface-muted text-admin-content-subtle flex items-center justify-center shrink-0">
 							<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"></path>
 							</svg>
 						</span>
-						<span class="truncate">sitecraft.local › blog › <span class="font-mono text-slate-800" x-text="slug || 'statya'"></span></span>
+						<span class="truncate">sitecraft.local › blog › <span class="font-mono text-admin-content" x-text="slug || 'statya'"></span></span>
 					</div>
-					<div class="text-base font-semibold text-blue-700 leading-snug break-words">
+					<div class="text-base font-semibold text-admin-accent leading-snug break-words">
 						<span x-text="title || 'Заголовок публикации'"></span>
 					</div>
 					<div class="flex items-start gap-3 pt-1">
-						<p class="text-xs text-slate-600 leading-relaxed flex-1">
-							<span class="text-slate-400 font-mono text-[11px] mr-1">Дата публикации —</span>
+						<p class="text-xs text-admin-content-muted leading-relaxed flex-1">
+							<span class="text-admin-content-subtle font-mono text-[11px] mr-1">Дата публикации —</span>
 							<span>Статья и экспертный материал в корпоративном блоге. Пошаговые инструкции, рекомендации и аналитика.</span>
 						</p>
 						<template x-if="coverPreview">
-							<img decoding="async" loading="lazy" :src="coverPreview" alt="Обложка" class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-200"/>
+							<img decoding="async" loading="lazy" :src="coverPreview" alt="Обложка" class="w-16 h-16 rounded-lg object-cover shrink-0 border border-admin-border"/>
 						</template>
 					</div>
 				</div>

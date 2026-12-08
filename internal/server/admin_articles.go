@@ -69,7 +69,8 @@ func (s *Server) HandleAdminSaveArticle(w http.ResponseWriter, r *http.Request) 
 	ctx := r.Context()
 	ct := strings.ToLower(r.Header.Get("Content-Type"))
 	if strings.HasPrefix(ct, "multipart/form-data") {
-		if err := r.ParseMultipartForm(media.MaxUploadSize); err != nil {
+		r.Body = http.MaxBytesReader(w, r.Body, media.MaxUploadSize+(1<<20))
+		if err := r.ParseMultipartForm(media.MaxUploadSize); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
 				http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)

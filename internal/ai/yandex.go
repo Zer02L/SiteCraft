@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // YandexClient interacts with Yandex Cloud Foundation Models API (YandexGPT).
@@ -23,7 +24,7 @@ type YandexClient struct {
 func NewYandexClient(baseURL, apiKey, folderID, model string, client *http.Client) *YandexClient {
 	baseURL = strings.TrimRight(baseURL, "/")
 	if client == nil {
-		client = http.DefaultClient
+		client = buildHTTPClient("", 60*time.Second)
 	}
 	return &YandexClient{
 		baseURL:    baseURL,
@@ -104,7 +105,7 @@ func (c *YandexClient) GenerateContent(ctx context.Context, prompt string, opts 
 	}
 
 	url := c.baseURL + "/completion"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes)) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("failed to create Yandex request: %w", err)
 	}
@@ -119,7 +120,7 @@ func (c *YandexClient) GenerateContent(ctx context.Context, prompt string, opts 
 		req.Header.Set("x-folder-id", c.folderID)
 	}
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("HTTP request to Yandex failed: %w", err)
 	}

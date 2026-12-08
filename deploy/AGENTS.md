@@ -40,7 +40,8 @@ Owns operational infrastructure contracts, daemon configurations, security harde
 
 ## Verification & Future Roadmap
 
-- Shell syntax validation: `bash -n deploy/monitoring/watchdog.sh fleet.sh init-project.sh scripts/fleet/*.sh`
+- Shell & container validation: `mise run sh:lint`, `mise run container:lint`, and `mise run container:scan`
+- Direct syntax validation: `bash -n deploy/monitoring/watchdog.sh fleet.sh init-project.sh scripts/fleet/*.sh`
 - Future DevOps Quality Gates (Backlog):
   - `ansible-lint` — static analysis and idempotency verification of Ansible playbooks and roles for host and fleet configuration.
   - `kubeconform` — schema-based validation of Kubernetes manifests and CRDs in CI/CD before deployment.

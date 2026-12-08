@@ -179,7 +179,8 @@ func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request
 		rawIDs = payload.IDs
 	} else {
 		if strings.HasPrefix(ct, "multipart/form-data") {
-			_ = r.ParseMultipartForm(1 << 20)
+			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+			_ = r.ParseMultipartForm(1 << 20) //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 		} else {
 			_ = r.ParseForm()
 		}

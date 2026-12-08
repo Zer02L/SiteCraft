@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log/slog"
@@ -8,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"sitecraft/sql/migrations"
@@ -16,6 +18,10 @@ import (
 	"github.com/pressly/goose/v3"
 	_ "modernc.org/sqlite"
 )
+
+const postgresMigrationLockID int64 = 728194650
+
+var migrationMu sync.Mutex
 
 // Config holds DB connection settings
 type Config struct {
@@ -44,26 +50,58 @@ func Open(dsn string) (*sql.DB, *Queries, error) {
 		db.SetConnMaxLifetime(1 * time.Hour)
 		db.SetConnMaxIdleTime(15 * time.Minute)
 
-		if err := db.Ping(); err != nil {
+		pingCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := db.PingContext(pingCtx); err != nil {
 			return nil, nil, fmt.Errorf("failed to ping postgres: %w", err)
 		}
 
+		lockConn, err := db.Conn(pingCtx)
+		if err != nil {
+			_ = db.Close()
+			return nil, nil, fmt.Errorf("failed to acquire postgres migration connection: %w", err)
+		}
+		if _, err := lockConn.ExecContext(pingCtx, "SELECT pg_advisory_lock($1)", postgresMigrationLockID); err != nil {
+			_ = lockConn.Close()
+			_ = db.Close()
+			return nil, nil, fmt.Errorf("failed to acquire postgres migration lock: %w", err)
+		}
+		unlockMigration := func() {
+			_, _ = lockConn.ExecContext(context.Background(), "SELECT pg_advisory_unlock($1)", postgresMigrationLockID)
+			_ = lockConn.Close()
+		}
+
+		migrationMu.Lock()
 		goose.SetBaseFS(migrations.PostgresFS)
 		if err := goose.SetDialect("postgres"); err != nil {
+			migrationMu.Unlock()
+			unlockMigration()
+			_ = db.Close()
 			return nil, nil, fmt.Errorf("failed to set goose postgres dialect: %w", err)
 		}
 		if err := goose.Up(db, "postgres"); err != nil {
+			migrationMu.Unlock()
+			unlockMigration()
+			_ = db.Close()
 			return nil, nil, fmt.Errorf("failed to run postgres migrations: %w", err)
 		}
+		migrationMu.Unlock()
+		unlockMigration()
 		slog.Info("Postgres connected and migrations applied successfully")
 	} else {
 		// SQLite driver (modernc.org/sqlite - CGO=0)
+		hasMemoryMode := strings.Contains(strings.ToLower(dsn), "mode=memory")
 		dbPath := dsn
 		if idx := strings.Index(dbPath, "?"); idx != -1 {
 			dbPath = dbPath[:idx]
 		}
-		if err := os.MkdirAll(filepath.Dir(dbPath), 0755); err != nil && filepath.Dir(dbPath) != "." {
-			return nil, nil, fmt.Errorf("failed to create db directory: %w", err)
+		dbPath = strings.TrimPrefix(dbPath, "file:")
+		if dbPath != "" && dbPath != ":memory:" && !hasMemoryMode {
+			if dir := filepath.Dir(dbPath); dir != "" && dir != "." {
+				if err := os.MkdirAll(dir, 0o750); err != nil {
+					return nil, nil, fmt.Errorf("failed to create db directory: %w", err)
+				}
+			}
 		}
 
 		pragmas := []string{
@@ -89,17 +127,25 @@ func Open(dsn string) (*sql.DB, *Queries, error) {
 		db.SetMaxIdleConns(max(2, maxConns/2))
 		db.SetConnMaxLifetime(1 * time.Hour)
 
-		if err := db.Ping(); err != nil {
+		pingCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := db.PingContext(pingCtx); err != nil {
 			return nil, nil, fmt.Errorf("failed to ping sqlite: %w", err)
 		}
 
+		migrationMu.Lock()
 		goose.SetBaseFS(migrations.SQLiteFS)
 		if err := goose.SetDialect("sqlite3"); err != nil {
+			migrationMu.Unlock()
+			_ = db.Close()
 			return nil, nil, fmt.Errorf("failed to set goose sqlite dialect: %w", err)
 		}
 		if err := goose.Up(db, "sqlite"); err != nil {
+			migrationMu.Unlock()
+			_ = db.Close()
 			return nil, nil, fmt.Errorf("failed to run sqlite migrations: %w", err)
 		}
+		migrationMu.Unlock()
 		slog.Info("SQLite (WAL mode) connected and migrations applied successfully", "path", dbPath)
 	}
 

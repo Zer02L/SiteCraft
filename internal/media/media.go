@@ -70,13 +70,13 @@ func NewService(baseDir string) (*Service, error) {
 		baseDir = "data/uploads"
 	}
 
-	origDir := filepath.Join(baseDir, "originals")
-	cacheDir := filepath.Join(baseDir, "cache")
+	origDir := filepath.Join(filepath.Clean(baseDir), "originals")
+	cacheDir := filepath.Join(filepath.Clean(baseDir), "cache")
 
-	if err := os.MkdirAll(origDir, 0755); err != nil {
+	if err := os.MkdirAll(origDir, 0o750); err != nil { //nolint:gosec // G703: baseDir is server-configured upload root
 		return nil, fmt.Errorf("failed to create originals dir: %w", err)
 	}
-	if err := os.MkdirAll(cacheDir, 0755); err != nil {
+	if err := os.MkdirAll(cacheDir, 0o750); err != nil { //nolint:gosec // G703: baseDir is server-configured upload root
 		return nil, fmt.Errorf("failed to create cache dir: %w", err)
 	}
 
@@ -106,7 +106,7 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 	// Read first 512 bytes for MIME detection
 	buf := make([]byte, 512)
 	n, err := file.Read(buf)
-	if err != nil && err != io.EOF {
+	if err != nil && !errors.Is(err, io.EOF) {
 		return "", fmt.Errorf("failed to read file header: %w", err)
 	}
 	mimeType := http.DetectContentType(buf[:n])
@@ -154,32 +154,36 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 	}, rawName)
 
 	filename := fmt.Sprintf("%s_%s%s", uuid.New().String()[:8], cleanName, ext)
-	dstPath := filepath.Join(s.origDir, filename)
+	root, err := os.OpenRoot(s.origDir)
+	if err != nil {
+		return "", fmt.Errorf("failed to open originals root: %w", err)
+	}
+	defer root.Close()
 
-	dst, err := os.Create(dstPath)
+	dst, err := root.Create(filename)
 	if err != nil {
 		return "", fmt.Errorf("failed to create destination file: %w", err)
 	}
 
 	if _, err := dst.Write(buf[:n]); err != nil {
 		_ = dst.Close()
-		_ = os.Remove(dstPath)
+		_ = root.Remove(filename)
 		return "", err
 	}
 	remainingLimit := MaxUploadSize - int64(n)
 	written, err := io.Copy(dst, io.LimitReader(file, remainingLimit+1))
 	if err != nil {
 		_ = dst.Close()
-		_ = os.Remove(dstPath)
+		_ = root.Remove(filename)
 		return "", err
 	}
 	if written > remainingLimit {
 		_ = dst.Close()
-		_ = os.Remove(dstPath)
+		_ = root.Remove(filename)
 		return "", fmt.Errorf("file size exceeds max %d bytes", MaxUploadSize)
 	}
 	if err := dst.Close(); err != nil {
-		_ = os.Remove(dstPath)
+		_ = root.Remove(filename)
 		return "", err
 	}
 
@@ -307,7 +311,7 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 	dstImg := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
 	draw.BiLinear.Scale(dstImg, dstImg.Bounds(), srcImg, srcBounds, draw.Over, nil)
 
-	if err := os.MkdirAll(filepath.Dir(cachedFile), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(cachedFile), 0o750); err != nil {
 		return origPath, nil
 	}
 
@@ -383,7 +387,8 @@ func (s *Service) ServeMediaHandler() http.HandlerFunc {
 // UploadHandler processes multipart form upload and returns JSON response with generated paths.
 func (s *Service) UploadHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if err := r.ParseMultipartForm(MaxUploadSize); err != nil {
+		r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+(1<<20))
+		if err := r.ParseMultipartForm(MaxUploadSize); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 			http.Error(w, "Upload too large", http.StatusBadRequest)
 			return
 		}

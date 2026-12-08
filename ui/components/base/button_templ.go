@@ -106,7 +106,7 @@ func (p ButtonProps) Classes() string {
 	case BtnDestructive:
 		variant = "bg-rose-600 hover:bg-rose-700 text-white shadow-xs hover:shadow-sm active:bg-rose-800 border border-rose-700/20"
 	default: // BtnPrimary
-		variant = "bg-primary hover:bg-primary-dark text-white shadow-xs hover:shadow-sm active:bg-primary-dark border border-white/10"
+		variant = "bg-primary hover:bg-primary-dark text-on-primary shadow-xs hover:shadow-sm active:bg-primary-dark border border-white/10"
 	}
 
 	var size string

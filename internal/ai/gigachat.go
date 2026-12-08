@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -65,7 +66,7 @@ func BuildGigaChatTLSConfig(caBundlePath string, insecureSkipVerify bool) (*tls.
 
 	caBundlePath = strings.TrimSpace(caBundlePath)
 	if caBundlePath != "" {
-		pemBytes, err := os.ReadFile(caBundlePath)
+		pemBytes, err := os.ReadFile(filepath.Clean(caBundlePath)) //nolint:gosec // G703: operator-configured GIGACHAT_CA_BUNDLE path
 		if err != nil {
 			return nil, fmt.Errorf("read GigaChat CA bundle %q: %w", caBundlePath, err)
 		}
@@ -316,7 +317,7 @@ func (c *GigaChatClient) getAccessToken(ctx context.Context, forceRefresh bool) 
 	form := url.Values{}
 	form.Set("scope", c.scope)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.authURL, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.authURL, strings.NewReader(form.Encode())) //nolint:gosec // G704: configured GigaChat OAuth endpoint
 	if err != nil {
 		return "", fmt.Errorf("create GigaChat OAuth request: %w", err)
 	}
@@ -325,7 +326,7 @@ func (c *GigaChatClient) getAccessToken(ctx context.Context, forceRefresh bool) 
 	req.Header.Set("RqUID", uuid.New().String())
 	req.Header.Set("Authorization", formatGigaChatBasicAuth(c.apiKey))
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: configured GigaChat OAuth endpoint
 	if err != nil {
 		return "", fmt.Errorf("GigaChat OAuth request failed: %w", err)
 	}

@@ -11,8 +11,8 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"fmt"
-	"sitecraft/internal/data"
 	"sitecraft/internal/models"
+	"sitecraft/internal/typography"
 	"sitecraft/ui/components"
 	"sitecraft/ui/components/base"
 	"sitecraft/ui/layouts"
@@ -227,7 +227,7 @@ func BlogPost(settings models.SiteSettings, content models.SiteContent, article 
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templ.Raw(data.SanitizeArticleHTML(article.Content)).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = templ.Raw(typography.SanitizeArticleHTML(article.Content)).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

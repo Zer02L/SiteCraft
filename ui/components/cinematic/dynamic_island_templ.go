@@ -49,7 +49,7 @@ func DynamicIsland(notif IslandNotification) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</span> <span class=\"text-xs text-zinc-400 max-w-[200px] truncate\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</span> <span class=\"text-xs text-white/60 max-w-[200px] truncate\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -62,7 +62,7 @@ func DynamicIsland(notif IslandNotification) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</span> <span class=\"text-[10px] text-zinc-500 font-mono\">✦</span></div><!-- Развёрнутое состояние (Expanded card) --><div x-show=\"expanded\" x-cloak class=\"w-full flex flex-col gap-3\"><div class=\"flex items-center justify-between border-b border-white/10 pb-2.5\"><div class=\"flex items-center gap-2\"><span class=\"w-2 h-2 rounded-full bg-emerald-400\"></span> <span class=\"text-xs font-bold uppercase tracking-wider text-emerald-400\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</span> <span class=\"text-[10px] text-white/50 font-mono\">✦</span></div><!-- Развёрнутое состояние (Expanded card) --><div x-show=\"expanded\" x-cloak class=\"w-full flex flex-col gap-3\"><div class=\"flex items-center justify-between border-b border-white/10 pb-2.5\"><div class=\"flex items-center gap-2\"><span class=\"w-2 h-2 rounded-full bg-emerald-400\"></span> <span class=\"text-xs font-bold uppercase tracking-wider text-emerald-400\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -75,7 +75,7 @@ func DynamicIsland(notif IslandNotification) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span></div><button class=\"text-zinc-400 hover:text-white text-xs font-mono px-2 py-0.5 rounded-full bg-white/10\" @click.stop=\"expanded = false\">✕</button></div><p class=\"text-sm text-zinc-200 leading-relaxed\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span></div><button class=\"text-white/60 hover:text-white text-xs font-mono px-2 py-0.5 rounded-full bg-white/10\" @click.stop=\"expanded = false\">✕</button></div><p class=\"text-sm text-white/90 leading-relaxed\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -106,7 +106,7 @@ func DynamicIsland(notif IslandNotification) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"inline-flex items-center justify-center w-full px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors mt-1\" @click.stop>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"inline-flex items-center justify-center w-full px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-white/90 transition-colors mt-1\" @click.stop>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

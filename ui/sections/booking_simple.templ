@@ -32,6 +32,8 @@ templ BookingSimple(content models.SiteContent, settings models.SiteSettings) {
 		class="max-w-xl mx-auto bg-surface border border-content/10 p-6 sm:p-8"
 	>
 		<form
+			action="/api/leads"
+			method="POST"
 			hx-post="/api/leads"
 			hx-target="#booking-response"
 			hx-swap="innerHTML transition:true"

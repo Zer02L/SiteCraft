@@ -2,6 +2,7 @@ package modules
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -72,7 +73,9 @@ func (y *YooKassaClient) CreatePayment(req models.PaymentRequest) (models.Paymen
 	if apiURL == "" {
 		apiURL = "https://api.yookassa.ru/v3/payments"
 	}
-	httpReq, err := http.NewRequest("POST", apiURL, bytes.NewReader(bodyBytes))
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return models.PaymentResponse{}, err
 	}

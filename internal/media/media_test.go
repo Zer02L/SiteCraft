@@ -82,7 +82,7 @@ func TestMediaUploadAndThumbnail(t *testing.T) {
 
 	// Test serving with WebP content negotiation
 	webpPath := tempDir + "/originals/" + filename[:len(filename)-4] + ".webp"
-	_ = os.WriteFile(webpPath, []byte("fake-webp-content"), 0644)
+	_ = os.WriteFile(webpPath, []byte("fake-webp-content"), 0o600)
 
 	rawReq := httptest.NewRequest("GET", "/media/raw/"+filename, nil)
 	rawReq.Header.Set("Accept", "image/webp,image/apng,image/*,*/*;q=0.8")

@@ -51,6 +51,7 @@ templ BlogList(settings models.SiteSettings, content models.SiteContent, article
 							name="q"
 							value={ searchQuery }
 							placeholder={ i18n.T(ctx, "blog.search_placeholder") }
+							aria-label={ i18n.T(ctx, "blog.search_placeholder") }
 							hx-get="/blog"
 							hx-trigger="keyup changed delay:300ms, search"
 							hx-target="#blog-posts-container"

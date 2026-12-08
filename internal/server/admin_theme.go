@@ -29,7 +29,9 @@ const (
 
 func (s *Server) HandleAdminSaveThemeTokens(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormOrMultipart(w, r, 1<<20) {
+		return
+	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 
@@ -73,7 +75,9 @@ func (s *Server) HandleAdminSaveThemeTokens(w http.ResponseWriter, r *http.Reque
 // HandleAdminApplyThemePreset applies a theme preset in 1 click, saves previous scheme to session for rollback, and updates site_settings atomically.
 func (s *Server) HandleAdminApplyThemePreset(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormOrMultipart(w, r, 1<<20) {
+		return
+	}
 
 	presetID := r.FormValue("preset_id")
 	p, ok := theme.GetPreset(presetID)
@@ -169,7 +173,8 @@ func (s *Server) HandleAdminRollbackThemePreset(w http.ResponseWriter, r *http.R
 // HandleAdminExtractPalette extracts dominant colors and curated 60-30-10 palettes from an uploaded image.
 func (s *Server) HandleAdminExtractPalette(w http.ResponseWriter, r *http.Request) {
 	// Support max 10MB image uploads
-	if err := r.ParseMultipartForm(10 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+	if err := r.ParseMultipartForm(10 << 20); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 		_ = r.ParseForm()
 	}
 
@@ -213,7 +218,7 @@ func (s *Server) HandleAdminExtractPalette(w http.ResponseWriter, r *http.Reques
 			}
 		}
 		if f == nil {
-			f, err = os.Open(cleanPath)
+			f, err = os.Open(cleanPath) //nolint:gosec // G703: cleanPath verified free of '..' traversal above
 		}
 		if err != nil {
 			http.Error(w, "Изображение не найдено", http.StatusNotFound)

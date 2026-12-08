@@ -54,6 +54,23 @@ func parseFormSafe(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+func parseFormOrMultipart(w http.ResponseWriter, r *http.Request, maxMemory int64) bool {
+	ct := strings.ToLower(r.Header.Get("Content-Type"))
+	if strings.HasPrefix(ct, "multipart/form-data") {
+		if err := r.ParseMultipartForm(maxMemory); err != nil { //nolint:gosec // G120: request body bounded via HTTPMaxBodySizeMiddleware
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
+				return false
+			}
+			http.Error(w, "Invalid multipart payload", http.StatusBadRequest)
+			return false
+		}
+		return true
+	}
+	return parseFormSafe(w, r)
+}
+
 // --- A/B Testing ---
 const ABCookieName = "sitecraft_ab"
 
@@ -160,27 +177,29 @@ func HTTPABTestingMiddleware(next http.Handler) http.Handler {
 		var variant string
 		if qParam := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("ab"))); qParam == "A" || qParam == "B" {
 			variant = qParam
-			http.SetCookie(w, &http.Cookie{
+			http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive A/B variant cookie; Secure set when TLS active
 				Name:     ABCookieName,
 				Value:    variant,
 				Path:     "/",
 				MaxAge:   30 * 24 * 3600,
 				SameSite: http.SameSiteLaxMode,
+				Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
 			})
 		} else if cookie, err := r.Cookie(ABCookieName); err == nil && cookie != nil && (cookie.Value == "A" || cookie.Value == "B") {
 			variant = cookie.Value
 		} else {
-			if rand.IntN(2) == 0 {
+			if rand.IntN(2) == 0 { //nolint:gosec // G404: non-cryptographic A/B bucket assignment
 				variant = "A"
 			} else {
 				variant = "B"
 			}
-			http.SetCookie(w, &http.Cookie{
+			http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive A/B variant cookie; Secure set when TLS active
 				Name:     ABCookieName,
 				Value:    variant,
 				Path:     "/",
 				MaxAge:   30 * 24 * 3600,
 				SameSite: http.SameSiteLaxMode,
+				Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
 			})
 		}
 		next.ServeHTTP(w, r.WithContext(WithABVariant(r.Context(), variant)))
@@ -224,12 +243,13 @@ func HTTPUTMMiddleware(next http.Handler) http.Handler {
 		if !queryUTM.IsEmpty() {
 			utmData = queryUTM
 			if rawJSON, err := json.Marshal(utmData); err == nil {
-				http.SetCookie(w, &http.Cookie{
+				http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive UTM attribution cookie; Secure set when TLS active
 					Name:     UTMCookieName,
 					Value:    url.QueryEscape(string(rawJSON)),
 					Path:     "/",
 					MaxAge:   30 * 24 * 3600,
 					SameSite: http.SameSiteLaxMode,
+					Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
 				})
 			}
 		} else if cookie, err := r.Cookie(UTMCookieName); err == nil && cookie != nil && cookie.Value != "" {
@@ -339,11 +359,12 @@ func HTTPRequestLoggerMiddleware(next http.Handler) http.Handler {
 			slog.Int64("bytes", rec.written),
 		}
 
-		if status >= 500 {
+		switch {
+		case status >= 500:
 			slog.LogAttrs(r.Context(), slog.LevelError, "http_request", attrs...)
-		} else if status >= 400 {
+		case status >= 400:
 			slog.LogAttrs(r.Context(), slog.LevelWarn, "http_request", attrs...)
-		} else {
+		default:
 			slog.LogAttrs(r.Context(), slog.LevelInfo, "http_request", attrs...)
 		}
 	})
@@ -371,7 +392,7 @@ func (s *Server) HTTPRedirectMiddleware(next http.Handler) http.Handler {
 				if statusCode != http.StatusMovedPermanently && statusCode != http.StatusFound {
 					statusCode = http.StatusMovedPermanently
 				}
-				http.Redirect(w, r, rule.TargetPath, statusCode)
+				http.Redirect(w, r, rule.TargetPath, statusCode) //nolint:gosec // G710: redirect target originates from admin-managed redirects table
 				return
 			}
 		}

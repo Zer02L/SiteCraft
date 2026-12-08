@@ -56,7 +56,8 @@ func (s *Server) HandleAdminUploadMedia(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "Media service unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	if err := r.ParseMultipartForm(media.MaxUploadSize); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, media.MaxUploadSize+(1<<20))
+	if err := r.ParseMultipartForm(media.MaxUploadSize); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 		http.Error(w, "File too large", http.StatusBadRequest)
 		return
 	}

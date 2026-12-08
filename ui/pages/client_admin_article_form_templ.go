@@ -32,22 +32,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Quill 2.0 WYSIWYG Editor - Local Standalone (Lazy loaded specifically for article editing) --><link href=\"/assets/css/quill.snow.css\" rel=\"stylesheet\"><script src=\"/assets/js/quill.min.js\"></script><!-- Article Editor Controller (Transliteration, DnD, Quill Init) --><script src=\"/assets/js/admin-article-editor.js\"></script><div class=\"w-full\" :class=\"focusMode ? 'max-w-3xl mx-auto' : ''\"><div class=\"flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-admin-border\"><div>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if isNew {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<h2 class=\"text-xl font-bold text-admin-content tracking-tight\">Новая статья</h2>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<h2 class=\"text-xl font-bold text-admin-content tracking-tight\">Редактирование статьи</h2>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<p class=\"text-xs text-admin-content-muted mt-0.5\">Редактор публикаций с автогенерацией URL, обложкой и тегами</p></div><div class=\"flex items-center gap-2 shrink-0 flex-wrap\"><button type=\"button\" onclick=\"document.getElementById('article-seo-preview-dialog').showModal()\" title=\"Предпросмотр сниппета в Google и соцсетях\" class=\"px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs font-medium text-admin-content transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5 text-admin-accent\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <span>SEO Превью</span></button><!-- Focus Mode Toggle (Фича 5: UX-фокус UltimaPress) --><button type=\"button\" @click=\"$dispatch('toggle-focus-mode')\" title=\"Переключить режим Focus Mode (Esc для выхода)\" class=\"px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"focusMode ? 'bg-admin-accent text-admin-on-accent border-admin-accent' : 'bg-admin-surface hover:bg-admin-surface-muted border-admin-border text-admin-content'\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" x-show=\"!focusMode\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4\"></path></svg> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" x-show=\"focusMode\" x-cloak><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 9L4 4m0 0l5 5M4 4h5M4 4v5m11 7l5 5m0 0l-5-5m5 5h-5m5 0v-5\"></path></svg> <span x-text=\"focusMode ? 'Выйти из фокуса' : 'Focus Mode'\"></span></button> <button type=\"button\" hx-get=\"/admin/tab/articles\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" @click=\"$dispatch('exit-focus-mode')\" class=\"px-3 py-1.5 rounded-lg bg-admin-surface hover:bg-admin-surface-muted border border-admin-border text-xs font-medium text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\">Назад к списку</button></div></div><form hx-post=\"/admin/articles/save\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" @htmx:after-request=\"$dispatch('exit-focus-mode')\" hx-encoding=\"multipart/form-data\" enctype=\"multipart/form-data\" x-data=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Quill 2.0 WYSIWYG Editor - Local Standalone (Lazy loaded specifically for article editing) --><link href=\"/assets/css/quill.snow.css\" rel=\"stylesheet\"><script src=\"/assets/js/quill.min.js\"></script><!-- Article Editor Controller (Transliteration, DnD, Quill Init) --><script src=\"/assets/js/admin-article-editor.js\"></script><div x-data=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -60,20 +45,35 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 			isNew,
 		)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 82, Col: 4}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 23, Col: 3}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" x-init=\"init()\" class=\"grid gap-6 items-start\" :class=\"focusMode ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]'\"><input type=\"hidden\" name=\"id\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" x-init=\"init()\" class=\"w-full\" :class=\"focusMode ? 'max-w-3xl mx-auto' : ''\"><div class=\"flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-admin-border\"><div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if isNew {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<h2 class=\"text-xl font-bold text-admin-content tracking-tight\">Новая статья</h2>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<h2 class=\"text-xl font-bold text-admin-content tracking-tight\">Редактирование статьи</h2>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<p class=\"text-xs text-admin-content-muted mt-0.5\">Редактор публикаций с автогенерацией URL, обложкой и тегами</p></div><div class=\"flex items-center gap-2 shrink-0 flex-wrap\"><button type=\"button\" onclick=\"document.getElementById('article-seo-preview-dialog').showModal()\" title=\"Предпросмотр сниппета в Google и соцсетях\" class=\"px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs font-medium text-admin-content transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5 text-admin-accent\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <span>SEO Превью</span></button><!-- Focus Mode Toggle (Фича 5: UX-фокус UltimaPress) --><button type=\"button\" @click=\"$dispatch('toggle-focus-mode')\" title=\"Переключить режим Focus Mode (Esc для выхода)\" class=\"px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"focusMode ? 'bg-admin-accent text-admin-on-accent border-admin-accent' : 'bg-admin-surface hover:bg-admin-surface-muted border-admin-border text-admin-content'\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" x-show=\"!focusMode\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4\"></path></svg> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" x-show=\"focusMode\" x-cloak><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 9L4 4m0 0l5 5M4 4h5M4 4v5m11 7l5 5m0 0l-5-5m5 5h-5m5 0v-5\"></path></svg> <span x-text=\"focusMode ? 'Выйти из фокуса' : 'Focus Mode'\"></span></button> <button type=\"button\" hx-get=\"/admin/tab/articles\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" @click=\"$dispatch('exit-focus-mode')\" class=\"px-3 py-1.5 rounded-lg bg-admin-surface hover:bg-admin-surface-muted border border-admin-border text-xs font-medium text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\">Назад к списку</button></div></div><form hx-post=\"/admin/articles/save\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" @htmx:after-request=\"$dispatch('exit-focus-mode')\" hx-encoding=\"multipart/form-data\" enctype=\"multipart/form-data\" class=\"grid gap-6 items-start\" :class=\"focusMode ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]'\"><input type=\"hidden\" name=\"id\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(article.ID).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 87, Col: 52}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 90, Col: 52}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(article.Content)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 142, Col: 23}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 145, Col: 23}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
@@ -109,7 +109,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(article.PublishedAtInput()).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 199, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 202, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
@@ -122,7 +122,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(article.AuthorName).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 279, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 282, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(article.Excerpt)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 295, Col: 24}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 298, Col: 24}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
@@ -153,7 +153,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("suggestTag('%s')", suggested)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 390, Col: 63}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 393, Col: 63}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 			if templ_7745c5c3_Err != nil {
@@ -166,7 +166,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs("+" + suggested)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 393, Col: 25}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 396, Col: 25}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -184,7 +184,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression(article.SEOTitle).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 410, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 413, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 		if templ_7745c5c3_Err != nil {
@@ -197,7 +197,7 @@ func ClientArticleForm(article models.ArticleItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(article.SEODescription)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 425, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_article_form.templ`, Line: 428, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {

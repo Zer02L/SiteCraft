@@ -24,12 +24,15 @@ func loadAssetHashes() {
 		hashes := make(map[string]string)
 		fsys := AssetsFS()
 		_ = fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
-			if err != nil || d.IsDir() || p == "." {
+			if err != nil {
+				return nil //nolint:nilerr // best-effort skip unreadable embedded entry
+			}
+			if d.IsDir() || p == "." {
 				return nil
 			}
 			data, readErr := fs.ReadFile(fsys, p)
 			if readErr != nil {
-				return nil
+				return nil //nolint:nilerr // best-effort skip unreadable asset file
 			}
 			sum := sha256.Sum256(data)
 			hashes[p] = hex.EncodeToString(sum[:6])

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
 )
 
@@ -58,5 +59,18 @@ func TestRenderCustomTokensOnAccent(t *testing.T) {
 	outDark := bufDark.String()
 	if !strings.Contains(outDark, "--color-on-accent: #ffffff;") {
 		t.Errorf("expected white text on dark accent, got: %s", outDark)
+	}
+}
+
+func TestResolveHreflangBase(t *testing.T) {
+	if got := resolveHreflangBase(context.Background(), ""); got != "" {
+		t.Fatalf("empty context should return empty, got %q", got)
+	}
+	ctx := i18n.WithRequestURL(context.Background(), "http://127.0.0.1:8080/shop?foo=bar")
+	if got := resolveHreflangBase(ctx, ""); got != "http://127.0.0.1:8080/shop" {
+		t.Fatalf("resolveHreflangBase(ctx) = %q, want http://127.0.0.1:8080/shop", got)
+	}
+	if got := resolveHreflangBase(ctx, "https://sitecraft.example/blog#top"); got != "https://sitecraft.example/blog" {
+		t.Fatalf("resolveHreflangBase(canonical) = %q, want https://sitecraft.example/blog", got)
 	}
 }

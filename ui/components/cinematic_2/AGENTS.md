@@ -1,6 +1,6 @@
 # cinematic_2
 
-Cinematic 3D artist showcase components faithfully adapting Screen 1 (Hero turntable video) and Screen 2 (tilted ArtStation collage carousel) from https://www.jhill.com/.
+Cinematic 3D artist showcase components faithfully adapting Screen 1 (Hero turntable video) and Screen 2 (tilted ArtStation collage carousel) from <https://www.jhill.com/>.
 
 ## Purpose
 

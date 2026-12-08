@@ -39,15 +39,15 @@ templ PreviewCanvas() {
 			<div
 				:class="{
 					'w-full rounded-xl border border-admin-border shadow-xs bg-admin-surface': canvasDevice === 'desktop',
-					'w-[768px] max-w-full rounded-[28px] border-8 border-slate-800 shadow-lg bg-slate-900': canvasDevice === 'tablet',
-					'w-[390px] max-w-full rounded-[44px] border-8 border-slate-800 shadow-lg bg-slate-900': canvasDevice === 'mobile'
+					'w-[768px] max-w-full rounded-[28px] border-8 border-black/85 shadow-lg bg-black': canvasDevice === 'tablet',
+					'w-[390px] max-w-full rounded-[44px] border-8 border-black/85 shadow-lg bg-black': canvasDevice === 'mobile'
 				}"
 				class="overflow-hidden relative flex justify-center"
 				:style="canvasDevice === 'desktop' ? ('height: ' + Math.round(760 * scaleFactor) + 'px;') : 'height: 760px;'"
 			>
 				<!-- Верхняя полоска мобильного острова/камеры -->
-				<div x-show="canvasDevice === 'mobile'" class="absolute top-0 left-0 right-0 h-6 bg-slate-900 flex items-center justify-center z-10">
-					<div class="w-24 h-4 bg-slate-950 rounded-full"></div>
+				<div x-show="canvasDevice === 'mobile'" class="absolute top-0 left-0 right-0 h-6 bg-black flex items-center justify-center z-10">
+					<div class="w-24 h-4 bg-white/10 rounded-full"></div>
 				</div>
 
 				<!-- Обёртка масштабирования: для десктопа рендерим в 1280px и масштабируем -->

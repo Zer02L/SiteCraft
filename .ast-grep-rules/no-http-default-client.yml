@@ -1,0 +1,24 @@
+id: no-http-default-client
+message: "Запрещены http.Get/Post/DefaultClient без таймаута! Используйте http.NewRequestWithContext и http.Client с Timeout."
+severity: error
+language: go
+ignores:
+  - "**/*_test.go"
+  - "e2e/**"
+rule:
+  any:
+    - pattern:
+        context: "package p; func _() { _ = http.Get($$$ARGS) }"
+        selector: call_expression
+    - pattern:
+        context: "package p; func _() { _ = http.Post($$$ARGS) }"
+        selector: call_expression
+    - pattern:
+        context: "package p; func _() { _ = http.PostForm($$$ARGS) }"
+        selector: call_expression
+    - pattern:
+        context: "package p; func _() { _ = http.Head($$$ARGS) }"
+        selector: call_expression
+    - pattern:
+        context: "package p; func _() { _ = http.DefaultClient }"
+        selector: selector_expression

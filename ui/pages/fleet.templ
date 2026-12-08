@@ -13,9 +13,9 @@ import (
 
 templ FleetDashboardPage(settings models.SiteSettings, sites []models.FleetSite, stats models.FleetStats) {
 	@layouts.Base("Fleet Master Dashboard — SiteCraft", "Управление пулом изолированных сайтов", settings, models.SEOData{Title: "Fleet Master Dashboard"}) {
-		<div class="min-h-screen bg-slate-950 text-slate-100 font-sans">
+		<div class="fleet-theme min-h-screen bg-surface text-content font-sans">
 			<!-- Шапка Fleet Dashboard -->
-			<header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30">
+			<header class="border-b border-content/10 bg-surface-muted/60 backdrop-blur sticky top-0 z-30">
 				<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
 					<div class="flex items-center gap-3">
 						<div class="w-10 h-10 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center font-bold">
@@ -26,14 +26,14 @@ templ FleetDashboardPage(settings models.SiteSettings, sites []models.FleetSite,
 								<span>Fleet Master Dashboard</span>
 								<span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-400/20 text-amber-300 font-mono">Agency Pro</span>
 							</h1>
-							<p class="text-xs text-slate-400">Управление парком изолированных бинарников (Zero-SMS & Zero-Node.js)</p>
+							<p class="text-xs text-content-muted">Управление парком изолированных бинарников (Zero-SMS & Zero-Node.js)</p>
 						</div>
 					</div>
 
 					<div class="flex items-center gap-3">
 						<a
 							href="/client"
-							class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-2 border border-slate-700/60"
+							class="px-3.5 py-2 rounded-xl bg-primary text-content/80 hover:text-white hover:bg-primary-light text-xs font-semibold transition flex items-center gap-2 border border-content/10"
 						>
 							@icons.ArrowLeft(templ.Attributes{"class": "w-4 h-4"})
 							<span>В клиентский кабинет</span>
@@ -68,9 +68,9 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 	>
 		<!-- Метрики пула сайтов -->
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-			<div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+			<div class="p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between">
 				<div>
-					<p class="text-xs text-slate-400 font-medium">Всего экземпляров</p>
+					<p class="text-xs text-content-muted font-medium">Всего экземпляров</p>
 					<h3 class="text-2xl font-black text-white mt-1">{ fmt.Sprintf("%d", stats.TotalSites) }</h3>
 				</div>
 				<div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
@@ -78,9 +78,9 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 				</div>
 			</div>
 
-			<div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+			<div class="p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between">
 				<div>
-					<p class="text-xs text-slate-400 font-medium">Активны (В сети)</p>
+					<p class="text-xs text-content-muted font-medium">Активны (В сети)</p>
 					<h3 class="text-2xl font-black text-emerald-400 mt-1">{ fmt.Sprintf("%d", stats.RunningSites) }</h3>
 				</div>
 				<div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
@@ -88,12 +88,12 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 				</div>
 			</div>
 
-			<div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+			<div class="p-5 rounded-2xl bg-surface-muted border border-content/10 flex items-center justify-between">
 				<div>
-					<p class="text-xs text-slate-400 font-medium">Остановлены</p>
-					<h3 class="text-2xl font-black text-slate-400 mt-1">{ fmt.Sprintf("%d", stats.StoppedSites) }</h3>
+					<p class="text-xs text-content-muted font-medium">Остановлены</p>
+					<h3 class="text-2xl font-black text-content-muted mt-1">{ fmt.Sprintf("%d", stats.StoppedSites) }</h3>
 				</div>
-				<div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center">
+				<div class="w-12 h-12 rounded-xl bg-primary text-content-muted flex items-center justify-center">
 					@icons.StopCircle(templ.Attributes{"class": "w-6 h-6"})
 				</div>
 			</div>
@@ -103,13 +103,13 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 		<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
 			<div>
 				<h2 class="text-lg font-bold text-white">Список инстансов клиентов</h2>
-				<p class="text-xs text-slate-400">Каждый сайт работает в изолированном процессе SQLite WAL без пересечений памяти</p>
+				<p class="text-xs text-content-muted">Каждый сайт работает в изолированном процессе SQLite WAL без пересечений памяти</p>
 			</div>
 
 			<button
 				type="button"
 				x-on:click="createModal = true"
-				class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95"
+				class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-on-accent font-bold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95"
 			>
 				@icons.PlusCircle(templ.Attributes{"class": "w-4 h-4"})
 				<span>Создать новый сайт</span>
@@ -117,10 +117,10 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 		</div>
 
 		<!-- Таблица сайтов -->
-		<div class="tabular-nums bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+		<div class="tabular-nums bg-surface-muted border border-content/10 rounded-3xl overflow-hidden shadow-xl">
 			<div class="overflow-x-auto">
 				<table class="w-full text-left text-xs">
-					<thead class="bg-slate-800/60 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800">
+					<thead class="bg-primary/60 text-content-muted uppercase tracking-wider text-[10px] border-b border-content/10">
 						<tr>
 							<th class="px-5 py-3.5">ID Сайта / Проект</th>
 							<th class="px-5 py-3.5">Пресет / Ниша</th>
@@ -129,12 +129,12 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 							<th class="px-5 py-3.5 text-right">Действия</th>
 						</tr>
 					</thead>
-					<tbody id="fleet-sites-table" class="divide-y divide-slate-800 text-slate-300">
+					<tbody id="fleet-sites-table" class="divide-y divide-content/10 text-content/80">
 						if len(sites) == 0 {
 							<tr>
-								<td colspan="5" class="px-5 py-12 text-center text-slate-500">
+								<td colspan="5" class="px-5 py-12 text-center text-content-muted/80">
 									<div class="max-w-xs mx-auto space-y-2">
-										<p class="font-medium text-slate-400">Инстансы еще не созданы</p>
+										<p class="font-medium text-content-muted">Инстансы еще не созданы</p>
 										<p class="text-[11px]">Нажмите «Создать новый сайт», чтобы инициализировать первый клиентский инстанс.</p>
 									</div>
 								</td>
@@ -157,12 +157,12 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 			class="sc-dialog p-4 bg-transparent border-0 max-w-md w-full"
 		>
 			<div
-				class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative"
+				class="bg-surface-muted border border-content/10 rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative"
 			>
 				<button
 					type="button"
 					x-on:click="createModal = false"
-					class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg"
+					class="absolute top-4 right-4 text-content-muted hover:text-white p-1 rounded-lg"
 					aria-label="Закрыть"
 				>
 					@icons.X(templ.Attributes{"class": "w-5 h-5"})
@@ -174,7 +174,7 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 					</div>
 					<div>
 						<h3 class="font-bold text-base text-white">Создать клиентский инстанс</h3>
-						<p class="text-xs text-slate-400">Инициализация базы данных и пресета</p>
+						<p class="text-xs text-content-muted">Инициализация базы данных и пресета</p>
 					</div>
 				</div>
 
@@ -188,24 +188,24 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 					class="space-y-4"
 				>
 					<div>
-						<label class="block text-xs font-semibold text-slate-400 mb-1">Идентификатор сайта (латиница)</label>
+						<label class="block text-xs font-semibold text-content-muted mb-1">Идентификатор сайта (латиница)</label>
 						<input
 							type="text"
 							name="site_id"
 							required
 							pattern="[a-z0-9_-]+"
 							placeholder="auto-master"
-							class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
+							class="w-full px-3.5 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
 						/>
-						<p class="text-[10px] text-slate-500 mt-0.5">Только строчные латинские буквы, цифры и дефис</p>
+						<p class="text-[10px] text-content-muted/80 mt-0.5">Только строчные латинские буквы, цифры и дефис</p>
 					</div>
 
 					<div class="grid grid-cols-2 gap-3">
 						<div>
-							<label class="block text-xs font-semibold text-slate-400 mb-1">Нишевый пресет</label>
+							<label class="block text-xs font-semibold text-content-muted mb-1">Нишевый пресет</label>
 							<select
 								name="preset"
-								class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
+								class="w-full px-3 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
 							>
 								<option value="legal">Юрист / Нотариус</option>
 								<option value="medical">Медицина / Стоматология</option>
@@ -215,13 +215,13 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 						</div>
 
 						<div>
-							<label class="block text-xs font-semibold text-slate-400 mb-1">HTTP-порт</label>
+							<label class="block text-xs font-semibold text-content-muted mb-1">HTTP-порт</label>
 							<input
 								type="text"
 								name="port"
 								value="8091"
 								required
-								class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
+								class="w-full px-3.5 py-2.5 rounded-xl bg-primary border border-content/15 text-white text-xs focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-primary"
 							/>
 						</div>
 					</div>
@@ -229,7 +229,7 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 					<div class="pt-2">
 						<button
 							type="submit"
-							class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+							class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-on-accent font-bold text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
 						>
 							@icons.CheckCircle(templ.Attributes{"class": "w-4 h-4"})
 							<span>Развернуть инстанс</span>
@@ -242,23 +242,23 @@ templ FleetTabContent(sites []models.FleetSite, stats models.FleetStats) {
 }
 
 templ FleetSiteRow(site models.FleetSite) {
-	<tr id={ "fleet-row-" + site.SiteID } class="hover:bg-slate-800/30 transition">
+	<tr id={ "fleet-row-" + site.SiteID } class="hover:bg-primary/30 transition">
 		<td class="px-5 py-4">
 			<div class="font-bold text-white text-xs">{ site.SiteID }</div>
 			if site.CreatedAt != "" {
-				<div class="text-[10px] text-slate-500 font-mono mt-0.5">{ site.CreatedAt }</div>
+				<div class="text-[10px] text-content-muted/80 font-mono mt-0.5">{ site.CreatedAt }</div>
 			}
 		</td>
 
 		<td class="px-5 py-4">
-			<span class="inline-block px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px]">
+			<span class="inline-block px-2.5 py-1 rounded-lg bg-primary text-content/80 border border-content/15 font-mono text-[11px]">
 				{ site.Preset }
 			</span>
 		</td>
 
 		<td class="px-5 py-4">
 			<div class="flex items-center gap-2">
-				<span class="font-mono text-slate-400 text-xs">{ site.Port }</span>
+				<span class="font-mono text-content-muted text-xs">{ site.Port }</span>
 				if site.Status == "running" && site.URL != "" {
 					<a
 						href={ templ.SafeURL(site.URL) }
@@ -269,12 +269,12 @@ templ FleetSiteRow(site models.FleetSite) {
 						<span>Открыть</span>
 						@icons.ExternalLink(templ.Attributes{"class": "w-3 h-3"})
 					</a>
-					<span class="text-slate-600">•</span>
+					<span class="text-content-muted/50">•</span>
 					<a
 						href={ templ.SafeURL(site.AdminURL) }
 						target="_blank"
 						rel="noopener noreferrer"
-						class="text-slate-400 hover:text-white inline-flex items-center gap-1 text-[11px]"
+						class="text-content-muted hover:text-white inline-flex items-center gap-1 text-[11px]"
 					>
 						<span>Админка</span>
 					</a>
@@ -289,8 +289,8 @@ templ FleetSiteRow(site models.FleetSite) {
 					<span>В сети (PID: { site.PID })</span>
 				</div>
 			} else {
-				<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 text-[11px]">
-					<span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+				<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-content-muted border border-content/15 text-[11px]">
+					<span class="w-1.5 h-1.5 rounded-full bg-content-muted"></span>
 					<span>Остановлен</span>
 				</div>
 			}
@@ -343,7 +343,7 @@ templ FleetSiteRow(site models.FleetSite) {
 					<input type="hidden" name="action" value="backup"/>
 					<button
 						type="submit"
-						class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition cursor-pointer"
+						class="p-1.5 rounded-lg bg-primary text-content-muted hover:text-white hover:bg-primary-light transition cursor-pointer"
 						title="Сделать бэкап"
 						aria-label="Создать бэкап инстанса"
 					>

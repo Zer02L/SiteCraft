@@ -13,10 +13,10 @@ Owns all server-side application logic, data persistence, HTTP routing, real-tim
 - `internal/cache/` — In-memory caching with `sync.RWMutex`, lock-free `atomic.Pointer` redirect snapshot (`LookupRedirect`, `RedirectsStats`), and automatic invalidation on data mutations.
 - `internal/checker/` — Site launch readiness verification engine (Setup Checklist: contacts, payment, 152-FZ, analytics, Telegram bot, SSL).
 - `internal/data/` — JSON preset loader (`preset.go`), shared `bluemonday` HTML sanitization (`sanitize.go`: `SanitizeArticleHTML`, `NewArticleHTMLPolicy`), and modular domain repository (`repository.go`, `repo_settings.go`, `repo_blocks.go`, `repo_articles.go`, `repo_services.go`, `repo_leads.go`, `repo_reviews.go`, `repo_booking.go`, `repo_redirects.go` with zero-copy `FindRedirect` via `LookupRedirect`) bridging `internal/db` with domain models, including admin draft/trash/restore/reorder queries (`GetAllArticles`, `GetTrashedArticles`, `GetAllServices`, `GetTrashedServices`, `SwapServiceOrder`, `GetAllReviews`, `UpdateSiteTheme`).
-- `internal/db/` — Database connection management (`connection.go`), `PostgresDBTX` adapter (`postgres_adapter.go`: `RebindPostgres`, `WithTxAware`, `ResolveDSN`, `IsPostgresDSN`), goose migration runner, and sqlc-generated type-safe queries (`Querier`, `Queries`, models).
+- `internal/db/` — Database connection management (`connection.go` normalizing `file:` URIs before `os.MkdirAll`), `PostgresDBTX` adapter (`postgres_adapter.go`: `RebindPostgres`, `WithTxAware`, `ResolveDSN`, `IsPostgresDSN`), `pg_advisory_lock` coordination for PostgreSQL goose migrations, goose migration runner, and sqlc-generated type-safe queries (`Querier`, `Queries`, models).
 - `internal/events/` — Internal asynchronous event bus (`MemoryBus` with `SubscribeCancelable` for SSE cleanup; `LeadCreatedEvent`, `OrderPaidEvent`, `OrderUpdatedEvent`, `SiteMutatedEvent`, `ChatMessageEvent`).
 - `internal/exporter/` — Static Site Generation (SSG) HTML/CSS exporter.
-- `internal/i18n/` — Multi-language catalog, URL/cookie/header negotiation, localized validation.
+- `internal/i18n/` — Multi-language catalog, URL/cookie/header negotiation, request origin/path context propagation (`WithRequestURL`, `RequestURL` in `HTTPMiddleware` for absolute SEO `hreflang` URLs), and localized validation.
 - `internal/importer/` — WXR/XML WordPress importer and parser, content transformer using `data.NewArticleHTMLPolicy()`, and 301-redirect generator.
 - `internal/media/` — Pure-Go image processing, configurable path accessors (`BaseDir`, `OriginalsDir`), allowlisted thumbnail generation (`ParseAllowedDimensions`, `MaxThumbnailDimension = 2560`, aspect-ratio `fitWithinBounds`, `DecodeConfig` guard), sandboxed SVG serving (`Content-Security-Policy: sandbox` + `attachment`), and static media caching.
 - `internal/models/` — Domain models and DTOs (booking, ecommerce, content, fleet, seo, activity, chat, b2b, redirect).
@@ -25,6 +25,7 @@ Owns all server-side application logic, data persistence, HTTP routing, real-tim
 - `internal/server/` — Root Chi HTTP server, middleware stack (RequestID, RealIP, Slog, Recoverer, `HTTPMaxBodySizeMiddleware`, Compress, CSRF, UTM, `HTTPABTestingMiddleware` setting `sitecraft_ab` only on normal GET page visits and skipping `/assets/*`, `/media/*`, `/api/*`, `/health`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico`, `/admin/*`, `/client/*`, `/fleet/*`, non-GET methods, and bot User-Agents, i18n, 301-redirects), per-IP rate limiting (`ratelimit.go`), public SSR pages (`public_pages.go`), public HTMX/JSON/SSE endpoints (`public_api.go`), commercial flows (`commerce.go`: coupon validation, cart checkout to `service_orders`, `modules.PaymentProvider` payments, B2B invoices), real depersonalized cached `HandleRecentActivity`, moderated `HandleSubmitReview`, dynamic `HandleSitemap`, RFC 5545 `HandleDownloadICS`, EventBus-driven `HandleChatSSE`/`HandleTrackSSE`, admin-protected `/fleet` (`SITECRAFT_FLEET_DIR`), public HTMX handlers rendering semantic Templ partials (`ui/components/htmx_partials.templ`), modular admin endpoints (`admin_routes.go`, `admin_auth.go`, `admin_blocks.go`, `admin_articles.go`, `admin_services.go`, `admin_theme.go`, `admin_leads.go`, `admin_importer.go`, `admin_ai.go`, `admin_media.go`, `admin_settings.go`, `admin_reviews.go`, `admin.go`) with `/admin/*` + `/client/*` aliases and `admin-toast` triggers, Bearer-protected MCP AI Agent API (`agent_api.go`), route registration, `NewHTTPServer` header/idle timeouts, and graceful shutdown.
 - `internal/testutil/` — Test helpers and isolated database/session fixtures (`NewTestRepo(t)` and `NewTestSessionManager(t, sqlDB)` with automatic `t.Cleanup`).
 - `internal/theme/` — Global theme preset switcher, token bridge (Modern Bright, Luxury Editorial, Dark Premium, Swiss Bold), and image palette extraction engine (`palette.go`) calculating 60-30-10 palettes from uploaded logos and images.
+- `internal/typography/` — Safe article HTML sanitization (`SanitizeArticleHTML`, `NewArticleHTMLPolicy`) and Russian typographic formatting helpers shared cleanly with `ui/`.
 
 ## Local Contracts
 
@@ -57,12 +58,15 @@ Owns all server-side application logic, data persistence, HTTP routing, real-tim
   1. Initialize app with `app := testutil.NewTestApp(t)`.
   2. Cleanup is automatic via `t.Cleanup` (`app.Close()`).
   3. Query or mutate data via `app.Repo` or `app.DB` with complete isolation and migrations applied.
-- **Testing & E2E notes**: Drag-and-drop browser sorting and Alpine.js transitions/animations are verified via Go `httptest` server-side HTML partials rather than full browser E2E (Zero Node.js constraint).
+- **Testing & E2E notes**: Server-side HTML partials are verified via `httptest`, while real DOM flows, No-JS progressive enhancement, responsive/z-index/`prefers-reduced-motion` checks, and `axe-core` WCAG 2.1 AA audits run in `e2e/` under `//go:build e2e` (`chromedp` + vendored `axe.min.js`, zero Node.js in Go binaries) via `mise run test:e2e:browser`.
 - **Validation shortcuts & risks**: Validation in `review.go` checks byte length `len(name) < 2` (UTF-8 Cyrillic 1 char = 2 bytes); upgrade to `utf8.RuneCountInString` when single-character Unicode validation is required.
 
 ## Verification
 
-- Run internal tests: `go test -v ./internal/...`
+- Run internal tests & sqlc schema verification: `go test -v -race ./internal/...` and `mise run sqlc:check`
+- Trust-boundary fuzzing & coverage gates: `mise run fuzz` and `mise run test:cover`
+- HTTP load benchmark (`0 SQLITE_BUSY` / p95): `mise run bench:http`
+- Live PostgreSQL integration: `TEST_POSTGRES_DSN=postgres://... go test -v -race -run TestPostgresIntegration ./internal/db/... ./internal/data/... ./internal/auth/...`
 - Full package compilation: `go build -o /dev/null ./...`
 
 ## Child DOX Index

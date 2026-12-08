@@ -48,6 +48,7 @@ Update parent docs when parent-level structure, ownership, workflow, or child in
 - Verification must reflect an existing check; if no verification framework exists yet, leave it empty and update it when one exists
 
 Default section order:
+
 - Purpose
 - Ownership
 - Local Contracts
@@ -102,19 +103,25 @@ Default section order:
 
 ## Verification
 
-- Canonical check command: `mise run check` (runs Templ code generation, Tailwind CSS v4 compilation, `go-arch-lint check`, `ast-grep scan`, `betterleaks detect`, `typos`, `golangci-lint run`, `go vet ./...`, `go test ./...` via `heavy`, `govulncheck ./...`, `mermaid-check`, and `lint-tokens`)
+- Canonical check command: `mise run check` (runs `generate` for `sqlc` + `templ` + `tailwindcss` v4, `sqlc vet` / `sqlc diff`, `go-arch-lint check`, `ast-grep scan`, `betterleaks detect --no-git`, `typos`, `golangci-lint run ./...`, `go vet ./...`, `govulncheck ./...`, `sh:lint`, `biome check`, `actionlint`, `rumdl check .`, `lychee`, `mermaid-check`, `agnix validate .`, `modern_web_lint.py`, `heavy -- go test -race ./...`, and `./scripts/lint-tokens.sh`)
+- Dev environment prerequisites: prepend `$HOME/.local/share/mise/shims` to `PATH`; `sqlite3` and `jq` are available for local inspection/presets; system Chromium/Chrome (`CHROME_BIN`/`CHROME_PATH` fallback in [scripts/check-lighthouse.sh](scripts/check-lighthouse.sh) and [e2e/harness_test.go](e2e/harness_test.go)) powers browser E2E/Lighthouse.
 - Quality Gates & Tooling (managed via `mise` in [mise.toml](mise.toml)):
-  - **Architecture Guard**: [`.go-arch-lint.yml`](.go-arch-lint.yml) enforces strict layer isolation (`server`, `data`, `db`, `models`, `ui`).
-  - **Structural & Anti-Slop Guard**: [`.ast-grep-rules/`](.ast-grep-rules/) and [`sgconfig.yml`](sgconfig.yml) (`ast-grep`) enforce custom AST patterns (e.g. banning raw SQL `fmt.Sprintf` and enforcing safe context usage).
+  - **SQL & Schema Guard**: `mise run sqlc:check` (`sqlc vet` + `sqlc diff`) keeps `sql/queries/*.sql` and generated `internal/db/*.sql.go` in sync; `mise run check:clean` verifies clean generated CSS/Templ/sqlc artifacts against `HEAD`.
+  - **Architecture Guard**: [`.go-arch-lint.yml`](.go-arch-lint.yml) enforces strict layer isolation (`server`, `data`, `db`, `models`, `typography`, `theme`, `ui`, with `e2e/**` excluded).
+  - **Structural & Anti-Slop Guard**: [`.ast-grep-rules/`](.ast-grep-rules/) and [`sgconfig.yml`](sgconfig.yml) (`ast-grep`) enforce custom AST patterns (`no-raw-sql-fmt`, `no-http-default-client`, `no-ctx-background-in-http`, `audit-templ-raw`).
   - **Secret Leak Guard**: `betterleaks` (with drop-in `.gitleaks.toml` compatibility and BPE tokenization) stops credential leaks.
-  - **Modern Web Guard**: `mise run lint:modern-web` runs static scanning for legacy web anti-patterns and Baseline compatibility.
+  - **UI Tokens & Web Standards Guards**: `mise run lint:tokens` ([scripts/lint-tokens.sh](scripts/lint-tokens.sh)) scans all `ui/**/*.templ` recursively (waiving [ui/pages/invoice.templ](ui/pages/invoice.templ) print layout), `mise run lint:modern-web` scans native Baseline primitives, and optional `mise run lint:ui-craft` ([scripts/lint-ui-craft.sh](scripts/lint-ui-craft.sh)) runs local `ui-lint.py`.
+  - **Shell, Frontend & Preset Linting**: `mise run sh:lint` (`bash -n`, `shellcheck -x`, `shfmt -d -i 2 -ci`) validates repository scripts; `mise run biome:lint` ([biome.json](biome.json)) checks `ui/assets/js/*.js`, `ui/assets/css/*.css`, and `presets/*.json`.
+  - **Container Linting & CVE Scanning**: `mise run container:lint` (`hadolint`) and `mise run container:scan` (`trivy config` + `trivy fs` on HIGH/CRITICAL severity).
   - **Typo & Spell Checker**: [`.typos.toml`](.typos.toml) prevents misspellings in code, templates, and dictionaries.
-  - **Code Quality**: [`.golangci.yml`](.golangci.yml) enforces static analysis, error checking, and code hygiene.
+  - **Code Quality**: [`.golangci.yml`](.golangci.yml) enforces 15 static analysis linters (`govet`, `errcheck`, `staticcheck`, `ineffassign`, `unused`, `gosec`, `bodyclose`, `sqlclosecheck`, `rowserrcheck`, `noctx`, `errorlint`, `nilerr`, `durationcheck`, `gocritic`, `thelper`).
   - **Vulnerability Scanner**: `govulncheck` checks reachable CVEs in dependencies.
   - **Documentation & Links Linter**: [`.rumdl.toml`](.rumdl.toml) (`rumdl`) ensures Markdown hygiene, while [`lychee.toml`](lychee.toml) (`lychee`) verifies documentation and SSG links.
-  - **Diagram Validator**: `mermaid-check` validates embedded Mermaid diagram syntax without Node.js.
-  - **CI Workflow Validator**: `actionlint` validates GitHub Actions workflows.
-  - **Git Hook Orchestration**: [`lefthook.yml`](lefthook.yml) runs sub-200ms parallel pre-commit checks (`secrets`, `arch`, `ast`, `tokens`, `typos`) and pre-push quality gates.
+  - **Diagram & CI Validators**: `mermaid-check` validates embedded Mermaid diagrams without Node.js; `actionlint` validates GitHub Actions workflows.
+  - **Fuzzing, Coverage & Performance**: `mise run fuzz` runs 5 Go fuzz targets at trust boundaries; `mise run test:cover` ([scripts/check-coverage.sh](scripts/check-coverage.sh)) enforces package coverage floors; `mise run bench:http` (`oha`) checks zero `SQLITE_BUSY` under load; `--pprof` / `DEV_PPROF=1` exposes `net/http/pprof` strictly on `127.0.0.1:6060` when explicitly enabled.
+  - **Browser E2E, ГОСТ A11y & Lighthouse**: `mise run test:e2e:browser` (`//go:build e2e` `chromedp` + vendored `axe-core`), `mise run test:lighthouse` ([.lighthouserc.json](.lighthouserc.json), `>= 95` across Performance/Accessibility/Best Practices/SEO), and `mise run test:e2e` (both suites combined; Zero-Node in repo/binary).
+  - **CI Pipeline**: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs 4 parallel jobs (`quality-gates`, `build-and-security` with `<= 28 MiB` `bin/server` cap, `postgres-integration` against `postgres:17-alpine`, and `browser-e2e-and-lighthouse`).
+  - **Git Hook Orchestration**: [`lefthook.yml`](lefthook.yml) runs sub-200ms parallel pre-commit checks (`secrets`, `arch`, `ast`, `tokens`, `typos`, `sh:lint`, `biome:lint`, `sqlc-vet`) and pre-push quality gates.
   - **Parallelism Semaphore**: `heavy` throttles builds and tests to prevent workstation/VPS freeze during multi-agent workflows.
   - **Agent Specs Linter**: [`.agnix.toml`](.agnix.toml) (`agnix`) validates `AGENTS.md`, `CLAUDE.md`, and `.agents/skills/`.
   - **Multi-Agent Worktrees**: `mise run worktree:add <name>`, `mise run worktree:list`, `mise run worktree:rm <name>` manage isolated workspaces.

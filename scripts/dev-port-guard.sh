@@ -37,7 +37,7 @@ if [[ ${#pids[@]} -eq 0 ]]; then
     proc_uid="$(stat -c %u "/proc/${pid}" 2>/dev/null || true)"
     [[ "$proc_uid" == "$my_uid" ]] || continue
     argv0=""
-    { IFS= read -r -d '' argv0 < "$cmdline_file"; } 2>/dev/null || true
+    { IFS= read -r -d '' argv0 <"$cmdline_file"; } 2>/dev/null || true
     if [[ "$argv0" == "$root/tmp/main" ]]; then
       pids+=("$pid")
     elif [[ "$argv0" == "./tmp/main" ]]; then

@@ -53,10 +53,18 @@ html.a11y-mode .rounded-2xl {
   border-radius: 4px !important;
 }
 
-/* Обнуление теней для максимальной контрастности */
+/* Обнуление теней и переходов для максимальной контрастности и мгновенного переключения ГОСТ */
 html.a11y-mode * {
   box-shadow: none !important;
   text-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Предотвращение наложения sticky #a11y-toolbar на sticky header */
+html.a11y-mode header {
+  position: relative !important;
+  top: auto !important;
 }
 
 /* Сетка слотов записи в режиме для слабовидящих */

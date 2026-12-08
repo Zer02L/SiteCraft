@@ -34,7 +34,7 @@ func BookingSimple(content models.SiteContent, settings models.SiteSettings) tem
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div data-component=\"hallmark-booking-simple\" data-source=\"ui/sections/booking_simple.templ\" x-data=\"{\n\t\t\tphone: '',\n\t\t\tformatPhone(val) {\n\t\t\t\tlet digits = (val || '').replace(/\\D/g, '');\n\t\t\t\tif (!digits) return '';\n\t\t\t\tif (digits.startsWith('7') || digits.startsWith('8')) digits = digits.substring(1);\n\t\t\t\tlet res = '+7';\n\t\t\t\tif (digits.length > 0) res += ' (' + digits.substring(0, 3);\n\t\t\t\tif (digits.length >= 4) res += ') ' + digits.substring(3, 6);\n\t\t\t\tif (digits.length >= 7) res += '-' + digits.substring(6, 8);\n\t\t\t\tif (digits.length >= 9) res += '-' + digits.substring(8, 10);\n\t\t\t\treturn res;\n\t\t\t},\n\t\t\tonPhoneInput(e) {\n\t\t\t\tthis.phone = this.formatPhone(e.target.value);\n\t\t\t}\n\t\t}\" class=\"max-w-xl mx-auto bg-surface border border-content/10 p-6 sm:p-8\"><form hx-post=\"/api/leads\" hx-target=\"#booking-response\" hx-swap=\"innerHTML transition:true\" @htmx:after-request=\"if ($event.detail.successful) { $el.reset(); phone = ''; }\" class=\"space-y-4\"><!-- Honeypot антиспам-ловушка --><div class=\"hidden\" aria-hidden=\"true\"><label>URL: <input type=\"text\" name=\"company_website_url\" tabindex=\"-1\" autocomplete=\"off\"></label></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div data-component=\"hallmark-booking-simple\" data-source=\"ui/sections/booking_simple.templ\" x-data=\"{\n\t\t\tphone: '',\n\t\t\tformatPhone(val) {\n\t\t\t\tlet digits = (val || '').replace(/\\D/g, '');\n\t\t\t\tif (!digits) return '';\n\t\t\t\tif (digits.startsWith('7') || digits.startsWith('8')) digits = digits.substring(1);\n\t\t\t\tlet res = '+7';\n\t\t\t\tif (digits.length > 0) res += ' (' + digits.substring(0, 3);\n\t\t\t\tif (digits.length >= 4) res += ') ' + digits.substring(3, 6);\n\t\t\t\tif (digits.length >= 7) res += '-' + digits.substring(6, 8);\n\t\t\t\tif (digits.length >= 9) res += '-' + digits.substring(8, 10);\n\t\t\t\treturn res;\n\t\t\t},\n\t\t\tonPhoneInput(e) {\n\t\t\t\tthis.phone = this.formatPhone(e.target.value);\n\t\t\t}\n\t\t}\" class=\"max-w-xl mx-auto bg-surface border border-content/10 p-6 sm:p-8\"><form action=\"/api/leads\" method=\"POST\" hx-post=\"/api/leads\" hx-target=\"#booking-response\" hx-swap=\"innerHTML transition:true\" @htmx:after-request=\"if ($event.detail.successful) { $el.reset(); phone = ''; }\" class=\"space-y-4\"><!-- Honeypot антиспам-ловушка --><div class=\"hidden\" aria-hidden=\"true\"><label>URL: <input type=\"text\" name=\"company_website_url\" tabindex=\"-1\" autocomplete=\"off\"></label></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -85,7 +85,7 @@ func BookingSimple(content models.SiteContent, settings models.SiteSettings) tem
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(i18n.T(ctx, "booking.consent_text"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/sections/booking_simple.templ`, Line: 91, Col: 43}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/sections/booking_simple.templ`, Line: 93, Col: 43}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
@@ -130,7 +130,7 @@ func BookingSimple(content models.SiteContent, settings models.SiteSettings) tem
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(i18n.T(ctx, "booking.submit_simple"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/sections/booking_simple.templ`, Line: 106, Col: 48}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/sections/booking_simple.templ`, Line: 108, Col: 48}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {

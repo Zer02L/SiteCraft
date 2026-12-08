@@ -2,6 +2,7 @@ package components
 
 import (
 	"sitecraft/internal/models"
+	"sitecraft/internal/typography"
 )
 
 templ DynamicBlock(block models.PageBlock) {
@@ -17,7 +18,7 @@ templ DynamicBlock(block models.PageBlock) {
 			</div>
 		}
 		<div class="prose max-w-none text-content/90 leading-relaxed bg-surface rounded-card p-6 sm:p-8 border border-content/10 shadow-xs">
-			@templ.Raw(block.Content)
+			@templ.Raw(typography.SanitizeArticleHTML(block.Content))
 		</div>
 	</section>
 }

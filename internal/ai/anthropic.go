@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // AnthropicClient interacts with Anthropic Claude Messages API.
@@ -22,7 +23,7 @@ type AnthropicClient struct {
 func NewAnthropicClient(baseURL, apiKey, model string, client *http.Client) *AnthropicClient {
 	baseURL = strings.TrimRight(baseURL, "/")
 	if client == nil {
-		client = http.DefaultClient
+		client = buildHTTPClient("", 60*time.Second)
 	}
 	return &AnthropicClient{
 		baseURL:    baseURL,
@@ -85,7 +86,7 @@ func (c *AnthropicClient) GenerateContent(ctx context.Context, prompt string, op
 	}
 
 	url := c.baseURL + "/messages"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(bodyBytes)) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
 	}
@@ -94,7 +95,7 @@ func (c *AnthropicClient) GenerateContent(ctx context.Context, prompt string, op
 	req.Header.Set("x-api-key", c.apiKey)
 	req.Header.Set("anthropic-version", "2023-06-01")
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("HTTP request failed: %w", err)
 	}

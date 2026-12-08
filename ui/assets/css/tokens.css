@@ -71,6 +71,20 @@ html[data-theme="main-day"] {
   --swatch-a11y-blue-fg: #063462;
   --swatch-preset-luxury-surface: #fdfbf7;
   --swatch-preset-night-surface: #090d16;
+  --swatch-preset-modern-accent: #2563eb;
+  --swatch-preset-modern-primary: #0f172a;
+  --swatch-preset-modern-surface: #ffffff;
+  --swatch-preset-modern-border: #e2e8f0;
+  --swatch-preset-luxury-accent: #b45309;
+  --swatch-preset-luxury-primary: #1c1917;
+  --swatch-preset-luxury-border: #d6d3d1;
+  --swatch-preset-night-accent: #38bdf8;
+  --swatch-preset-night-primary: #f1f5f9;
+  --swatch-preset-night-border: #0f172a;
+  --swatch-preset-night-ring: #334155;
+  --swatch-preset-swiss-accent: #dc2626;
+  --swatch-preset-swiss-primary: #000000;
+  --swatch-preset-swiss-border: #cbd5e1;
 
   /* Единый словарь движения (Motion & Spring Tokens) */
   --duration-fast: 180ms;
@@ -87,7 +101,7 @@ html[data-theme="main-day"] {
   --color-primary-dark: color-mix(in srgb, var(--color-primary), black 30%);
   --color-primary-light: color-mix(in srgb, var(--color-primary), white 25%);
   --color-on-primary: #ffffff;
-  --color-accent: #2563eb;             /* blue-600 */
+  --color-accent: #1d4ed8;             /* blue-700 (WCAG AA >= 4.5:1 on white & bg-accent/10) */
   --color-accent-hover: color-mix(in srgb, var(--color-accent), black 15%);
   --color-accent-light: color-mix(in srgb, var(--color-accent) 12%, white);
   --color-on-accent: #ffffff;
@@ -168,11 +182,6 @@ html[data-admin-theme="dark"],
   --admin-warning-border: rgba(253, 176, 34, 0.32);
 }
 
-html[data-admin-theme="dark"] body {
-  background-color: var(--admin-bg);
-  color: var(--admin-content);
-}
-
 /* =========================================
    CLIENT ADMIN WORKBENCH - EXPLICIT LIGHT THEME
    ========================================= */
@@ -207,11 +216,6 @@ html[data-admin-theme="light"] {
   --admin-warning: #b54708;
   --admin-warning-muted: #fffaeb;
   --admin-warning-border: #fedf89;
-}
-
-html[data-admin-theme="light"] body {
-  background-color: var(--admin-bg);
-  color: var(--admin-content);
 }
 
 /* =========================================
@@ -292,10 +296,6 @@ html {
     --admin-warning-muted: rgba(253, 176, 34, 0.14);
     --admin-warning-border: rgba(253, 176, 34, 0.32);
   }
-  html:not([data-admin-theme="light"]) body {
-    background-color: var(--admin-bg);
-    color: var(--admin-content);
-  }
 }
 
 /* =========================================
@@ -358,9 +358,11 @@ html[data-theme="dark"] {
   --color-primary: #0f172a;            /* slate-900 */
   --color-primary-dark: #020617;       /* slate-950 */
   --color-primary-light: #1e293b;      /* slate-800 */
-  --color-accent: #3b82f6;             /* blue-500 */
-  --color-accent-hover: #60a5fa;       /* blue-400 */
+  --color-on-primary: #f8fafc;
+  --color-accent: #60a5fa;             /* blue-400 (WCAG AA >= 4.5:1 on dark surface) */
+  --color-accent-hover: #93c5fd;       /* blue-300 */
   --color-accent-light: #1e293b;
+  --color-on-accent: #0b1120;
   --color-surface: #0f172a;
   --color-surface-muted: #1e293b;
   --color-content: #f8fafc;
@@ -613,9 +615,11 @@ html[data-theme="legal-swiss-day"] {
   --color-primary: #0f172a;            /* deep slate navy */
   --color-primary-dark: #020617;
   --color-primary-light: #1e293b;
-  --color-accent: #c99738;             /* pure amber gold / champagne */
-  --color-accent-hover: #b3822a;
+  --color-on-primary: #ffffff;
+  --color-accent: #8f5c0c;             /* deep bronze amber (WCAG AA >= 4.5:1 on white) */
+  --color-accent-hover: #754a09;
   --color-accent-light: #fdfaf3;
+  --color-on-accent: #ffffff;
   --color-surface: #ffffff;            /* clean white */
   --color-surface-muted: #f8fafc;      /* soft cool slate */
   --color-content: #0f172a;
@@ -856,9 +860,11 @@ html.a11y-mode[data-a11y-theme="black-on-white"] {
   --color-primary: #000000;
   --color-primary-dark: #000000;
   --color-primary-light: #000000;
+  --color-on-primary: #ffffff;
   --color-accent: #000000;
   --color-accent-hover: #000000;
   --color-accent-light: #ffffff;
+  --color-on-accent: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: #ffffff;
   --color-content: #000000;
@@ -870,9 +876,11 @@ html.a11y-mode[data-a11y-theme="white-on-black"] {
   --color-primary: #ffffff;
   --color-primary-dark: #ffffff;
   --color-primary-light: #ffffff;
+  --color-on-primary: #000000;
   --color-accent: #ffffff;
   --color-accent-hover: #ffffff;
   --color-accent-light: #000000;
+  --color-on-accent: #000000;
   --color-surface: #000000;
   --color-surface-muted: #000000;
   --color-content: #ffffff;
@@ -884,11 +892,36 @@ html.a11y-mode[data-a11y-theme="blue-on-cyan"] {
   --color-primary: #063462;
   --color-primary-dark: #063462;
   --color-primary-light: #063462;
+  --color-on-primary: #c6e2ff;
   --color-accent: #063462;
   --color-accent-hover: #063462;
   --color-accent-light: #c6e2ff;
+  --color-on-accent: #c6e2ff;
   --color-surface: #c6e2ff;
   --color-surface-muted: #c6e2ff;
   --color-content: #063462;
   --color-content-muted: #063462;
+}
+
+/* Scoped dark palette for Cyber Hero & Fleet Ops Dashboard */
+.cyber-hero-scope {
+  --color-primary: #262626;
+  --color-primary-dark: #171717;
+  --color-primary-light: #404040;
+  --color-surface: #0a0a0a;
+  --color-surface-muted: #171717;
+  --color-content: #f5f5f4;
+  --color-content-muted: #a8a29e;
+}
+
+.fleet-theme {
+  --color-primary: #1e293b;
+  --color-primary-dark: #0f172a;
+  --color-primary-light: #334155;
+  --color-accent: #fbbf24;
+  --color-on-accent: #020617;
+  --color-surface: #020617;
+  --color-surface-muted: #0f172a;
+  --color-content: #f8fafc;
+  --color-content-muted: #94a3b8;
 }

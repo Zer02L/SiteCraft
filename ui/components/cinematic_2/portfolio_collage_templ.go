@@ -392,7 +392,7 @@ func collageCard(item CollageItem, key string, cardRadius string) templ.Componen
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var11 = []any{"relative shrink-0 w-[190px] h-[190px] sm:w-[300px] sm:h-[300px] md:w-[380px] md:h-[380px] overflow-hidden bg-slate-900 border border-white/10 shadow-2xl group transition duration-300 hover:scale-[1.03] hover:border-white/40 hover:z-10",
+			var templ_7745c5c3_Var11 = []any{"relative shrink-0 w-[190px] h-[190px] sm:w-[300px] sm:h-[300px] md:w-[380px] md:h-[380px] overflow-hidden bg-black/90 border border-white/10 shadow-2xl group transition duration-300 hover:scale-[1.03] hover:border-white/40 hover:z-10",
 				templ.KV("rounded-xl sm:rounded-2xl", cardRadius == ""),
 				cardRadius,
 			}

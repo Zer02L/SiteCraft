@@ -224,7 +224,7 @@ templ PortfolioCollage(props CollageProps) {
 templ collageCard(item CollageItem, key string, cardRadius string) {
 	<div
 		class={
-			"relative shrink-0 w-[190px] h-[190px] sm:w-[300px] sm:h-[300px] md:w-[380px] md:h-[380px] overflow-hidden bg-slate-900 border border-white/10 shadow-2xl group transition duration-300 hover:scale-[1.03] hover:border-white/40 hover:z-10",
+			"relative shrink-0 w-[190px] h-[190px] sm:w-[300px] sm:h-[300px] md:w-[380px] md:h-[380px] overflow-hidden bg-black/90 border border-white/10 shadow-2xl group transition duration-300 hover:scale-[1.03] hover:border-white/40 hover:z-10",
 			templ.KV("rounded-xl sm:rounded-2xl", cardRadius == ""),
 			cardRadius,
 		}

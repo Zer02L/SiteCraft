@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"context"
 	"database/sql"
+	"errors"
 	"sync"
 	"time"
 )
@@ -37,8 +39,8 @@ func (s *SQLStore) Find(token string) ([]byte, bool, error) {
 		query = "SELECT data FROM sessions WHERE token = ? AND expiry > unixepoch()"
 	}
 
-	err := s.db.QueryRow(query, token).Scan(&data)
-	if err == sql.ErrNoRows {
+	err := s.db.QueryRowContext(context.Background(), query, token).Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
 	}
 	if err != nil {
@@ -54,7 +56,7 @@ func (s *SQLStore) Commit(token string, b []byte, expiry time.Time) error {
 		query = `INSERT INTO sessions (token, data, expiry)
 			VALUES ($1, $2, $3)
 			ON CONFLICT (token) DO UPDATE SET data = EXCLUDED.data, expiry = EXCLUDED.expiry`
-		_, err := s.db.Exec(query, token, b, expiry)
+		_, err := s.db.ExecContext(context.Background(), query, token, b, expiry)
 		return err
 	}
 
@@ -62,7 +64,7 @@ func (s *SQLStore) Commit(token string, b []byte, expiry time.Time) error {
 	query = `INSERT INTO sessions (token, data, expiry)
 		VALUES (?, ?, ?)
 		ON CONFLICT (token) DO UPDATE SET data = excluded.data, expiry = excluded.expiry`
-	_, err := s.db.Exec(query, token, b, float64(expiry.Unix()))
+	_, err := s.db.ExecContext(context.Background(), query, token, b, float64(expiry.Unix()))
 	return err
 }
 
@@ -74,7 +76,7 @@ func (s *SQLStore) Delete(token string) error {
 	} else {
 		query = "DELETE FROM sessions WHERE token = ?"
 	}
-	_, err := s.db.Exec(query, token)
+	_, err := s.db.ExecContext(context.Background(), query, token)
 	return err
 }
 
@@ -101,7 +103,7 @@ func (s *SQLStore) deleteExpired() error {
 	} else {
 		query = "DELETE FROM sessions WHERE expiry < unixepoch()"
 	}
-	_, err := s.db.Exec(query)
+	_, err := s.db.ExecContext(context.Background(), query)
 	return err
 }
 

@@ -19,6 +19,28 @@ pre-commit:
     typos:
       tags: hygiene
       run: mise exec -- typos
+    sh:
+      tags: shell
+      glob: "**/*.sh"
+      run: |
+        mise exec -- shellcheck -x {staged_files}
+        mise exec -- shfmt -d -i 2 -ci {staged_files}
+    biome:
+      tags: ui
+      glob: "{ui/assets/**/*.{js,css},presets/*.json,biome.json}"
+      exclude:
+        - "ui/assets/styles.css"
+        - "ui/assets/admin.css"
+        - "ui/assets/js/*.min.js"
+        - "ui/assets/js/ogl.mjs"
+        - "ui/assets/css/quill.snow.css"
+        - "ui/assets/css/shadcn.css"
+        - "ui/assets/css/tw-animate.css"
+      run: mise exec -- biome check --no-errors-on-unmatched {staged_files}
+    actionlint:
+      tags: ci
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: mise exec -- actionlint {staged_files}
 
 pre-push:
   commands:

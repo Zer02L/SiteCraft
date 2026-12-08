@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -608,7 +609,7 @@ func (s *Server) HandleInvoice(w http.ResponseWriter, r *http.Request) {
 	if code != "" {
 		order, err := s.Queries.GetOrderByCode(ctx, code)
 		if err != nil {
-			if err == sql.ErrNoRows {
+			if errors.Is(err, sql.ErrNoRows) {
 				http.NotFound(w, r)
 				return
 			}

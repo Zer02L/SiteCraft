@@ -24,8 +24,8 @@ templ DynamicIsland(notif IslandNotification) {
 			<div x-show="!expanded" class="flex items-center gap-3">
 				<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
 				<span class="text-xs font-semibold tracking-wide">{ notif.Badge }</span>
-				<span class="text-xs text-zinc-400 max-w-[200px] truncate">{ notif.Message }</span>
-				<span class="text-[10px] text-zinc-500 font-mono">✦</span>
+				<span class="text-xs text-white/60 max-w-[200px] truncate">{ notif.Message }</span>
+				<span class="text-[10px] text-white/50 font-mono">✦</span>
 			</div>
 
 			<!-- Развёрнутое состояние (Expanded card) -->
@@ -36,19 +36,19 @@ templ DynamicIsland(notif IslandNotification) {
 						<span class="text-xs font-bold uppercase tracking-wider text-emerald-400">{ notif.Badge }</span>
 					</div>
 					<button
-						class="text-zinc-400 hover:text-white text-xs font-mono px-2 py-0.5 rounded-full bg-white/10"
+						class="text-white/60 hover:text-white text-xs font-mono px-2 py-0.5 rounded-full bg-white/10"
 						@click.stop="expanded = false"
 					>
 						✕
 					</button>
 				</div>
-				<p class="text-sm text-zinc-200 leading-relaxed">
+				<p class="text-sm text-white/90 leading-relaxed">
 					{ notif.Message }
 				</p>
 				if notif.URL != "" {
 					<a
 						href={ templ.SafeURL(notif.URL) }
-						class="inline-flex items-center justify-center w-full px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors mt-1"
+						class="inline-flex items-center justify-center w-full px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-white/90 transition-colors mt-1"
 						@click.stop
 					>
 						{ notif.Action }

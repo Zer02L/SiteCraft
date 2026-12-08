@@ -7,6 +7,7 @@ allow:
 
 exclude:
   - internal/testutil/**
+  - e2e/**
   - tmp/**
   - bin/**
   - .worktrees/**
@@ -91,7 +92,12 @@ deps:
 
   ui:
     anyVendorDeps: true
-    anyProjectDeps: true
+    mayDependOn:
+      - ui
+      - i18n
+      - auth
+      - ai
+      - checker
 
   models:
     anyVendorDeps: true

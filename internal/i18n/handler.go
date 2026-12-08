@@ -2,13 +2,48 @@ package i18n
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
 )
 
+func isHTTPS(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
+
+func safeLocalRedirect(rawReferer, requestHost string) string {
+	ref := strings.TrimSpace(rawReferer)
+	if ref == "" || strings.ContainsAny(ref, "\r\n\x00\\") {
+		return "/"
+	}
+	u, err := url.Parse(ref)
+	if err != nil {
+		return "/"
+	}
+	if u.Scheme != "" || u.Host != "" {
+		if (!strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https")) ||
+			requestHost == "" || !strings.EqualFold(u.Host, requestHost) {
+			return "/"
+		}
+	}
+	target := u.Path
+	if target == "" {
+		target = "/"
+	}
+	if !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") || strings.HasPrefix(target, "/\\") {
+		return "/"
+	}
+	q := u.Query()
+	q.Del("lang")
+	if encoded := q.Encode(); encoded != "" {
+		target += "?" + encoded
+	}
+	return target
+}
+
 // HandleSetLang handles language switching via /api/lang/{code}.
-// It sets the cookie and redirects the visitor back to the Referer or root.
+// It sets the cookie and redirects the visitor back to a validated local Referer or root.
 func HandleSetLang(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
 	if code == "" {
@@ -16,26 +51,16 @@ func HandleSetLang(w http.ResponseWriter, r *http.Request) {
 	}
 	normalized := Normalize(code)
 
-	http.SetCookie(w, &http.Cookie{
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: Secure derives from TLS/X-Forwarded-Proto; non-sensitive UI locale cookie
 		Name:     CookieName,
 		Value:    normalized,
 		Path:     "/",
 		MaxAge:   365 * 24 * 3600,
 		SameSite: http.SameSiteLaxMode,
+		Secure:   isHTTPS(r),
 		HttpOnly: false,
 	})
 
-	targetURL := r.Header.Get("Referer")
-	if targetURL == "" {
-		targetURL = "/"
-	} else {
-		if strings.Contains(targetURL, "lang=") {
-			targetURL = strings.ReplaceAll(targetURL, "?lang=ru", "")
-			targetURL = strings.ReplaceAll(targetURL, "&lang=ru", "")
-			targetURL = strings.ReplaceAll(targetURL, "?lang=en", "")
-			targetURL = strings.ReplaceAll(targetURL, "&lang=en", "")
-		}
-	}
-
-	http.Redirect(w, r, targetURL, http.StatusSeeOther)
+	targetURL := safeLocalRedirect(r.Header.Get("Referer"), r.Host)
+	http.Redirect(w, r, targetURL, http.StatusSeeOther) //nolint:gosec // G710: targetURL is strictly validated as local path
 }

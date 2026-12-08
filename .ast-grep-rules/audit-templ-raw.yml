@@ -1,0 +1,15 @@
+id: audit-templ-raw
+message: "templ.Raw(...) должен принимать только результат typography.SanitizeArticleHTML(...)!"
+severity: error
+language: go
+ignores:
+  - "**/*_test.go"
+rule:
+  all:
+    - pattern:
+        context: "package p; func _() { _ = templ.Raw($ARG) }"
+        selector: call_expression
+    - not:
+        pattern:
+          context: "package p; func _() { _ = templ.Raw(typography.SanitizeArticleHTML($$$ARGS)) }"
+          selector: call_expression

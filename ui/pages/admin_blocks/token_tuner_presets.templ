@@ -24,9 +24,9 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'coral' && tokens.accent === '#2563eb' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
 			>
 				<div class="flex items-center gap-1.5 mb-1.5">
-					<span class="w-3.5 h-3.5 rounded-full bg-blue-600 border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-slate-900 border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-200 shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-accent);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-primary);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-surface); border-color: var(--swatch-preset-modern-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Modern Bright <span x-show="themePreset === 'coral' && tokens.accent === '#2563eb'" class="text-admin-accent">✓</span></div>
 				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">SaaS • Inter • Soft 24px</div>
@@ -40,9 +40,9 @@ templ TokenTunerPresets() {
 				:class="tokens.accent === '#b45309' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
 			>
 				<div class="flex items-center gap-1.5 mb-1.5">
-					<span class="w-3.5 h-3.5 rounded-full bg-amber-700 border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-stone-900 border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full border border-stone-300 shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-surface);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-accent);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-primary);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-surface); border-color: var(--swatch-preset-luxury-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Luxury Editorial <span x-show="tokens.accent === '#b45309'" class="text-admin-accent">✓</span></div>
 				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Премиум • Merriweather • 8px</div>
@@ -56,9 +56,9 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'main-night' && tokens.accent === '#38bdf8' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
 			>
 				<div class="flex items-center gap-1.5 mb-1.5">
-					<span class="w-3.5 h-3.5 rounded-full bg-sky-400 border border-slate-900 shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-slate-100 border border-slate-900 shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full border border-slate-700 shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-surface);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-accent); border-color: var(--swatch-preset-night-border);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-primary); border-color: var(--swatch-preset-night-border);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-surface); border-color: var(--swatch-preset-night-ring);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Dark Premium <span x-show="themePreset === 'main-night' && tokens.accent === '#38bdf8'" class="text-admin-accent">✓</span></div>
 				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Ночь • High-Tech • 24px</div>
@@ -72,9 +72,9 @@ templ TokenTunerPresets() {
 				:class="flavorPreset === 'sharp' && tokens.accent === '#dc2626' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border hover:border-admin-accent bg-admin-surface-muted'"
 			>
 				<div class="flex items-center gap-1.5 mb-1.5">
-					<span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-black border border-white shadow-xs shrink-0"></span>
-					<span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-300 shadow-xs shrink-0"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-swiss-accent);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs shrink-0" style="background-color: var(--swatch-preset-swiss-primary);"></span>
+					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-surface); border-color: var(--swatch-preset-swiss-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Swiss Bold <span x-show="flavorPreset === 'sharp' && tokens.accent === '#dc2626'" class="text-admin-accent">✓</span></div>
 				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Швейцарский • Bebas • Sharp 0px</div>

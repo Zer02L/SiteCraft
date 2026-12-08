@@ -34,7 +34,8 @@ func (s *Server) HandleAdminTabImporter(w http.ResponseWriter, r *http.Request) 
 // HandleAdminImporterUpload accepts a WordPress WXR XML file and launches async background import.
 func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Request) {
 	// Parse multipart form up to 64MB
-	if err := r.ParseMultipartForm(64 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
+	if err := r.ParseMultipartForm(64 << 20); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
 		http.Error(w, "Файл слишком велик (макс 64MB)", http.StatusBadRequest)
 		return
 	}
@@ -79,6 +80,8 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 	jobID := uuid.New().String()
 	job := importer.DefaultJobManager.CreateJob(jobID)
 
+	baseCtx := context.WithoutCancel(r.Context())
+
 	// Launch async background import goroutine
 	go func() {
 		defer os.Remove(tempPath)
@@ -89,7 +92,7 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 		}
 		defer f.Close()
 
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+		ctx, cancel := context.WithTimeout(baseCtx, 15*time.Minute)
 		defer cancel()
 
 		if s.Importer == nil {

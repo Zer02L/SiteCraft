@@ -42,7 +42,8 @@ func (h *FeatureHandler) HandleAction(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-## Important Rules:
+## Important Rules
+
 1. Return HTTP 422 (Unprocessable Entity) on validation errors so HTMX triggers error state.
 2. Use `w.Header().Set("HX-Trigger", ...)` for client-side event notifications.
 3. Use `component.Render(r.Context(), w)` to stream Templ output directly without intermediate buffers.

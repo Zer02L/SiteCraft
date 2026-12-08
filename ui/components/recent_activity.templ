@@ -27,17 +27,17 @@ templ RecentActivity(settings models.SiteSettings) {
 			<!-- Иконка активности с пульсирующим маркером онлайна -->
 			<div class="relative flex-shrink-0 mt-0.5">
 				<div class="w-9 h-9 rounded-xl bg-accent/15 text-accent flex items-center justify-center border border-accent/20">
-					<template x-if="currentItem.icon === 'order'">
+					<template x-if="currentItem?.icon === 'order'">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
 						</svg>
 					</template>
-					<template x-if="currentItem.icon === 'booking'">
+					<template x-if="currentItem?.icon === 'booking'">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
 						</svg>
 					</template>
-					<template x-if="currentItem.icon === 'lead' || (!currentItem.icon || (currentItem.icon !== 'order' && currentItem.icon !== 'booking'))">
+					<template x-if="currentItem && (currentItem.icon === 'lead' || !currentItem.icon || (currentItem.icon !== 'order' && currentItem.icon !== 'booking'))">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 						</svg>
@@ -52,14 +52,14 @@ templ RecentActivity(settings models.SiteSettings) {
 			<!-- Детали события -->
 			<div class="flex-1 min-w-0 pr-1">
 				<p class="text-xs font-semibold leading-snug">
-					<span class="text-content font-bold" x-text="currentItem.name"></span>
-					<template x-if="currentItem.city">
+					<span class="text-content font-bold" x-text="currentItem?.name || ''"></span>
+					<template x-if="currentItem?.city">
 						<span class="text-content-muted font-normal text-[11px]" x-text="' (' + currentItem.city + ')'"></span>
 					</template>
 				</p>
-				<p class="text-[11px] text-content-muted leading-tight mt-0.5" x-text="currentItem.action"></p>
+				<p class="text-[11px] text-content-muted leading-tight mt-0.5" x-text="currentItem?.action || ''"></p>
 				<div class="flex items-center gap-2 mt-1.5">
-					<span class="text-[10px] text-content-muted/80 font-mono" x-text="currentItem.time_ago"></span>
+					<span class="text-[10px] text-content-muted/80 font-mono" x-text="currentItem?.time_ago || ''"></span>
 					<span class="inline-flex items-center gap-0.5 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-badge border border-emerald-500/20">
 						<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>

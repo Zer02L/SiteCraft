@@ -39,6 +39,23 @@
   --color-admin-warning-border: var(--admin-warning-border);
 }
 
+/* Admin workbench body backdrop (scoped strictly to admin_input.css, not storefront styles.css) */
+html[data-admin-theme="dark"] body,
+html[data-admin-theme="light"] body {
+  background-color: var(--admin-bg);
+  color: var(--admin-content);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-admin-theme="light"]) body {
+    background-color: var(--admin-bg);
+    color: var(--admin-content);
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
 /* Native <dialog> centered modal & slide-over drawers (@starting-style) */
 .admin-dialog {
   margin: auto;

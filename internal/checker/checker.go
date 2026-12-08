@@ -122,15 +122,17 @@ func EvaluateSiteHealth(settings models.SiteSettings, db *sql.DB, opts ...Option
 	}
 
 	var content models.SiteContent
-	if options.Content != nil {
+	ctx := context.Background()
+	switch {
+	case options.Content != nil:
 		content = *options.Content
-	} else if options.Repo != nil {
-		c, err := options.Repo.GetSiteContent(context.Background())
+	case options.Repo != nil:
+		c, err := options.Repo.GetSiteContent(ctx)
 		if err == nil {
 			content = c
 		}
-	} else if db != nil {
-		_ = db.QueryRow("SELECT phone1, phone2, address, address_sub FROM site_content LIMIT 1").Scan(
+	case db != nil:
+		_ = db.QueryRowContext(ctx, "SELECT phone1, phone2, address, address_sub FROM site_content LIMIT 1").Scan(
 			&content.Phone1, &content.Phone2, &content.Address, &content.AddressSub,
 		)
 	}
@@ -178,15 +180,15 @@ func EvaluateSiteHealth(settings models.SiteSettings, db *sql.DB, opts ...Option
 		}
 	} else if db != nil {
 		if isModuleActive("services") {
-			_ = db.QueryRow("SELECT COUNT(*) FROM services WHERE is_deleted = 0 AND active = 1").Scan(&servicesCount)
+			_ = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM services WHERE is_deleted = 0 AND active = 1").Scan(&servicesCount)
 		}
 		if isModuleActive("articles") && settings.EnableBlog {
-			_ = db.QueryRow("SELECT COUNT(*) FROM articles WHERE is_deleted = 0 AND is_published = 1").Scan(&articlesCount)
+			_ = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM articles WHERE is_deleted = 0 AND is_published = 1").Scan(&articlesCount)
 		}
 		if isModuleActive("reviews") {
-			_ = db.QueryRow("SELECT COUNT(*) FROM reviews WHERE is_published = 1").Scan(&reviewsCount)
+			_ = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM reviews WHERE is_published = 1").Scan(&reviewsCount)
 		}
-		_ = db.QueryRow("SELECT COUNT(*) FROM page_blocks WHERE active = 1").Scan(&blocksCount)
+		_ = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM page_blocks WHERE active = 1").Scan(&blocksCount)
 	}
 
 	var items []ChecklistItem

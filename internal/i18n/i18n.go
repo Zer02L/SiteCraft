@@ -25,6 +25,26 @@ type contextKey struct{}
 
 var localeKey = contextKey{}
 
+type requestURLContextKey struct{}
+
+var requestURLKey = requestURLContextKey{}
+
+// WithRequestURL stores the clean request origin+path URL in ctx for absolute SEO hreflang tags.
+func WithRequestURL(ctx context.Context, rawURL string) context.Context {
+	return context.WithValue(ctx, requestURLKey, rawURL)
+}
+
+// RequestURL returns the request origin+path URL stored in ctx, or "" if unavailable.
+func RequestURL(ctx context.Context) string {
+	if ctx == nil {
+		return ""
+	}
+	if val, ok := ctx.Value(requestURLKey).(string); ok {
+		return val
+	}
+	return ""
+}
+
 // Normalize normalizes any language code string into a supported locale ("ru" or "en").
 // Defaults to DefaultLang ("ru").
 func Normalize(lang string) string {

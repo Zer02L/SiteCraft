@@ -16,7 +16,7 @@ import (
 
 // ExportStaticSite renders the landing page and copies static assets into outputDir
 func ExportStaticSite(repo *data.Repository, outputDir string) error {
-	if err := os.MkdirAll(outputDir, 0755); err != nil {
+	if err := os.MkdirAll(outputDir, 0o750); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -49,7 +49,7 @@ func ExportStaticSite(repo *data.Repository, outputDir string) error {
 	}
 
 	indexPath := filepath.Join(outputDir, "index.html")
-	if err := os.WriteFile(indexPath, buf.Bytes(), 0644); err != nil {
+	if err := os.WriteFile(indexPath, buf.Bytes(), 0644); err != nil { //nolint:gosec // G306: static site HTML must be web-server readable
 		return fmt.Errorf("failed to write index.html: %w", err)
 	}
 
@@ -57,19 +57,19 @@ func ExportStaticSite(repo *data.Repository, outputDir string) error {
 	articles, _ := repo.GetArticles(ctx)
 	if len(articles) > 0 {
 		blogDir := filepath.Join(outputDir, "blog")
-		_ = os.MkdirAll(blogDir, 0755)
+		_ = os.MkdirAll(blogDir, 0o750)
 
 		var blogBuf bytes.Buffer
 		if err := pages.BlogList(settings, content, articles, "").Render(ctx, &blogBuf); err == nil {
-			_ = os.WriteFile(filepath.Join(blogDir, "index.html"), blogBuf.Bytes(), 0644)
+			_ = os.WriteFile(filepath.Join(blogDir, "index.html"), blogBuf.Bytes(), 0644) //nolint:gosec // G306: static site HTML must be web-server readable
 		}
 
 		for _, a := range articles {
 			artDir := filepath.Join(blogDir, a.Slug)
-			_ = os.MkdirAll(artDir, 0755)
+			_ = os.MkdirAll(artDir, 0o750)
 			var artBuf bytes.Buffer
 			if err := pages.BlogPost(settings, content, a, articles).Render(ctx, &artBuf); err == nil {
-				_ = os.WriteFile(filepath.Join(artDir, "index.html"), artBuf.Bytes(), 0644)
+				_ = os.WriteFile(filepath.Join(artDir, "index.html"), artBuf.Bytes(), 0644) //nolint:gosec // G306: static site HTML must be web-server readable
 			}
 		}
 	}
@@ -93,7 +93,7 @@ func copyFS(srcFS fs.FS, dst string) error {
 		}
 		targetPath := filepath.Join(dst, path)
 		if d.IsDir() {
-			return os.MkdirAll(targetPath, 0755)
+			return os.MkdirAll(targetPath, 0o750)
 		}
 
 		srcFile, err := srcFS.Open(path)
@@ -102,11 +102,11 @@ func copyFS(srcFS fs.FS, dst string) error {
 		}
 		defer srcFile.Close()
 
-		if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(targetPath), 0o750); err != nil {
 			return err
 		}
 
-		dstFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+		dstFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644) //nolint:gosec // G302: exported static assets must be web-server readable
 		if err != nil {
 			return err
 		}

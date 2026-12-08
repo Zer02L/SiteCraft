@@ -38,7 +38,7 @@
 7. [In-Memory кэширование и реактивная инвалидация](#7-in-memory-кэширование-и-реактивная-инвалидация)
 8. [Событийная шина и уведомления (Event-Driven)](#8-событийная-шина-и-уведомления-event-driven)
 9. [Интернационализация (i18n)](#9-интернационализация-i18n)
-10. [CSS-архитектура и Dynamic Theming Engine](#10-css-архитектура-и-dynamic-theming-engine)
+10. [CSS-архитектура и Dynamic Theming Engine](#10-css-архитектура-dynamic-theming-engine-и-веб-шрифты)
 11. [Реестр компонентов (Block Registry)](#11-реестр-компонентов-block-registry)
 12. [Кинематографический UI (Zero-GSAP)](#12-кинематографический-ui-zero-gsap)
 13. [Коммерческие бизнес-модули (20 модулей)](#13-коммерческие-бизнес-модули-20-модулей)
@@ -191,6 +191,7 @@ flowchart TD
 ## 5. Модели данных Go и безопасность
 
 Доменные структуры расположены в каталоге `internal/models/` и модульном слое `internal/data/`:
+
 * `Lead` (`lead.go`) — Валидация телефонов по E.164, Honeypot-поле, санитизация через `bluemonday.UGCPolicy()`.
 * `Service` (`service.go`) — Каталог услуг, складские остатки, длительность для слотов записи.
 * `Article` (`article.go`) — Блог, время чтения, генерация OpenGraph / JSON-LD метаданных.
@@ -246,9 +247,10 @@ flowchart LR
     RequireMod -- "Да / Активен" --> Handler["Module.TabHandler (Templ HTML Fragment)"]
 ```
 
-#### Архитектурные принципы:
+#### Архитектурные принципы
+
 1. **Единый контракт модуля (`AdminModule`):**
-   Каждый раздел панели описывается изолированной структурой в [`internal/server/admin_registry.go`](file:///home/zerg/Projects/web/SiteCreator/internal/server/admin_registry.go):
+   Каждый раздел панели описывается изолированной структурой в [`internal/server/admin_registry.go`](internal/server/admin_registry.go):
    * `ID` — уникальный идентификатор (`leads`, `contacts`, `services`, `articles`, `reviews`, `security`, `fleet`).
    * `Title` — локализованное название для меню.
    * `Order` — вес сортировки в сайдбаре.
@@ -262,7 +264,7 @@ flowchart LR
 3. **Безопасный Fallback (`ResolveActiveTab`):**
    * Если пользователь обращается к дашборду по прямой закладке с отключенным модулем (`/admin?tab=articles` при `EnableBlog == false`), сервер автоматически выбирает первый доступный активный модуль (`leads` или `contacts`).
 4. **Динамический UI без хардкода:**
-   * В шаблоне [`ui/pages/client_admin.templ`](file:///home/zerg/Projects/web/SiteCreator/ui/pages/client_admin.templ) мобильный `<select>` и десктопный сайдбар `<nav>` рендерятся единым циклом по `modules []AdminTabModule`.
+   * В шаблоне [`ui/pages/client_admin.templ`](ui/pages/client_admin.templ) мобильный `<select>` и десктопный сайдбар `<nav>` рендерятся единым циклом по `modules []AdminTabModule`.
    * Для отключенных модулей кнопки физически отсутствуют в DOM-дереве.
 
 ---
@@ -278,6 +280,7 @@ flowchart LR
 ## 8. Событийная шина и уведомления (Event-Driven)
 
 Внутрипроцессная шина (`internal/events/bus.go`) реализует паттерн Pub/Sub:
+
 * **События:** `LeadCreatedEvent`, `OrderPaidEvent`, `ChatMessageEvent`, `ReviewSubmittedEvent`.
 * **Подписчики (`internal/notifications/`):**
   * `TelegramNotifier` — Мгновенные пуши в рабочий Telegram-чат владельца с кнопками действий.
@@ -298,15 +301,17 @@ flowchart LR
 
 1. **Tailwind CSS v4 (Oxide):** Конфиг `ui/assets/input.css` построен на `@theme` директивах без `tailwind.config.js`. Компилируется в standalone-бинарнике через нативный CLI (`make generate`).
 2. **Zero-Cost Go Variants (CVA):** Типобезопасные генераторы классов для компонентов (`ui/components/base/`):
+
    ```go
    @base.Button(base.ButtonProps{Variant: base.BtnPrimary, Size: base.BtnMd}) { Текст }
    ```
+
 3. **Data-Variants:** Использование нативных `@custom-variant` (`data-open:`, `data-active:`), управляемых через Alpine.js без пересчета классов в JS.
 4. **Theme Presets Switcher (`internal/theme/`):** Мгновенная трансформация стиля всего сайта между 4 предустановленными темами (*Modern Bright, Luxury Editorial, Dark Premium, Swiss Bold*) из панели администратора в 1 клик без перекомпиляции стилей за счет инъекции runtime CSS-токенов (`ui/assets/css/tokens.css`).
 5. **Zero-CDN Self-Hosted шрифты и сабсеттинг (`ui/assets/fonts/`):**
    * Все шрифты размещаются локально (Zero-CDN, соответствие 152-ФЗ, независимость от внешних сетей).
    * Выполнен сабсеттинг WOFF2-шрифтов: шрифт `Merriweather` оптимизирован с **361 КБ до 39 КБ (-89%)** утилитой `pyftsubset` с компрессией Brotli.
-   * Описание `@font-face` с unicode-range вынесено в изолированный файл [`ui/assets/css/fonts.css`](file:///home/zerg/Projects/web/SiteCreator/ui/assets/css/fonts.css).
+   * Описание `@font-face` с unicode-range вынесено в изолированный файл [`ui/assets/css/fonts.css`](ui/assets/css/fonts.css).
 6. **Панель доступности (ГОСТ Р 52872-2019):** Модуль для слабовидящих (`ui/components/a11y_bar.templ`) на нативном Vanilla JS: контрастность, изменение размера шрифта, выключение анимаций.
 
 ---
@@ -333,6 +338,7 @@ flowchart LR
 ## 12. Кинематографический UI (Zero-GSAP)
 
 31 интерактивный модуль в `ui/components/cinematic/` (подробности в [ui/components/cinematic/AGENTS.md](ui/components/cinematic/AGENTS.md)):
+
 * **Scroll-Driven (10 шт):** Скролл-прогресс, Parallax, Sticky Showcase, Scroll Velocity.
 * **Cursor & Hover (8 шт):** 3D Tilt Card, Spotlight Glow, Magnetic Button, Morphing Shape.
 * **Click & Tap (6 шт):** Ripple Effect, Expanding Card, Micro-Feedback.
@@ -363,13 +369,15 @@ flowchart LR
 
 ## 15. Руководство разработчика: новые секции и безопасность
 
-### Как добавить новую секцию:
+### Как добавить новую секцию
+
 1. Создать шаблон секции: `ui/sections/my_block.templ`.
 2. Зарегистрировать парсер payload (если нужен JSON) в `ui/registry/helpers.go`.
 3. Добавить ветку `case "my_block":` в `ui/registry/registry.go`.
 4. Запустить `make check`.
 
-### Стандарты безопасности (Zero-Trust):
+### Стандарты безопасности (Zero-Trust)
+
 * **XSS:** Все пользовательские тексты и HTML очищаются через `bluemonday.UGCPolicy()`.
 * **Антиспам:** Скрытое поле-ловушка Honeypot (`website_hp`) в формах + Rate Limiting по IP.
 * **CSRF:** Проверка служебных заголовков `HX-Request`, токенов защиты `nosurf` и защищенных сессий SCS (`SameSite=Lax`, `HttpOnly`).

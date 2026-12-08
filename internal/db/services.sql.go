@@ -145,61 +145,6 @@ func (q *Queries) ListActiveServices(ctx context.Context) ([]Service, error) {
 	return items, nil
 }
 
-const listServices = `-- name: ListServices :many
-SELECT id, title, description, price, order_index, active, stock_count, is_preorder, is_deleted, deleted_at, created_at, updated_at FROM services
-WHERE is_deleted = 0
-ORDER BY order_index ASC
-`
-
-func (q *Queries) ListServices(ctx context.Context) ([]Service, error) {
-	rows, err := q.db.QueryContext(ctx, listServices)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []Service{}
-	for rows.Next() {
-		var i Service
-		if err := rows.Scan(
-			&i.ID,
-			&i.Title,
-			&i.Description,
-			&i.Price,
-			&i.OrderIndex,
-			&i.Active,
-			&i.StockCount,
-			&i.IsPreorder,
-			&i.IsDeleted,
-			&i.DeletedAt,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const softDeleteService = `-- name: SoftDeleteService :exec
-UPDATE services
-SET is_deleted = 1,
-    deleted_at = CAST(CURRENT_TIMESTAMP AS TEXT),
-    updated_at = CURRENT_TIMESTAMP
-WHERE id = ?
-`
-
-func (q *Queries) SoftDeleteService(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, softDeleteService, id)
-	return err
-}
-
 const listDeletedServices = `-- name: ListDeletedServices :many
 SELECT id, title, description, price, order_index, active, stock_count, is_preorder, is_deleted, deleted_at, created_at, updated_at FROM services
 WHERE is_deleted = 1
@@ -242,6 +187,58 @@ func (q *Queries) ListDeletedServices(ctx context.Context) ([]Service, error) {
 	return items, nil
 }
 
+const listServices = `-- name: ListServices :many
+SELECT id, title, description, price, order_index, active, stock_count, is_preorder, is_deleted, deleted_at, created_at, updated_at FROM services
+WHERE is_deleted = 0
+ORDER BY order_index ASC
+`
+
+func (q *Queries) ListServices(ctx context.Context) ([]Service, error) {
+	rows, err := q.db.QueryContext(ctx, listServices)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Service{}
+	for rows.Next() {
+		var i Service
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Description,
+			&i.Price,
+			&i.OrderIndex,
+			&i.Active,
+			&i.StockCount,
+			&i.IsPreorder,
+			&i.IsDeleted,
+			&i.DeletedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const purgeDeletedServices = `-- name: PurgeDeletedServices :exec
+DELETE FROM services
+WHERE is_deleted = 1
+`
+
+func (q *Queries) PurgeDeletedServices(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, purgeDeletedServices)
+	return err
+}
+
 const restoreService = `-- name: RestoreService :exec
 UPDATE services
 SET is_deleted = 0,
@@ -255,30 +252,16 @@ func (q *Queries) RestoreService(ctx context.Context, id string) error {
 	return err
 }
 
-const purgeDeletedServices = `-- name: PurgeDeletedServices :exec
-DELETE FROM services
-WHERE is_deleted = 1
-`
-
-func (q *Queries) PurgeDeletedServices(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, purgeDeletedServices)
-	return err
-}
-
-const updateServiceOrder = `-- name: UpdateServiceOrder :exec
+const softDeleteService = `-- name: SoftDeleteService :exec
 UPDATE services
-SET order_index = ?,
+SET is_deleted = 1,
+    deleted_at = CAST(CURRENT_TIMESTAMP AS TEXT),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?
 `
 
-type UpdateServiceOrderParams struct {
-	OrderIndex int64  `json:"order_index"`
-	ID         string `json:"id"`
-}
-
-func (q *Queries) UpdateServiceOrder(ctx context.Context, arg UpdateServiceOrderParams) error {
-	_, err := q.db.ExecContext(ctx, updateServiceOrder, arg.OrderIndex, arg.ID)
+func (q *Queries) SoftDeleteService(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, softDeleteService, id)
 	return err
 }
 
@@ -334,4 +317,21 @@ func (q *Queries) UpdateService(ctx context.Context, arg UpdateServiceParams) (S
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const updateServiceOrder = `-- name: UpdateServiceOrder :exec
+UPDATE services
+SET order_index = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+type UpdateServiceOrderParams struct {
+	OrderIndex int64  `json:"order_index"`
+	ID         string `json:"id"`
+}
+
+func (q *Queries) UpdateServiceOrder(ctx context.Context, arg UpdateServiceOrderParams) error {
+	_, err := q.db.ExecContext(ctx, updateServiceOrder, arg.OrderIndex, arg.ID)
+	return err
 }

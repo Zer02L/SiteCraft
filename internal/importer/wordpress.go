@@ -3,6 +3,7 @@ package importer
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -132,7 +133,7 @@ func (item *WXRItem) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error 
 	for {
 		token, err := d.Token()
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			return err
@@ -356,7 +357,7 @@ func (imp *Importer) ParseAndImport(ctx context.Context, r io.Reader, opts Optio
 		}
 
 		token, err := decoder.Token()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {

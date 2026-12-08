@@ -438,7 +438,7 @@ func MockTerminal(props MockTerminalProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var17 = []any{twmerge.Merge(
-				"relative flex flex-col bg-zinc-950 text-zinc-100 font-mono text-xs border border-zinc-800 rounded-xl shadow-2xl overflow-hidden",
+				"relative flex flex-col bg-black text-white font-mono text-xs border border-white/15 rounded-xl shadow-2xl overflow-hidden",
 				props.Class,
 			)}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var17...)
@@ -468,12 +468,12 @@ func MockTerminal(props MockTerminalProps) templ.Component {
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><!-- Terminal Bar --><div class=\"flex items-center justify-between px-3 py-2 bg-zinc-900 border-b border-zinc-800\"><div class=\"flex items-center gap-1.5\"><span class=\"w-2.5 h-2.5 rounded-full bg-zinc-700\"></span> <span class=\"w-2.5 h-2.5 rounded-full bg-zinc-700\"></span> <span class=\"w-2.5 h-2.5 rounded-full bg-zinc-700\"></span></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "><!-- Terminal Bar --><div class=\"flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10\"><div class=\"flex items-center gap-1.5\"><span class=\"w-2.5 h-2.5 rounded-full bg-white/25\"></span> <span class=\"w-2.5 h-2.5 rounded-full bg-white/25\"></span> <span class=\"w-2.5 h-2.5 rounded-full bg-white/25\"></span></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if props.Title != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<span class=\"text-[11px] text-zinc-400 font-mono\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<span class=\"text-[11px] text-white/60 font-mono\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

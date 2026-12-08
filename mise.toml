@@ -16,6 +16,14 @@ go = "1.27.4"
 "github:ast-grep/ast-grep" = "0.51.1"
 "github:lycheeverse/lychee" = "lychee-v0.24.2"
 "go:github.com/tetrafolium/mermaid-check/cmd/mermaid-check" = "latest"
+"github:sqlc-dev/sqlc" = "1.31.1"
+"aqua:jqlang/jq" = "1.8.2"
+"aqua:koalaman/shellcheck" = "0.12.0"
+"aqua:mvdan/sh" = "3.15.0"
+"aqua:biomejs/biome" = "2.6.10"
+"aqua:hadolint/hadolint" = "2.14.0"
+"aqua:aquasecurity/trivy" = "0.77.0"
+"aqua:hatoo/oha" = "1.17.0"
 
 [env]
 PORT = "8080"
@@ -24,11 +32,19 @@ _.path = ["./bin"]
 # --- Core Development Tasks ---
 
 [tasks.generate]
-description = "Сгенерировать Templ шаблоны и скомпилировать Tailwind CSS v4"
+description = "Сгенерировать sqlc/Templ шаблоны и скомпилировать Tailwind CSS v4"
 run = """
+heavy -- sqlc generate
 heavy -- templ generate
 heavy -- tailwindcss -i ./ui/assets/input.css -o ./ui/assets/styles.css --minify
 heavy -- tailwindcss -i ./ui/assets/admin_input.css -o ./ui/assets/admin.css --minify
+"""
+
+[tasks."sqlc:check"]
+description = "Проверить SQL-схемы и синхронизацию sqlc"
+run = """
+sqlc vet
+sqlc diff
 """
 
 [tasks.dev]
@@ -88,7 +104,7 @@ run = "rumdl check ."
 
 [tasks."links:check"]
 description = "Проверка ссылок в документации (lychee)"
-run = "lychee --offline --config lychee.toml '*.md' '.agents/**/*.md'"
+run = "lychee --offline --config lychee.toml '**/*.md' --exclude-path '.worktrees'"
 
 [tasks."agnix:check"]
 description = "Проверка спецификаций и инструкций AI-агентов (agnix)"
@@ -102,16 +118,51 @@ run = "./scripts/lint-tokens.sh"
 description = "Проверка современных веб-стандартов и Baseline (modern-web-guidance)"
 run = "python3 .agents/skills/modern-web-guidance/scripts/modern_web_lint.py ui/"
 
+[tasks."lint:ui-craft"]
+description = "Опциональная проверка UI-эвристик (ui-craft ui-lint.py)"
+run = "./scripts/lint-ui-craft.sh"
+
+[tasks."sh:lint"]
+description = "Проверка синтаксиса, стиля и безопасности Bash-скриптов (shellcheck + shfmt)"
+run = """
+bash -n fleet.sh init-project.sh scripts/dev-port-guard.sh scripts/lint-tokens.sh scripts/check-coverage.sh scripts/bench-http.sh scripts/check-lighthouse.sh scripts/lint-ui-craft.sh scripts/fleet/*.sh deploy/monitoring/watchdog.sh
+shellcheck -x fleet.sh init-project.sh scripts/dev-port-guard.sh scripts/lint-tokens.sh scripts/check-coverage.sh scripts/bench-http.sh scripts/check-lighthouse.sh scripts/lint-ui-craft.sh scripts/fleet/*.sh deploy/monitoring/watchdog.sh
+shfmt -d -i 2 -ci fleet.sh init-project.sh scripts/dev-port-guard.sh scripts/lint-tokens.sh scripts/check-coverage.sh scripts/bench-http.sh scripts/check-lighthouse.sh scripts/lint-ui-craft.sh scripts/fleet/*.sh deploy/monitoring/watchdog.sh
+"""
+
+[tasks."biome:lint"]
+description = "Проверка кастомных JS/CSS и JSON-пресетов (biome)"
+run = "biome check"
+
+[tasks."container:lint"]
+description = "Линтинг Dockerfile и Containerfile (hadolint)"
+run = "hadolint Dockerfile Containerfile"
+
+[tasks."container:scan"]
+description = "Проверка образов/конфигов и зависимостей на уязвимости (trivy)"
+run = """
+trivy config --severity HIGH,CRITICAL --exit-code 1 .
+trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .
+"""
+
 [tasks.check]
 description = "Полный канонический прогон Quality Gates (Уровни 1 + 2 + 3)"
 depends = ["generate"]
 run = """
+sqlc vet
+sqlc diff
 go-arch-lint check
 ast-grep scan
 betterleaks detect --no-git
 typos
 golangci-lint run ./...
+go vet ./...
 govulncheck ./...
+mise run sh:lint
+biome check
+actionlint
+rumdl check .
+lychee --offline --config lychee.toml '**/*.md' --exclude-path '.worktrees'
 mermaid-check README.md FLEET_ARCHITECTURE.md
 agnix validate .
 python3 .agents/skills/modern-web-guidance/scripts/modern_web_lint.py ui/
@@ -123,7 +174,44 @@ echo '==> All Quality Gates (Levels 1 + 2 + 3) passed successfully.'
 [tasks."check:clean"]
 description = "Проверить отсутствие незакоммиченных сгенерированных файлов"
 depends = ["check"]
-run = "git diff --exit-code ui/assets/styles.css ui/assets/admin.css ':(glob)ui/**/*_templ.go'"
+run = "git diff --exit-code ui/assets/styles.css ui/assets/admin.css ':(glob)ui/**/*_templ.go' ':(glob)internal/db/*.sql.go'"
+
+[tasks.fuzz]
+description = "Короткий smoke-прогон Go Fuzzing на границах доверия (Phase 4.1)"
+run = """
+go test -run=^$ -fuzz=^FuzzParseDimensions$ -fuzztime=5s ./internal/media
+go test -run=^$ -fuzz=^FuzzSanitizeArticleHTML$ -fuzztime=5s ./internal/data
+go test -run=^$ -fuzz=^FuzzRebindPostgres$ -fuzztime=5s ./internal/db
+go test -run=^$ -fuzz=^FuzzSafeRedirectReferer$ -fuzztime=5s ./internal/server
+go test -run=^$ -fuzz=^FuzzWordPressImport$ -fuzztime=5s ./internal/importer
+"""
+
+[tasks."test:cover"]
+description = "Проверка покрытия тестами пороговых значений критичных пакетов"
+run = "./scripts/check-coverage.sh"
+
+[tasks."bench:http"]
+description = "HTTP-нагрузочный тест (oha) на отсутствие SQLITE_BUSY и контроль p95"
+depends = ["build"]
+run = "./scripts/bench-http.sh"
+
+[tasks."test:e2e:browser"]
+description = "Go-нативные браузерные E2E, No-JS, layout и axe-core тесты (chromedp)"
+depends = ["build"]
+run = "heavy -- go test -v -tags=e2e -timeout=5m ./e2e/..."
+
+[tasks."test:lighthouse"]
+description = "Контроль PageSpeed / Lighthouse CI (>= 95 по всем категориям)"
+depends = ["build"]
+run = "./scripts/check-lighthouse.sh"
+
+[tasks."test:e2e"]
+description = "Полный браузерный контур: Go E2E + axe-core + Lighthouse CI"
+depends = ["build"]
+run = """
+heavy -- go test -v -tags=e2e -timeout=5m ./e2e/...
+./scripts/check-lighthouse.sh
+"""
 
 # --- Container Tasks (Podman Rootless OCI) ---
 

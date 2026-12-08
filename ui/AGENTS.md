@@ -23,7 +23,7 @@ Owns the user interface architecture of SiteCraft: compiling type-safe HTML temp
 
 ## Local Contracts
 
-- Type-safe templates: all HTML markup authored in `*.templ` files; never write raw unchecked HTML strings. `blog_post.templ` runs `data.SanitizeArticleHTML(article.Content)` as defense-in-depth on article HTML. STRICT: Never edit generated `*_templ.go` files directly.
+- Type-safe templates: all HTML markup authored in `*.templ` files; never write raw unchecked HTML strings. `blog_post.templ` runs `typography.SanitizeArticleHTML(article.Content)` as defense-in-depth on article HTML. STRICT: Never edit generated `*_templ.go` files directly.
 - Admin CSRF & Session Safety: `layouts.Base` reads `auth.CSRFTokenFromContext(ctx)` and propagates it via `<meta name="csrf-token">`, `hx-headers`, and global `htmx:config:request` / `htmx:configRequest` listeners; admin `fetch()` calls (e.g. `admin-blocks-editor.js`) send `X-CSRF-Token`; login/setup forms include `csrf_token`; admin and fleet logout actions submit via `POST /admin/logout`.
 - DOM Source Mapping: `RenderBlock` in `ui/registry/` must wrap dynamic blocks in `BlockWrapper` (`<div class="contents">` with `data-block` and `data-source`), and base components (`ui/components/base/`) must preserve `data-component` and `data-source` attributes for seamless T3 Code preview inspection.
 - Zero-Node.js in production: compile CSS and templates ahead of time (`templ generate`, `tailwindcss`).
@@ -56,9 +56,12 @@ Owns the user interface architecture of SiteCraft: compiling type-safe HTML temp
 
 ## Verification
 
-- Generate Templ code: `templ generate`
-- Run UI package tests: `go test -v ./ui/...`
+- Generate Templ & CSS artifacts: `mise run generate` (or `templ generate` + `tailwindcss`)
+- Run UI & preset registry tests: `go test -v ./ui/...` (includes `ui/registry/presets_test.go`)
+- Frontend token, JS/CSS, modern-web, and anti-slop checks: `mise run lint:tokens` (recursive across `ui/**/*.templ`; waives `ui/pages/invoice.templ` print styles), `mise run biome:lint`, `mise run lint:modern-web`, and optional `mise run lint:ui-craft`
+- Real-browser UI, ГОСТ Р 52872-2019 a11y (`axe-core`), and Lighthouse (`>= 95`): `mise run test:e2e` (`mise exec -- golangci-lint run --build-tags=e2e ./e2e/...` for `e2e/` Go code)
 - Rebuild production CSS:
+
   ```bash
   tailwindcss -i ./ui/assets/input.css -o ./ui/assets/styles.css --minify
   tailwindcss -i ./ui/assets/admin_input.css -o ./ui/assets/admin.css --minify

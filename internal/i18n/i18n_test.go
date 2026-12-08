@@ -71,7 +71,7 @@ func TestDetectLang(t *testing.T) {
 	// 3. Cookie overrides header
 	req3 := httptest.NewRequest(http.MethodGet, "http://localhost/", nil)
 	req3.Header.Set("Accept-Language", "en-US,en;q=0.9")
-	req3.AddCookie(&http.Cookie{Name: CookieName, Value: "ru"})
+	req3.AddCookie(&http.Cookie{Name: CookieName, Value: "ru"}) //nolint:gosec // G124: test request cookie
 	if got := DetectLang(req3); got != LangRU {
 		t.Errorf("DetectLang(cookie ru) = %q, expected %q", got, LangRU)
 	}
@@ -79,7 +79,7 @@ func TestDetectLang(t *testing.T) {
 	// 4. Query param overrides cookie and header
 	req4 := httptest.NewRequest(http.MethodGet, "http://localhost/?lang=en", nil)
 	req4.Header.Set("Accept-Language", "ru-RU,ru;q=0.9")
-	req4.AddCookie(&http.Cookie{Name: CookieName, Value: "ru"})
+	req4.AddCookie(&http.Cookie{Name: CookieName, Value: "ru"}) //nolint:gosec // G124: test request cookie
 	if got := DetectLang(req4); got != LangEN {
 		t.Errorf("DetectLang(query en) = %q, expected %q", got, LangEN)
 	}
@@ -190,5 +190,27 @@ func TestOGLocaleAndOtherLang(t *testing.T) {
 	}
 	if got := OtherLang("en"); got != "ru" {
 		t.Errorf("OtherLang(en) = %q, expected 'ru'", got)
+	}
+}
+
+func TestHTTPMiddlewareSetsRequestURL(t *testing.T) {
+	var captured string
+	handler := HTTPMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		captured = RequestURL(r.Context())
+	}))
+
+	req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080/blog?lang=en", nil)
+	req.Host = "127.0.0.1:8080"
+	handler.ServeHTTP(httptest.NewRecorder(), req)
+	if captured != "http://127.0.0.1:8080/blog" {
+		t.Fatalf("RequestURL = %q, want http://127.0.0.1:8080/blog", captured)
+	}
+
+	reqBadHost := httptest.NewRequest(http.MethodGet, "http://example.com/", nil)
+	reqBadHost.Host = "evil.com/path"
+	captured = "non-empty"
+	handler.ServeHTTP(httptest.NewRecorder(), reqBadHost)
+	if captured != "" {
+		t.Fatalf("RequestURL for invalid host = %q, want empty", captured)
 	}
 }

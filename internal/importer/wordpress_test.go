@@ -168,7 +168,7 @@ func setupTestDB(t *testing.T) (*sql.DB, *data.Repository) {
 	CREATE INDEX idx_redirects_source ON redirects (source_path);
 	`
 
-	if _, err := database.Exec(schema); err != nil {
+	if _, err := database.ExecContext(t.Context(), schema); err != nil {
 		t.Fatalf("failed to create tables: %v", err)
 	}
 

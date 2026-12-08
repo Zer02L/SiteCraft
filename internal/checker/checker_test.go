@@ -61,7 +61,7 @@ func TestEvaluateSiteHealth_FullyConfigured(t *testing.T) {
 	}
 	defer db.Close()
 
-	_, err = db.Exec(`
+	_, err = db.ExecContext(t.Context(), `
 		CREATE TABLE services (id TEXT PRIMARY KEY, is_deleted INTEGER, active INTEGER);
 		CREATE TABLE articles (id TEXT PRIMARY KEY, is_deleted INTEGER, is_published INTEGER);
 		CREATE TABLE reviews (id TEXT PRIMARY KEY, is_published INTEGER);
