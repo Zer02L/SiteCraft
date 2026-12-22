@@ -1,5 +1,10 @@
 package models
 
+import (
+	"encoding/json"
+	"strings"
+)
+
 // Coupon represents a promotional discount code.
 type Coupon struct {
 	ID             string  `json:"id"`
@@ -29,4 +34,45 @@ type CrossSellOption struct {
 	Price    float64 `json:"price"`
 	Subtitle string  `json:"subtitle"`
 	Icon     string  `json:"icon"`
+}
+
+// CommerceConfig configures server-authoritative delivery zones and upsell offers.
+type CommerceConfig struct {
+	DeliveryZones []DeliveryZone    `json:"delivery_zones"`
+	Upsells       []CrossSellOption `json:"upsells"`
+}
+
+// DefaultCommerceConfig returns the standard delivery zones and upsell options.
+func DefaultCommerceConfig() CommerceConfig {
+	return CommerceConfig{
+		DeliveryZones: []DeliveryZone{
+			{ID: "city", Title: "В черте города", Price: 300, FreeFrom: 2500, Estimate: "1-2 дня"},
+			{ID: "suburb", Title: "Пригород", Price: 650, FreeFrom: 0, Estimate: "2-3 дня"},
+			{ID: "region", Title: "Регион", Price: 1200, FreeFrom: 0, Estimate: "3-5 дней"},
+		},
+		Upsells: []CrossSellOption{
+			{ID: "upsell_express", Title: "Экспресс-выезд / сборка", Price: 390, Subtitle: "Приоритетная обработка заказа"},
+			{ID: "upsell_warranty", Title: "Расширенная гарантия 1 год", Price: 590, Subtitle: "Дополнительная защита"},
+		},
+	}
+}
+
+// ParseCommerceConfig parses JSON commerce config, falling back to DefaultCommerceConfig if empty or invalid.
+func ParseCommerceConfig(raw string) CommerceConfig {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return DefaultCommerceConfig()
+	}
+	var cfg CommerceConfig
+	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+		return DefaultCommerceConfig()
+	}
+	def := DefaultCommerceConfig()
+	if len(cfg.DeliveryZones) == 0 {
+		cfg.DeliveryZones = def.DeliveryZones
+	}
+	if len(cfg.Upsells) == 0 {
+		cfg.Upsells = def.Upsells
+	}
+	return cfg
 }

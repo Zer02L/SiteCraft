@@ -3,6 +3,7 @@ package sections
 import (
 	"fmt"
 	"sitecraft/internal/models"
+	"sitecraft/ui/components"
 
 	icons "sitecraft/ui/components/icons"
 )
@@ -89,12 +90,7 @@ templ BeforeAfter(payload models.BeforeAfterPayload, settings models.SiteSetting
 							x-on:touchend="isDragging = false"
 							class="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden border border-content/10 select-none cursor-ew-resize bg-surface-muted"
 						>
-							<img decoding="async"
-								src={ item.AfterImage }
-								alt={ item.Title + " — После" }
-								class="absolute inset-0 w-full h-full object-cover pointer-events-none"
-								loading="lazy"
-							/>
+							@components.ResponsiveImage(item.AfterImage, item.Title+" — После", "(max-width: 768px) 100vw, 960px", "absolute inset-0 w-full h-full object-cover pointer-events-none", true)
 
 							<div
 								class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10"
@@ -113,12 +109,7 @@ templ BeforeAfter(payload models.BeforeAfterPayload, settings models.SiteSetting
 								class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10"
 								:style="'clip-path: inset(0 ' + (100 - sliderPos) + '% 0 0); -webkit-clip-path: inset(0 ' + (100 - sliderPos) + '% 0 0);'"
 							>
-								<img decoding="async"
-									src={ item.BeforeImage }
-									alt={ item.Title + " — До" }
-									class="absolute inset-0 w-full h-full object-cover pointer-events-none"
-									loading="lazy"
-								/>
+								@components.ResponsiveImage(item.BeforeImage, item.Title+" — До", "(max-width: 768px) 100vw, 960px", "absolute inset-0 w-full h-full object-cover pointer-events-none", true)
 								<div class="absolute top-4 left-4 px-3 py-1 bg-surface/90 text-content text-xs font-medium border border-content/20 pointer-events-none select-none">
 									if item.BeforeLabel != "" {
 										{ item.BeforeLabel }

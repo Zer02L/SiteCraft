@@ -24,7 +24,6 @@ cmd_create() {
   local ADMIN_EMAIL="admin@${SITE_ID}.local"
   local ADMIN_PASS="admin123456"
 
-  # shellcheck disable=SC2034
   while [[ "$#" -gt 0 ]]; do
     case $1 in
       --preset=*) PRESET="${1#*=}" ;;
@@ -67,11 +66,15 @@ EOF
   echo -e "📦 Применение пресета [${PRESET}] и инициализация SQLite..."
   "$ENGINE_BIN" apply-preset "${PRESET}" --theme="${THEME}" --db="${SITE_PATH}/data/sitecraft.db" >"${SITE_PATH}/logs/init.log" 2>&1
 
+  if [ -n "$ADMIN_PASS" ]; then
+    printf '%s\n' "$ADMIN_PASS" | "$ENGINE_BIN" admin set-password --password-stdin --db="${SITE_PATH}/data/sitecraft.db" >>"${SITE_PATH}/logs/init.log" 2>&1
+  fi
+
   # Генерация автономного скрипта запуска для инстанса
   cat <<EOF >"${SITE_PATH}/run.sh"
 #!/usr/bin/env bash
 cd "${BASE_DIR}"
-exec "${ENGINE_BIN}" serve --port=":${PORT}" --db="${SITE_PATH}/data/sitecraft.db"
+exec "${ENGINE_BIN}" serve --port=":${PORT}" --dir="${SITE_PATH}/data" --db="${SITE_PATH}/data/sitecraft.db"
 EOF
   chmod +x "${SITE_PATH}/run.sh"
 

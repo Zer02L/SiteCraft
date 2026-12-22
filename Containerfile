@@ -28,8 +28,8 @@ FROM docker.io/library/alpine:3.21
 
 WORKDIR /app
 
-# Install runtime certificates and timezone data
-RUN apk add --no-cache ca-certificates tzdata
+# Install runtime certificates, timezone data, and optional cwebp encoder
+RUN apk add --no-cache ca-certificates tzdata libwebp-tools
 
 # Create dedicated unprivileged user and group for rootless Podman execution
 RUN addgroup -S -g 10001 sitecraft && \

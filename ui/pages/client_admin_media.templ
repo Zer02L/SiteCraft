@@ -5,10 +5,13 @@ import (
 )
 
 type MediaFileItem struct {
-	Filename string
-	URL      string
-	ThumbURL string
-	SizeStr  string
+	Filename   string
+	URL        string
+	ThumbURL   string
+	SizeStr    string
+	Dimensions string
+	AltText    string
+	UsageCount int
 }
 
 templ AdminMediaTab(files []MediaFileItem) {
@@ -93,31 +96,74 @@ templ AdminMediaTab(files []MediaFileItem) {
 								/>
 							</div>
 
-							<div class="p-3 bg-admin-surface flex flex-col justify-between flex-1">
-								<div class="truncate text-xs font-medium text-admin-content" title={ f.Filename }>
-									{ f.Filename }
+							<div class="p-3 bg-admin-surface flex flex-col justify-between flex-1 gap-2">
+								<div>
+									<div class="truncate text-xs font-medium text-admin-content" title={ f.Filename }>
+										{ f.Filename }
+									</div>
+									<div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-mono text-admin-content-subtle">
+										if f.SizeStr != "" {
+											<span>{ f.SizeStr }</span>
+										}
+										if f.Dimensions != "" {
+											<span>{ f.Dimensions }</span>
+										}
+										if f.UsageCount > 0 {
+											<span class="px-1.5 py-0.5 rounded bg-admin-warning-muted text-admin-warning border border-admin-warning-border">
+												Используется ({ fmt.Sprintf("%d", f.UsageCount) })
+											</span>
+										}
+									</div>
 								</div>
 
-								<div class="mt-2 flex items-center justify-between gap-2 pt-2 border-t border-admin-border">
-									<button
-										type="button"
-										@click={ fmt.Sprintf("navigator.clipboard.writeText('%s'); copied = true; $dispatch('admin-toast', { message: 'Ссылка скопирована', tone: 'success' }); setTimeout(() => copied = false, 2000)", f.URL) }
-										class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-admin-content text-[11px] font-medium flex items-center gap-1 border border-admin-border transition-colors cursor-pointer"
-									>
-										<span x-text="copied ? 'Скопировано' : 'Копировать'">Копировать</span>
-									</button>
+								<form
+									hx-post={ "/admin/media/" + f.Filename + "/meta" }
+									hx-target="#admin-tab-content"
+									hx-swap="innerHTML"
+									class="flex items-center gap-1"
+								>
+									<input
+										type="text"
+										name="alt_text"
+										value={ f.AltText }
+										placeholder="alt-текст"
+										aria-label={ "Alt-текст для " + f.Filename }
+										class="admin-input min-w-0 flex-1 px-2 py-1 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-[11px]"
+									/>
+									<button type="submit" class="px-2 py-1 rounded bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-[10px] text-admin-content cursor-pointer shrink-0">OK</button>
+								</form>
 
+								<div class="flex items-center gap-1 flex-wrap text-[10px] font-mono">
+									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/thumb/%s'); $dispatch('admin-toast', { message: 'URL thumb скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">thumb</button>
+									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/md/%s'); $dispatch('admin-toast', { message: 'URL md скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">md</button>
+									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/lg/%s'); $dispatch('admin-toast', { message: 'URL lg скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">lg</button>
+									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('%s'); $dispatch('admin-toast', { message: 'URL raw скопирован', tone: 'success' });", f.URL) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">raw</button>
+								</div>
+
+								<div class="flex items-center justify-between gap-2 pt-2 border-t border-admin-border">
 									<a
 										href={ f.URL }
 										target="_blank"
 										rel="noopener noreferrer"
-										class="p-1.5 rounded-md text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-hover transition-colors"
-										title="Открыть оригинал"
+										class="text-[11px] text-admin-accent hover:underline"
 									>
-										<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-										</svg>
+										Открыть
 									</a>
+									<button
+										type="button"
+										hx-post={ "/admin/media/" + f.Filename + "/delete" }
+										hx-confirm={ func() string {
+											if f.UsageCount > 0 {
+												return fmt.Sprintf("Файл используется (%d). Всё равно удалить?", f.UsageCount)
+											}
+											return "Удалить файл и все миниатюры?"
+										}() }
+										hx-target="#admin-tab-content"
+										hx-swap="innerHTML"
+										class="text-[11px] text-admin-danger hover:underline cursor-pointer"
+									>
+										Удалить
+									</button>
 								</div>
 							</div>
 						</div>

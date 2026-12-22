@@ -1,5 +1,7 @@
 package cinematic
 
+import "strconv"
+
 templ KineticMarquee(items []string, speedSeconds int, reverse bool) {
 	<div class="cinematic-marquee-wrapper relative w-full overflow-hidden py-4 select-none group border-y border-surface-muted/50 bg-surface/50 backdrop-blur-sm">
 		<!-- Размытые края (Fade masks) -->
@@ -12,7 +14,7 @@ templ KineticMarquee(items []string, speedSeconds int, reverse bool) {
 				templ.KV("animate-marquee-reverse", reverse),
 				templ.KV("animate-marquee", !reverse),
 			}
-			style={ "animation-duration: " + templ.EscapeString(string(rune(speedSeconds))) + "s;" }
+			style={ "animation-duration: " + strconv.Itoa(speedSeconds) + "s;" }
 		>
 			<!-- Первый набор элементов -->
 			<div class="flex shrink-0 items-center gap-8">

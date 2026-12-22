@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"sitecraft/internal/db"
 	"sitecraft/internal/models"
@@ -250,9 +251,28 @@ func TestP2_3_TemplPartials_SemanticTokensAndEscaping(t *testing.T) {
 		}),
 		http.StatusOK, "Отследить заказ")
 
-	// 6. HandleBookingAction
+	// 6. HandleBookingAction (unsigned -> 403, signed -> 200)
+	unsignedRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(unsignedRR, httptest.NewRequest(http.MethodGet, "/api/booking/action", nil))
+	if unsignedRR.Code != http.StatusForbidden {
+		t.Errorf("expected 403 for unsigned booking action, got %d", unsignedRR.Code)
+	}
+	lead, err := srv.Repo.CreateLead(ctx, models.Lead{
+		Name:        "Тест Бронь",
+		Phone:       "+79995554433",
+		BookingDate: "2026-12-25",
+		BookingTime: "10:00",
+		Status:      "новая",
+	})
+	if err != nil {
+		t.Fatalf("CreateLead for booking action: %v", err)
+	}
+	signedURL, err := srv.BuildBookingActionURL("", lead.ID, "confirm", time.Hour)
+	if err != nil {
+		t.Fatalf("BuildBookingActionURL: %v", err)
+	}
 	bookRR := httptest.NewRecorder()
-	srv.Router.ServeHTTP(bookRR, httptest.NewRequest(http.MethodGet, "/api/booking/action", nil))
+	srv.Router.ServeHTTP(bookRR, httptest.NewRequest(http.MethodGet, signedURL, nil))
 	assertSemanticTempl("BookingAction", bookRR, http.StatusOK, "Статус бронирования обновлен")
 
 	// 7. HandleTrackStatusPartial (found + not found)

@@ -33,6 +33,7 @@ usage() {
   echo "  $0 rollback <site-id>              # Откат к предыдущему стабильному бинарнику и снимку БД"
   echo "  $0 status <site-id>                # Проверка статуса процесса и /health эндпоинта"
   echo "  $0 list"
+  echo "  $0 caddyfile                       # Генерация Caddyfile для всех инстансов Fleet"
   echo "  $0 backup <site-id>"
   echo "  $0 export [<site-id>] [<out-dir>]"
   echo "  $0 podman-up"
@@ -51,30 +52,45 @@ usage() {
 case "$1" in
   create)
     shift
-    cmd_create "$@"
+    ensure_engine
+    "$ENGINE_BIN" fleet create "$@"
     ;;
   start)
-    cmd_start "$2"
+    ensure_engine
+    "$ENGINE_BIN" fleet start "$2"
     ;;
   stop)
-    cmd_stop "$2"
+    ensure_engine
+    "$ENGINE_BIN" fleet stop "$2"
     ;;
   restart)
-    cmd_stop "$2"
-    cmd_start "$2"
+    ensure_engine
+    "$ENGINE_BIN" fleet restart "$2"
     ;;
   update)
     shift
     cmd_update "$@"
     ;;
   rollback)
-    cmd_rollback "$2"
+    ensure_engine
+    "$ENGINE_BIN" fleet rollback "$2"
     ;;
   status)
-    cmd_status "$2"
+    ensure_engine
+    if [ -n "$2" ]; then
+      "$ENGINE_BIN" fleet status "$2"
+    else
+      "$ENGINE_BIN" fleet status
+    fi
     ;;
   list)
-    cmd_list
+    ensure_engine
+    "$ENGINE_BIN" fleet list
+    ;;
+  caddyfile)
+    shift
+    ensure_engine
+    "$ENGINE_BIN" fleet caddyfile "$@"
     ;;
   backup)
     cmd_backup "$2"

@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"log/slog"
 	"net/http"
 	"time"
 
+	"sitecraft/internal/data"
 	"sitecraft/internal/events"
 	"sitecraft/internal/models"
 )
@@ -31,26 +33,44 @@ type Notifier interface {
 	NotifyLead(ctx context.Context, settings models.SiteSettings, lead models.Lead) error
 }
 
-// TelegramNotifier sends lead messages to Telegram.
-type TelegramNotifier struct{}
+// TelegramNotifier sends lead messages to Telegram and optionally records delivery logs.
+type TelegramNotifier struct {
+	Repo *data.Repository
+}
 
 func (t *TelegramNotifier) NotifyLead(ctx context.Context, settings models.SiteSettings, lead models.Lead) error {
 	if settings.TelegramBotToken == "" || settings.TelegramChatID == "" {
 		return nil
 	}
-	sendTelegram(settings.TelegramBotToken, settings.TelegramChatID, lead)
-	return nil
+	err := sendTelegram(ctx, settings.TelegramBotToken, settings.TelegramChatID, lead)
+	if t.Repo != nil {
+		status, errMsg := "ok", ""
+		if err != nil {
+			status, errMsg = "error", err.Error()
+		}
+		_, _ = t.Repo.RecordNotificationLog(ctx, lead.ID, "telegram", status, errMsg)
+	}
+	return err
 }
 
-// WebhookNotifier dispatches leads to external CRM systems.
-type WebhookNotifier struct{}
+// WebhookNotifier dispatches leads to external CRM systems and optionally records delivery logs.
+type WebhookNotifier struct {
+	Repo *data.Repository
+}
 
 func (w *WebhookNotifier) NotifyLead(ctx context.Context, settings models.SiteSettings, lead models.Lead) error {
 	if settings.WebhookURL == "" {
 		return nil
 	}
-	sendWebhook(settings.WebhookURL, lead)
-	return nil
+	err := sendWebhook(ctx, settings.WebhookURL, lead)
+	if w.Repo != nil {
+		status, errMsg := "ok", ""
+		if err != nil {
+			status, errMsg = "error", err.Error()
+		}
+		_, _ = w.Repo.RecordNotificationLog(ctx, lead.ID, "webhook", status, errMsg)
+	}
+	return err
 }
 
 // CompositeNotifier dispatches notifications to multiple notifiers.
@@ -63,17 +83,25 @@ func NewCompositeNotifier(notifiers ...Notifier) *CompositeNotifier {
 }
 
 func (c *CompositeNotifier) NotifyLead(ctx context.Context, settings models.SiteSettings, lead models.Lead) error {
+	var firstErr error
 	for _, n := range c.notifiers {
-		_ = n.NotifyLead(ctx, settings, lead)
+		if err := n.NotifyLead(ctx, settings, lead); err != nil && firstErr == nil {
+			firstErr = err
+		}
 	}
-	return nil
+	return firstErr
 }
 
-// RegisterSubscribers attaches notification handlers to the event bus.
+// RegisterSubscribers attaches notification handlers to the event bus without delivery log persistence.
 func RegisterSubscribers(bus events.Bus) {
+	RegisterSubscribersWithRepo(bus, nil)
+}
+
+// RegisterSubscribersWithRepo attaches notification handlers to the event bus with optional delivery log persistence.
+func RegisterSubscribersWithRepo(bus events.Bus, repo *data.Repository) {
 	composite := NewCompositeNotifier(
-		&TelegramNotifier{},
-		&WebhookNotifier{},
+		&TelegramNotifier{Repo: repo},
+		&WebhookNotifier{Repo: repo},
 	)
 
 	bus.Subscribe(events.EventLeadCreated, func(ctx context.Context, event events.Event) error {
@@ -93,20 +121,20 @@ func SendLeadNotification(settings models.SiteSettings, lead models.Lead) {
 	})
 }
 
-func sendTelegram(token, chatID string, lead models.Lead) {
+func sendTelegram(ctx context.Context, token, chatID string, lead models.Lead) error {
 	text := fmt.Sprintf(
 		"🔔 <b>Новая заявка с сайта!</b>\n\n"+
 			"👤 <b>Имя:</b> %s\n"+
 			"📞 <b>Телефон:</b> %s\n",
-		lead.Name, lead.Phone,
+		html.EscapeString(lead.Name), html.EscapeString(lead.Phone),
 	)
 
 	if lead.BookingDate != "" && lead.BookingTime != "" {
-		text += fmt.Sprintf("🗓 <b>Дата и время:</b> %s в %s\n", lead.BookingDate, lead.BookingTime)
+		text += fmt.Sprintf("🗓 <b>Дата и время:</b> %s в %s\n", html.EscapeString(lead.BookingDate), html.EscapeString(lead.BookingTime))
 	}
 
 	if lead.Source != "" && lead.Source != "website" {
-		text += fmt.Sprintf("📍 <b>Источник:</b> %s\n", lead.Source)
+		text += fmt.Sprintf("📍 <b>Источник:</b> %s\n", html.EscapeString(lead.Source))
 	}
 
 	if len(lead.Payload) > 0 {
@@ -114,9 +142,9 @@ func sendTelegram(token, chatID string, lead models.Lead) {
 		if src, ok := lead.Payload["utm_source"].(string); ok && src != "" {
 			cmp, _ := lead.Payload["utm_campaign"].(string)
 			if cmp != "" {
-				text += fmt.Sprintf("🎯 <b>Реклама:</b> %s (кампания: %s)\n", src, cmp)
+				text += fmt.Sprintf("🎯 <b>Реклама:</b> %s (кампания: %s)\n", html.EscapeString(src), html.EscapeString(cmp))
 			} else {
-				text += fmt.Sprintf("🎯 <b>Реклама:</b> %s\n", src)
+				text += fmt.Sprintf("🎯 <b>Реклама:</b> %s\n", html.EscapeString(src))
 			}
 		}
 
@@ -124,13 +152,13 @@ func sendTelegram(token, chatID string, lead models.Lead) {
 		if qMap, ok := lead.Payload["quiz_summary"].(map[string]interface{}); ok {
 			if est, ok := qMap["estimated_price"]; ok {
 				pref, _ := qMap["preferred_contact"].(string)
-				text += fmt.Sprintf("💡 <b>Расчет квиза:</b> %v ₽ (контакт: %s)\n", est, pref)
+				text += fmt.Sprintf("💡 <b>Расчет квиза:</b> %s ₽ (контакт: %s)\n", html.EscapeString(fmt.Sprintf("%v", est)), html.EscapeString(pref))
 			}
 		}
 
 		// Отображаем вариант серверного A/B сплит-теста
 		if ab, ok := lead.Payload["ab_variant"].(string); ok && ab != "" {
-			text += fmt.Sprintf("🧪 <b>A/B тест:</b> Вариант %s\n", ab)
+			text += fmt.Sprintf("🧪 <b>A/B тест:</b> Вариант %s\n", html.EscapeString(ab))
 		}
 
 		for k, v := range lead.Payload {
@@ -138,7 +166,7 @@ func sendTelegram(token, chatID string, lead models.Lead) {
 				continue
 			}
 			if strVal := fmt.Sprintf("%v", v); strVal != "" {
-				text += fmt.Sprintf("📝 <b>%s:</b> %s\n", k, strVal)
+				text += fmt.Sprintf("📝 <b>%s:</b> %s\n", html.EscapeString(k), html.EscapeString(strVal))
 			}
 		}
 	}
@@ -149,52 +177,64 @@ func sendTelegram(token, chatID string, lead models.Lead) {
 		"parse_mode": "HTML",
 	}
 
-	SendTelegramMessage(token, bodyData)
+	return sendTelegramMessageWithError(ctx, token, bodyData)
 }
 
 // SendTelegramMessage dispatches generic telegram bot payloads.
 func SendTelegramMessage(token string, bodyData map[string]interface{}) {
+	_ = sendTelegramMessageWithError(context.Background(), token, bodyData)
+}
+
+func sendTelegramMessageWithError(parentCtx context.Context, token string, bodyData map[string]interface{}) error {
 	apiURL := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", token)
 	payloadBytes, err := json.Marshal(bodyData)
 	if err != nil {
 		slog.Error("Failed to encode TG payload", "error", err)
-		return
+		return fmt.Errorf("encode telegram payload: %w", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	if parentCtx == nil {
+		parentCtx = context.Background()
+	}
+	ctx, cancel := context.WithTimeout(parentCtx, 15*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, bytes.NewReader(payloadBytes))
 	if err != nil {
 		slog.Error("Failed to create TG request", "error", err)
-		return
+		return fmt.Errorf("create telegram request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		slog.Error("Failed to send Telegram alert", "error", err)
-		return
+		return fmt.Errorf("send telegram alert: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 300 {
 		slog.Warn("Telegram API responded with error status", "status", resp.StatusCode)
+		return fmt.Errorf("telegram API status %d", resp.StatusCode)
 	}
+	return nil
 }
 
-func sendWebhook(webhookURL string, lead models.Lead) {
+func sendWebhook(parentCtx context.Context, webhookURL string, lead models.Lead) error {
 	payloadBytes, err := json.Marshal(lead)
 	if err != nil {
 		slog.Error("Failed to encode webhook payload", "error", err)
-		return
+		return fmt.Errorf("encode webhook payload: %w", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	if parentCtx == nil {
+		parentCtx = context.Background()
+	}
+	ctx, cancel := context.WithTimeout(parentCtx, 15*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhookURL, bytes.NewReader(payloadBytes))
 	if err != nil {
 		slog.Error("Failed to create webhook request", "error", err)
-		return
+		return fmt.Errorf("create webhook request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "SiteCraft-Notifier/1.0")
@@ -202,11 +242,13 @@ func sendWebhook(webhookURL string, lead models.Lead) {
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		slog.Error("Failed to dispatch webhook", "error", err)
-		return
+		return fmt.Errorf("dispatch webhook: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 300 {
 		slog.Warn("Webhook responded with error status", "status", resp.StatusCode)
+		return fmt.Errorf("webhook status %d", resp.StatusCode)
 	}
+	return nil
 }

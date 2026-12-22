@@ -10,13 +10,16 @@ import (
 
 type Querier interface {
 	ApproveReview(ctx context.Context, id string) (Review, error)
+	CountBookedSlot(ctx context.Context, arg CountBookedSlotParams) (int64, error)
 	CountLeads(ctx context.Context) (int64, error)
 	CountRedirects(ctx context.Context) (int64, error)
 	CreateArticle(ctx context.Context, arg CreateArticleParams) (Article, error)
+	CreateBlockRevision(ctx context.Context, arg CreateBlockRevisionParams) (PageBlockRevision, error)
 	CreateBranch(ctx context.Context, arg CreateBranchParams) (Branch, error)
 	CreateChatMessage(ctx context.Context, arg CreateChatMessageParams) (ChatMessage, error)
 	CreateCoupon(ctx context.Context, arg CreateCouponParams) (Coupon, error)
 	CreateLead(ctx context.Context, arg CreateLeadParams) (Lead, error)
+	CreateNotificationLog(ctx context.Context, arg CreateNotificationLogParams) (NotificationLog, error)
 	CreateOrder(ctx context.Context, arg CreateOrderParams) (ServiceOrder, error)
 	CreatePage(ctx context.Context, arg CreatePageParams) (Page, error)
 	CreatePageBlock(ctx context.Context, arg CreatePageBlockParams) (PageBlock, error)
@@ -25,22 +28,35 @@ type Querier interface {
 	CreateReview(ctx context.Context, arg CreateReviewParams) (Review, error)
 	CreateService(ctx context.Context, arg CreateServiceParams) (Service, error)
 	CreateVacancy(ctx context.Context, arg CreateVacancyParams) (Vacancy, error)
+	DecrementServiceStock(ctx context.Context, arg DecrementServiceStockParams) (int64, error)
 	DeleteAllPageBlocks(ctx context.Context) error
 	DeleteAllServices(ctx context.Context) error
 	DeleteArticle(ctx context.Context, id string) error
+	DeleteBranch(ctx context.Context, id string) error
+	DeleteCoupon(ctx context.Context, id string) error
 	DeleteLead(ctx context.Context, id string) error
+	DeleteMediaMeta(ctx context.Context, filename string) error
+	DeleteOldBlockRevisions(ctx context.Context, arg DeleteOldBlockRevisionsParams) error
 	DeletePage(ctx context.Context, id string) error
 	DeletePageBlock(ctx context.Context, id string) error
+	DeletePageBlocksByPageID(ctx context.Context, pageID string) error
 	DeleteRedirect(ctx context.Context, id string) error
 	DeleteRedirectBySource(ctx context.Context, sourcePath string) error
+	DeleteResource(ctx context.Context, id string) error
 	DeleteReview(ctx context.Context, id string) error
 	DeleteService(ctx context.Context, id string) error
+	DeleteVacancy(ctx context.Context, id string) error
 	GetArticleByID(ctx context.Context, id string) (Article, error)
 	GetArticleBySlug(ctx context.Context, slug string) (Article, error)
+	GetBlockRevisionByID(ctx context.Context, arg GetBlockRevisionByIDParams) (PageBlockRevision, error)
 	GetCouponByCode(ctx context.Context, code string) (Coupon, error)
+	GetCouponByID(ctx context.Context, id string) (Coupon, error)
 	GetLeadByID(ctx context.Context, id string) (Lead, error)
+	GetMediaMeta(ctx context.Context, filename string) (MediaMetum, error)
+	GetNotificationLogByID(ctx context.Context, id string) (NotificationLog, error)
 	GetOrderByCode(ctx context.Context, orderCode string) (ServiceOrder, error)
 	GetPageBlockByID(ctx context.Context, id string) (PageBlock, error)
+	GetPageByID(ctx context.Context, id string) (Page, error)
 	GetPageBySlug(ctx context.Context, slug string) (Page, error)
 	GetRedirectByID(ctx context.Context, id string) (Redirect, error)
 	GetRedirectBySource(ctx context.Context, sourcePath string) (Redirect, error)
@@ -53,17 +69,24 @@ type Querier interface {
 	ListActiveResources(ctx context.Context) ([]Resource, error)
 	ListActiveServices(ctx context.Context) ([]Service, error)
 	ListActiveVacancies(ctx context.Context) ([]Vacancy, error)
+	ListAllHomePageBlocks(ctx context.Context) ([]PageBlock, error)
 	ListAllPageBlocks(ctx context.Context) ([]PageBlock, error)
+	ListAllPageBlocksByPageID(ctx context.Context, pageID string) ([]PageBlock, error)
 	ListArticles(ctx context.Context) ([]Article, error)
+	ListBlockRevisions(ctx context.Context, blockID string) ([]PageBlockRevision, error)
 	ListBranches(ctx context.Context) ([]Branch, error)
 	ListChatMessagesBySession(ctx context.Context, sessionID string) ([]ChatMessage, error)
 	ListCoupons(ctx context.Context) ([]Coupon, error)
 	ListDeletedArticles(ctx context.Context) ([]Article, error)
 	ListDeletedServices(ctx context.Context) ([]Service, error)
+	ListHomePageBlocks(ctx context.Context) ([]PageBlock, error)
 	ListLeads(ctx context.Context) ([]Lead, error)
 	ListLeadsPaged(ctx context.Context, arg ListLeadsPagedParams) ([]Lead, error)
+	ListMediaMeta(ctx context.Context) ([]MediaMetum, error)
+	ListNotificationLogs(ctx context.Context, limit int64) ([]NotificationLog, error)
 	ListOrders(ctx context.Context) ([]ServiceOrder, error)
 	ListPageBlocks(ctx context.Context, pageID string) ([]PageBlock, error)
+	ListPageBlocksByPageID(ctx context.Context, pageID string) ([]PageBlock, error)
 	ListPages(ctx context.Context) ([]Page, error)
 	ListPublishedArticles(ctx context.Context) ([]Article, error)
 	ListPublishedReviews(ctx context.Context) ([]Review, error)
@@ -72,23 +95,33 @@ type Querier interface {
 	ListReviews(ctx context.Context) ([]Review, error)
 	ListServices(ctx context.Context) ([]Service, error)
 	ListVacancies(ctx context.Context) ([]Vacancy, error)
+	PruneNotificationLogs(ctx context.Context, limit int64) error
 	PurgeDeletedArticles(ctx context.Context) error
 	PurgeDeletedServices(ctx context.Context) error
 	RestoreArticle(ctx context.Context, id string) error
 	RestoreService(ctx context.Context, id string) error
 	SoftDeleteArticle(ctx context.Context, id string) error
 	SoftDeleteService(ctx context.Context, id string) error
+	ToggleBranchActive(ctx context.Context, id string) error
+	ToggleCouponActive(ctx context.Context, id string) error
+	ToggleResourceActive(ctx context.Context, id string) error
 	ToggleReview(ctx context.Context, id string) error
+	ToggleVacancyActive(ctx context.Context, id string) error
 	UpdateArticle(ctx context.Context, arg UpdateArticleParams) (Article, error)
+	UpdateBranch(ctx context.Context, arg UpdateBranchParams) (Branch, error)
+	UpdateCoupon(ctx context.Context, arg UpdateCouponParams) (Coupon, error)
 	UpdateLeadStatus(ctx context.Context, arg UpdateLeadStatusParams) (Lead, error)
 	UpdateOrderPayment(ctx context.Context, arg UpdateOrderPaymentParams) (ServiceOrder, error)
 	UpdateOrderStatus(ctx context.Context, arg UpdateOrderStatusParams) (ServiceOrder, error)
 	UpdatePage(ctx context.Context, arg UpdatePageParams) (Page, error)
 	UpdatePageBlock(ctx context.Context, arg UpdatePageBlockParams) (PageBlock, error)
 	UpdatePageBlockOrder(ctx context.Context, arg UpdatePageBlockOrderParams) error
+	UpdateResource(ctx context.Context, arg UpdateResourceParams) (Resource, error)
 	UpdateService(ctx context.Context, arg UpdateServiceParams) (Service, error)
 	UpdateServiceOrder(ctx context.Context, arg UpdateServiceOrderParams) error
 	UpdateSiteTheme(ctx context.Context, theme string) error
+	UpdateVacancy(ctx context.Context, arg UpdateVacancyParams) (Vacancy, error)
+	UpsertMediaMeta(ctx context.Context, arg UpsertMediaMetaParams) (MediaMetum, error)
 	UpsertRedirect(ctx context.Context, arg UpsertRedirectParams) (Redirect, error)
 	UpsertSiteContent(ctx context.Context, arg UpsertSiteContentParams) (SiteContent, error)
 	UpsertSiteSettings(ctx context.Context, arg UpsertSiteSettingsParams) (SiteSetting, error)

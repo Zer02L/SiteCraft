@@ -1,0 +1,142 @@
+package pages
+
+import (
+	"fmt"
+	"sitecraft/internal/models"
+)
+
+templ ClientCouponsTab(coupons []models.Coupon) {
+	<div class="space-y-6 max-w-5xl">
+		<div class="pb-4 border-b border-admin-border">
+			<h2 class="text-lg font-semibold text-admin-content tracking-tight">Промокоды</h2>
+			<p class="text-xs text-admin-content-muted mt-0.5">Скидки в процентах или рублях, лимиты использований и сроки действия</p>
+		</div>
+
+		<form
+			hx-post="/admin/coupons/save"
+			hx-target="#admin-tab-content"
+			hx-swap="innerHTML"
+			class="bg-admin-surface border border-admin-border rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+		>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Код</label>
+				<input type="text" name="code" required placeholder="SALE10" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono uppercase"/>
+			</div>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Тип скидки</label>
+				<select name="discount_type" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm">
+					<option value="percent">Процент (%)</option>
+					<option value="fixed">Фиксированная (₽)</option>
+				</select>
+			</div>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Значение скидки</label>
+				<input type="number" step="0.01" min="0.01" name="discount_value" required placeholder="10" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+			</div>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Мин. сумма заказа (₽)</label>
+				<input type="number" step="1" min="0" name="min_order_amount" value="0" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+			</div>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Действует до</label>
+				<input type="date" name="valid_until" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+			</div>
+			<div>
+				<label class="block text-xs font-medium text-admin-content-muted mb-1">Лимит (0 — без лимита)</label>
+				<input type="number" min="0" name="usage_limit" value="0" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+			</div>
+			<div class="sm:col-span-2 lg:col-span-3 flex items-center justify-between pt-2 border-t border-admin-border">
+				<input type="hidden" name="active" value="0"/>
+				<label class="inline-flex items-center gap-2 text-xs text-admin-content cursor-pointer">
+					<input type="checkbox" name="active" value="1" checked class="rounded border-admin-border accent-admin-accent"/>
+					<span>Активен сразу после создания</span>
+				</label>
+				<button type="submit" class="px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold cursor-pointer">
+					Добавить промокод
+				</button>
+			</div>
+		</form>
+
+		if len(coupons) == 0 {
+			<div class="p-8 text-center bg-admin-surface border border-admin-border rounded-xl text-xs text-admin-content-muted">
+				Промокоды ещё не созданы.
+			</div>
+		} else {
+			<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
+				<div class="overflow-x-auto">
+					<table class="tabular-nums w-full text-left text-xs">
+						<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted font-medium">
+							<tr>
+								<th class="py-2.5 px-4">Код</th>
+								<th class="py-2.5 px-4">Скидка</th>
+								<th class="py-2.5 px-4">Мин. заказ</th>
+								<th class="py-2.5 px-4">Использовано</th>
+								<th class="py-2.5 px-4">Срок</th>
+								<th class="py-2.5 px-4">Статус</th>
+								<th class="py-2.5 px-4 text-right">Действия</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-admin-border text-admin-content">
+							for _, c := range coupons {
+								<tr>
+									<td class="py-3 px-4 font-mono font-semibold">{ c.Code }</td>
+									<td class="py-3 px-4 font-mono">
+										if c.DiscountType == "fixed" {
+											{ fmt.Sprintf("%.0f ₽", c.DiscountValue) }
+										} else {
+											{ fmt.Sprintf("%.0f%%", c.DiscountValue) }
+										}
+									</td>
+									<td class="py-3 px-4 font-mono">{ fmt.Sprintf("%.0f ₽", c.MinOrderAmount) }</td>
+									<td class="py-3 px-4 font-mono">
+										if c.UsageLimit > 0 {
+											{ fmt.Sprintf("%d / %d", c.UsedCount, c.UsageLimit) }
+										} else {
+											{ fmt.Sprintf("%d / ∞", c.UsedCount) }
+										}
+									</td>
+									<td class="py-3 px-4 font-mono text-admin-content-muted">
+										if c.ValidUntil != "" {
+											{ c.ValidUntil }
+										} else {
+											—
+										}
+									</td>
+									<td class="py-3 px-4">
+										<button
+											type="button"
+											hx-post={ "/admin/coupons/" + c.ID + "/toggle" }
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											class={ "px-2 py-0.5 rounded-md text-[11px] font-medium border cursor-pointer",
+												templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", c.Active),
+												templ.KV("bg-admin-surface-muted text-admin-content-muted border-admin-border", !c.Active) }
+										>
+											if c.Active {
+												Активен
+											} else {
+												Выключен
+											}
+										</button>
+									</td>
+									<td class="py-3 px-4 text-right">
+										<button
+											type="button"
+											hx-post={ "/admin/coupons/" + c.ID + "/delete" }
+											hx-confirm="Удалить промокод?"
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											class="text-admin-danger hover:underline cursor-pointer"
+										>
+											Удалить
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	</div>
+}

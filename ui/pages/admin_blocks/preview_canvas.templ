@@ -3,6 +3,10 @@ package admin_blocks
 
 
 templ PreviewCanvas() {
+	@PreviewCanvasForURL("/?preview=true")
+}
+
+templ PreviewCanvasForURL(previewURL string) {
 	<!-- Правая колонка: Холст Live Preview -->
 	<div
 		x-show="responsiveView === 'both' || responsiveView === 'preview'"
@@ -21,7 +25,7 @@ templ PreviewCanvas() {
 			<div class="flex items-center gap-2 text-xs text-admin-content-muted font-mono tabular-nums">
 				<span x-text="canvasDevice === 'desktop' ? '1280px (' + Math.round(scaleFactor * 100) + '%)' : (canvasDevice === 'tablet' ? '768px' : '390px')"></span>
 				<a
-					href="/?preview=true"
+					href={ templ.SafeURL(previewURL) }
 					target="_blank"
 					class="text-admin-accent hover:text-admin-accent-hover flex items-center gap-0.5 ml-1 cursor-pointer"
 					title="Открыть в новой вкладке"
@@ -57,7 +61,7 @@ templ PreviewCanvas() {
 				>
 					<iframe
 						id="preview-canvas"
-						src="/?preview=true"
+						src={ previewURL }
 						class="bg-surface border-0 block w-full h-full"
 						title="Предпросмотр сайта"
 					></iframe>

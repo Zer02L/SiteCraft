@@ -53,6 +53,16 @@ func (q *Queries) CreateResource(ctx context.Context, arg CreateResourceParams) 
 	return i, err
 }
 
+const deleteResource = `-- name: DeleteResource :exec
+DELETE FROM resources
+WHERE id = ?
+`
+
+func (q *Queries) DeleteResource(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteResource, id)
+	return err
+}
+
 const listActiveResources = `-- name: ListActiveResources :many
 SELECT id, name, role, avatar, active, order_index, service_ids, created_at, updated_at FROM resources
 WHERE active = 1
@@ -128,4 +138,64 @@ func (q *Queries) ListResources(ctx context.Context) ([]Resource, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const toggleResourceActive = `-- name: ToggleResourceActive :exec
+UPDATE resources
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+func (q *Queries) ToggleResourceActive(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, toggleResourceActive, id)
+	return err
+}
+
+const updateResource = `-- name: UpdateResource :one
+UPDATE resources
+SET name = ?,
+    role = ?,
+    avatar = ?,
+    active = ?,
+    order_index = ?,
+    service_ids = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING id, name, role, avatar, active, order_index, service_ids, created_at, updated_at
+`
+
+type UpdateResourceParams struct {
+	Name       string `json:"name"`
+	Role       string `json:"role"`
+	Avatar     string `json:"avatar"`
+	Active     int64  `json:"active"`
+	OrderIndex int64  `json:"order_index"`
+	ServiceIds string `json:"service_ids"`
+	ID         string `json:"id"`
+}
+
+func (q *Queries) UpdateResource(ctx context.Context, arg UpdateResourceParams) (Resource, error) {
+	row := q.db.QueryRowContext(ctx, updateResource,
+		arg.Name,
+		arg.Role,
+		arg.Avatar,
+		arg.Active,
+		arg.OrderIndex,
+		arg.ServiceIds,
+		arg.ID,
+	)
+	var i Resource
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Role,
+		&i.Avatar,
+		&i.Active,
+		&i.OrderIndex,
+		&i.ServiceIds,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

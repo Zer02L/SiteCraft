@@ -8,6 +8,9 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"sitecraft/internal/models"
@@ -20,6 +23,7 @@ var httpClient = &http.Client{
 // PaymentProvider abstracts online payment systems (ЮKassa, Tinkoff, Stripe, Mock)
 type PaymentProvider interface {
 	CreatePayment(req models.PaymentRequest) (models.PaymentResponse, error)
+	GetPaymentStatus(ctx context.Context, paymentID string) (models.PaymentStatus, error)
 }
 
 // YooKassaClient implements payments via ЮKassa REST API
@@ -62,6 +66,11 @@ func (y *YooKassaClient) CreatePayment(req models.PaymentRequest) (models.Paymen
 			"return_url": req.ReturnURL,
 		},
 		"description": req.Description,
+	}
+	if req.OrderCode != "" {
+		payload["metadata"] = map[string]interface{}{
+			"order_code": req.OrderCode,
+		}
 	}
 
 	bodyBytes, err := json.Marshal(payload)
@@ -119,16 +128,94 @@ func (y *YooKassaClient) CreatePayment(req models.PaymentRequest) (models.Paymen
 	}, nil
 }
 
+// GetPaymentStatus queries ЮKassa REST API for the authoritative status of a payment.
+func (y *YooKassaClient) GetPaymentStatus(ctx context.Context, paymentID string) (models.PaymentStatus, error) {
+	paymentID = strings.TrimSpace(paymentID)
+	if paymentID == "" {
+		return models.PaymentStatus{}, fmt.Errorf("payment id is required")
+	}
+	apiBase := strings.TrimRight(y.BaseURL, "/")
+	if apiBase == "" {
+		apiBase = "https://api.yookassa.ru/v3/payments"
+	}
+	apiURL := apiBase + "/" + url.PathEscape(paymentID)
+
+	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	httpReq, err := http.NewRequestWithContext(reqCtx, http.MethodGet, apiURL, nil)
+	if err != nil {
+		return models.PaymentStatus{}, err
+	}
+	httpReq.SetBasicAuth(y.ShopID, y.Secret)
+
+	client := y.HTTPClient
+	if client == nil {
+		client = httpClient
+	}
+	resp, err := client.Do(httpReq)
+	if err != nil {
+		return models.PaymentStatus{}, fmt.Errorf("yookassa status request failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	respBody, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 300 {
+		return models.PaymentStatus{}, fmt.Errorf("yookassa status error %d: %s", resp.StatusCode, string(respBody))
+	}
+
+	var resData struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+		Paid   bool   `json:"paid"`
+		Amount struct {
+			Value    string `json:"value"`
+			Currency string `json:"currency"`
+		} `json:"amount"`
+		Metadata struct {
+			OrderCode string `json:"order_code"`
+		} `json:"metadata"`
+	}
+	if err := json.Unmarshal(respBody, &resData); err != nil {
+		return models.PaymentStatus{}, fmt.Errorf("failed to parse yookassa status response: %w", err)
+	}
+
+	amt, _ := strconv.ParseFloat(resData.Amount.Value, 64)
+	return models.PaymentStatus{
+		ID:        resData.ID,
+		Status:    resData.Status,
+		Paid:      resData.Paid,
+		Amount:    amt,
+		Currency:  resData.Amount.Currency,
+		OrderCode: resData.Metadata.OrderCode,
+	}, nil
+}
+
 // MockPaymentProvider handles test payments
 type MockPaymentProvider struct{}
 
 func (m *MockPaymentProvider) CreatePayment(req models.PaymentRequest) (models.PaymentResponse, error) {
-	mockID := fmt.Sprintf("mock_pay_%d", time.Now().Unix())
+	mockID := fmt.Sprintf("mock_pay_%d", time.Now().UnixNano())
 	slog.Info("Created test payment", "id", mockID, "amount", req.Amount, "currency", req.Currency)
+	payURL := fmt.Sprintf("/payment/success?payment_id=%s&amount=%.2f", url.QueryEscape(mockID), req.Amount)
+	if req.OrderCode != "" {
+		payURL += "&order_code=" + url.QueryEscape(req.OrderCode)
+	}
 	return models.PaymentResponse{
 		PaymentID:  mockID,
 		Status:     "pending",
-		PaymentURL: fmt.Sprintf("/payment/success?payment_id=%s&amount=%.2f", mockID, req.Amount),
+		PaymentURL: payURL,
 		IsMock:     true,
+	}, nil
+}
+
+func (m *MockPaymentProvider) GetPaymentStatus(_ context.Context, paymentID string) (models.PaymentStatus, error) {
+	if !strings.HasPrefix(paymentID, "mock_pay_") {
+		return models.PaymentStatus{}, fmt.Errorf("unknown mock payment id: %s", paymentID)
+	}
+	return models.PaymentStatus{
+		ID:       paymentID,
+		Status:   "succeeded",
+		Paid:     true,
+		Currency: "RUB",
 	}, nil
 }

@@ -20,3 +20,30 @@ UPDATE coupons
 SET used_count = used_count + 1,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?;
+
+-- name: GetCouponByID :one
+SELECT * FROM coupons
+WHERE id = ? LIMIT 1;
+
+-- name: UpdateCoupon :one
+UPDATE coupons
+SET code = ?,
+    discount_type = ?,
+    discount_value = ?,
+    min_order_amount = ?,
+    valid_until = ?,
+    usage_limit = ?,
+    active = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING *;
+
+-- name: ToggleCouponActive :exec
+UPDATE coupons
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;
+
+-- name: DeleteCoupon :exec
+DELETE FROM coupons
+WHERE id = ?;

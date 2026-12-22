@@ -80,6 +80,21 @@ type Lead struct {
 	UpdatedAt   string `json:"updated_at"`
 }
 
+type MediaMetum struct {
+	Filename  string `json:"filename"`
+	AltText   string `json:"alt_text"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+type NotificationLog struct {
+	ID           string `json:"id"`
+	LeadID       string `json:"lead_id"`
+	Channel      string `json:"channel"`
+	Status       string `json:"status"`
+	ErrorMessage string `json:"error_message"`
+	CreatedAt    string `json:"created_at"`
+}
+
 type Page struct {
 	ID             string `json:"id"`
 	Slug           string `json:"slug"`
@@ -102,6 +117,15 @@ type PageBlock struct {
 	Payload    string `json:"payload"`
 	CreatedAt  string `json:"created_at"`
 	UpdatedAt  string `json:"updated_at"`
+}
+
+type PageBlockRevision struct {
+	ID        string `json:"id"`
+	BlockID   string `json:"block_id"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Payload   string `json:"payload"`
+	CreatedAt string `json:"created_at"`
 }
 
 type Redirect struct {
@@ -255,6 +279,7 @@ type SiteSetting struct {
 	AiModelName             string `json:"ai_model_name"`
 	AiProxyUrl              string `json:"ai_proxy_url"`
 	AiFolderID              string `json:"ai_folder_id"`
+	CommerceConfig          string `json:"commerce_config"`
 }
 
 type Vacancy struct {

@@ -17,7 +17,7 @@ type Store struct {
 	settings              models.SiteSettings
 	content               models.SiteContent
 	services              []models.ServiceItem
-	blocks                []models.PageBlock
+	blocksByPage          map[string][]models.PageBlock
 	articles              []models.ArticleItem
 	recentActivity        []models.RecentActivityItem
 	recentActivityExpires time.Time
@@ -25,7 +25,6 @@ type Store struct {
 	settingsSet           bool
 	contentSet            bool
 	servicesSet           bool
-	blocksSet             bool
 	articlesSet           bool
 }
 
@@ -99,28 +98,58 @@ func (s *Store) InvalidateServices() {
 }
 
 func (s *Store) GetBlocks() ([]models.PageBlock, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if !s.blocksSet {
-		return nil, false
-	}
-	out := make([]models.PageBlock, len(s.blocks))
-	copy(out, s.blocks)
-	return out, true
+	return s.GetBlocksForPage("")
 }
 
 func (s *Store) SetBlocks(blocks []models.PageBlock) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.blocks = make([]models.PageBlock, len(blocks))
-	copy(s.blocks, blocks)
-	s.blocksSet = true
+	s.SetBlocksForPage("", blocks)
 }
 
 func (s *Store) InvalidateBlocks() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.blocksSet = false
+	s.blocksByPage = nil
+}
+
+// GetBlocksForPage returns a copy of cached blocks for the given pageID ("" for home).
+func (s *Store) GetBlocksForPage(pageID string) ([]models.PageBlock, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.blocksByPage == nil {
+		return nil, false
+	}
+	src, ok := s.blocksByPage[pageID]
+	if !ok {
+		return nil, false
+	}
+	out := make([]models.PageBlock, len(src))
+	copy(out, src)
+	return out, true
+}
+
+// SetBlocksForPage stores a defensive copy of blocks under pageID ("" for home).
+func (s *Store) SetBlocksForPage(pageID string, blocks []models.PageBlock) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.blocksByPage == nil {
+		s.blocksByPage = make(map[string][]models.PageBlock)
+	}
+	cp := make([]models.PageBlock, len(blocks))
+	copy(cp, blocks)
+	s.blocksByPage[pageID] = cp
+}
+
+// InvalidateBlocksForPage clears cached blocks for a single pageID ("" or "home" clears home).
+func (s *Store) InvalidateBlocksForPage(pageID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.blocksByPage == nil {
+		return
+	}
+	if pageID == "home" {
+		pageID = ""
+	}
+	delete(s.blocksByPage, pageID)
 }
 
 func (s *Store) GetArticles() ([]models.ArticleItem, bool) {
@@ -233,7 +262,7 @@ func (s *Store) InvalidateAll() {
 	s.settingsSet = false
 	s.contentSet = false
 	s.servicesSet = false
-	s.blocksSet = false
+	s.blocksByPage = nil
 	s.articlesSet = false
 	s.redirectsPtr.Store(nil)
 	s.recentActivity = nil

@@ -2,14 +2,13 @@ package server
 
 import (
 	"encoding/json"
-	"encoding/xml"
 	"log/slog"
 	"net/http"
 	"strings"
-	"time"
 
 	"sitecraft/internal/auth"
 	"sitecraft/internal/data"
+	"sitecraft/internal/exporter"
 	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
 	"sitecraft/ui/pages"
@@ -141,91 +140,15 @@ func (s *Server) HandleBlogPost(w http.ResponseWriter, r *http.Request) {
 	_ = pages.BlogPost(settings, content, articleItem, allArticles).Render(ctx, w)
 }
 
-type sitemapURL struct {
-	Loc     string `xml:"loc"`
-	LastMod string `xml:"lastmod,omitempty"`
-}
-
-type sitemapURLSet struct {
-	XMLName xml.Name     `xml:"urlset"`
-	Xmlns   string       `xml:"xmlns,attr"`
-	URLs    []sitemapURL `xml:"url"`
-}
-
-func formatSitemapDate(raw, fallback string) string {
-	if t := models.ParsePublishDate(raw); !t.IsZero() {
-		return t.Format("2006-01-02")
-	}
-	return fallback
-}
-
 // HandleSitemap generates a dynamic XML sitemap including published articles and pages.
 func (s *Server) HandleSitemap(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	baseURL := s.requestBaseURL(r)
-	today := time.Now().UTC().Format("2006-01-02")
-
-	settings, _ := s.Repo.GetSiteSettings(ctx)
-
-	seen := make(map[string]struct{})
-	var urls []sitemapURL
-	addURL := func(path, lastmod string) {
-		if path == "" || path[0] != '/' {
-			path = "/" + path
-		}
-		loc := baseURL + path
-		if _, exists := seen[loc]; exists {
-			return
-		}
-		seen[loc] = struct{}{}
-		urls = append(urls, sitemapURL{Loc: loc, LastMod: lastmod})
-	}
-
-	addURL("/", today)
-	addURL("/shop", today)
-	if settings.EnableCareers {
-		addURL("/careers", today)
-	}
-	if settings.EnableTracker {
-		addURL("/track", today)
-	}
-	addURL("/privacy", today)
-	addURL("/terms", today)
-
-	if settings.EnableBlog {
-		addURL("/blog", today)
-		if articles, err := s.Repo.GetArticles(ctx); err == nil {
-			for _, a := range articles {
-				if !a.IsLive() || strings.TrimSpace(a.Slug) == "" {
-					continue
-				}
-				addURL("/blog/"+a.Slug, formatSitemapDate(a.PublishedAt, today))
-			}
-		}
-	}
-
-	if customPages, err := s.Queries.ListPages(ctx); err == nil {
-		for _, p := range customPages {
-			slug := strings.Trim(strings.TrimSpace(p.Slug), "/")
-			if p.IsPublished != 1 || slug == "" || slug == "home" {
-				continue
-			}
-			addURL("/"+slug, formatSitemapDate(p.UpdatedAt, today))
-		}
-	}
-
-	payload, err := xml.MarshalIndent(sitemapURLSet{
-		Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9",
-		URLs:  urls,
-	}, "", "  ")
+	payload, err := exporter.BuildSitemapXML(r.Context(), s.Repo, s.requestBaseURL(r))
 	if err != nil {
 		http.Error(w, "Failed to generate sitemap", http.StatusInternalServerError)
 		return
 	}
-
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
-	_, _ = w.Write([]byte(xml.Header))
-	_, _ = w.Write(payload)
+	_, _ = w.Write(payload) //nolint:gosec // G705: XML-marshaled sitemap served with application/xml Content-Type
 }
 
 func (s *Server) renderTrackOrderByCode(w http.ResponseWriter, r *http.Request, code string) {
@@ -328,11 +251,70 @@ func (s *Server) HandleVIPClub(w http.ResponseWriter, r *http.Request) {
 func (s *Server) HandleRobotsTxt(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=86400")
-	_, _ = w.Write([]byte("User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /client/\n"))
+	_, _ = w.Write([]byte(exporter.RobotsTxtContent(s.requestBaseURL(r)))) //nolint:gosec // G705: plain-text robots.txt served with text/plain Content-Type
 }
 
 // HandleFavicon responds cleanly so browser /favicon.ico requests do not log 404 console errors.
 func (s *Server) HandleFavicon(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// IsReservedPageSlug reports whether slug conflicts with a built-in SiteCraft route.
+func IsReservedPageSlug(slug string) bool {
+	return models.IsReservedPageSlug(slug)
+}
+
+// HandleCustomPage renders an admin-managed standalone page routed at /{slug}.
+func (s *Server) HandleCustomPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	slug := strings.Trim(strings.ToLower(strings.TrimSpace(chi.URLParam(r, "slug"))), "/")
+	if IsReservedPageSlug(slug) {
+		http.NotFound(w, r)
+		return
+	}
+
+	page, err := s.Repo.GetPageBySlug(ctx, slug)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	isAdmin := s.SessionMgr != nil && s.SessionMgr.GetBool(ctx, auth.SessionKeyAdminAuth)
+	if !page.IsPublished && !isAdmin {
+		http.NotFound(w, r)
+		return
+	}
+	if !page.IsPublished {
+		w.Header().Set("Cache-Control", "private, no-cache, no-store, must-revalidate")
+		w.Header().Set("Pragma", "no-cache")
+		w.Header().Set("Expires", "0")
+	}
+
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	content, _ := s.Repo.GetSiteContent(ctx)
+	services, _ := s.Repo.GetServices(ctx)
+	bookedSlots, _ := s.Repo.GetBookedSlots(ctx)
+	blocks, _ := s.Repo.GetPageBlocksByPageID(ctx, page.ID)
+	resources, _ := s.Repo.GetResources(ctx)
+	reviews, _ := s.Repo.GetReviews(ctx)
+	branches, _ := s.Repo.GetBranches(ctx)
+	vacancies, _ := s.Repo.GetVacancies(ctx)
+
+	content = i18n.LocalizeContent(ctx, content)
+	services = i18n.LocalizeServices(ctx, services)
+
+	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = pages.CustomPage(pages.HomePageData{
+		Settings:    settings,
+		Content:     content,
+		Services:    services,
+		BookedSlots: map[string][]string{"": bookedSlots},
+		Blocks:      blocks,
+		Resources:   resources,
+		Reviews:     reviews,
+		Branches:    branches,
+		Vacancies:   vacancies,
+	}, page).Render(ctx, w)
 }

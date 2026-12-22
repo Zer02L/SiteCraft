@@ -71,6 +71,16 @@ func (q *Queries) CreateBranch(ctx context.Context, arg CreateBranchParams) (Bra
 	return i, err
 }
 
+const deleteBranch = `-- name: DeleteBranch :exec
+DELETE FROM branches
+WHERE id = ?
+`
+
+func (q *Queries) DeleteBranch(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteBranch, id)
+	return err
+}
+
 const listActiveBranches = `-- name: ListActiveBranches :many
 SELECT id, name, city, address, phone, work_hours, lat, lng, metro, services, is_main, active, order_index, created_at, updated_at FROM branches
 WHERE active = 1
@@ -158,4 +168,88 @@ func (q *Queries) ListBranches(ctx context.Context) ([]Branch, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const toggleBranchActive = `-- name: ToggleBranchActive :exec
+UPDATE branches
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+func (q *Queries) ToggleBranchActive(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, toggleBranchActive, id)
+	return err
+}
+
+const updateBranch = `-- name: UpdateBranch :one
+UPDATE branches
+SET name = ?,
+    city = ?,
+    address = ?,
+    phone = ?,
+    work_hours = ?,
+    lat = ?,
+    lng = ?,
+    metro = ?,
+    services = ?,
+    is_main = ?,
+    active = ?,
+    order_index = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING id, name, city, address, phone, work_hours, lat, lng, metro, services, is_main, active, order_index, created_at, updated_at
+`
+
+type UpdateBranchParams struct {
+	Name       string  `json:"name"`
+	City       string  `json:"city"`
+	Address    string  `json:"address"`
+	Phone      string  `json:"phone"`
+	WorkHours  string  `json:"work_hours"`
+	Lat        float64 `json:"lat"`
+	Lng        float64 `json:"lng"`
+	Metro      string  `json:"metro"`
+	Services   string  `json:"services"`
+	IsMain     int64   `json:"is_main"`
+	Active     int64   `json:"active"`
+	OrderIndex int64   `json:"order_index"`
+	ID         string  `json:"id"`
+}
+
+func (q *Queries) UpdateBranch(ctx context.Context, arg UpdateBranchParams) (Branch, error) {
+	row := q.db.QueryRowContext(ctx, updateBranch,
+		arg.Name,
+		arg.City,
+		arg.Address,
+		arg.Phone,
+		arg.WorkHours,
+		arg.Lat,
+		arg.Lng,
+		arg.Metro,
+		arg.Services,
+		arg.IsMain,
+		arg.Active,
+		arg.OrderIndex,
+		arg.ID,
+	)
+	var i Branch
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.City,
+		&i.Address,
+		&i.Phone,
+		&i.WorkHours,
+		&i.Lat,
+		&i.Lng,
+		&i.Metro,
+		&i.Services,
+		&i.IsMain,
+		&i.Active,
+		&i.OrderIndex,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

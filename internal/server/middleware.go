@@ -14,6 +14,14 @@ import (
 	"sitecraft/internal/media"
 )
 
+// GetUTMData extracts UTM attribution stored by HTTPUTMMiddleware from request context.
+func GetUTMData(ctx context.Context) UTMData {
+	if val, ok := ctx.Value(utmContextKey{}).(UTMData); ok {
+		return val
+	}
+	return UTMData{}
+}
+
 func maxBodyBytesForPath(path string) int64 {
 	switch path {
 	case "/admin/importer/upload", "/client/importer/upload":

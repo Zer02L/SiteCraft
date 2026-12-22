@@ -24,7 +24,6 @@ NAME=""
 PRESET=""
 THEME=""
 PORT="8090"
-ADMIN_EMAIL="admin@local.dev"
 ADMIN_PASS="admin123456"
 AUTORUN=""
 
@@ -35,17 +34,16 @@ while [[ "$#" -gt 0 ]]; do
     --preset=*) PRESET="${1#*=}" ;;
     --theme=*) THEME="${1#*=}" ;;
     --port=*) PORT="${1#*=}" ;;
-    --admin-email=*) ADMIN_EMAIL="${1#*=}" ;;
+    --admin-email=*) ;; # legacy no-op: /admin uses password-only auth
     --admin-pass=*) ADMIN_PASS="${1#*=}" ;;
     --autorun) AUTORUN="yes" ;;
     -h | --help)
       echo "Использование: $0 [опции]"
       echo "  --name=<имя>         Имя исполняемого файла (по умолчанию: sitecraft-app)"
-      echo "  --preset=<пресет>    Нишевый пресет: legal, medical, auto, beauty"
+      echo "  --preset=<пресет>    Нишевый пресет из presets/*.json"
       echo "  --theme=<тема>       Дизайн-тема: legal, medical, auto, beauty, tech, dark"
       echo "  --port=<порт>        Порт сервера (по умолчанию: 8090)"
-      echo "  --admin-email=<email> Email суперпользователя"
-      echo "  --admin-pass=<пароль> Пароль суперпользователя"
+      echo "  --admin-pass=<пароль> Пароль администратора (минимум 8 символов)"
       echo "  --autorun            Автоматически запустить сервер после сборки"
       exit 0
       ;;
@@ -61,21 +59,30 @@ done
 # ----------------------------------------------------
 if [ -z "$PRESET" ]; then
   echo -e "${BOLD}Выберите сферу деятельности сайта (пресет структуры и контента):${RESET}"
-  echo -e "  ${GREEN}1)${RESET} ⚖️  Юриспруденция / Нотариус / Адвокат    (${CYAN}legal${RESET})"
-  echo -e "  ${GREEN}2)${RESET} 🏥 Медицинский центр / Клиника / УЗИ   (${CYAN}medical${RESET})"
-  echo -e "  ${GREEN}3)${RESET} 🚗 Автосервис / СТО / Диагностика      (${CYAN}auto${RESET})"
-  echo -e "  ${GREEN}4)${RESET} 🌸 Салон красоты / SPA / Стилисты      (${CYAN}beauty${RESET})"
-  echo -e "  ${GREEN}5)${RESET} 🧪 Тестовый полигон всех 20 модулей    (${CYAN}test${RESET})"
-  echo ""
-  read -r -p "Введите номер [1-5] (по умолчанию 1): " PRESET_CHOICE
+  PRESET_LIST=()
+  for preset_file in presets/*.json; do
+    [ -f "$preset_file" ] || continue
+    preset_name="$(basename "$preset_file" .json)"
+    PRESET_LIST+=("$preset_name")
+  done
 
-  case "$PRESET_CHOICE" in
-    2) PRESET="medical" ;;
-    3) PRESET="auto" ;;
-    4) PRESET="beauty" ;;
-    5) PRESET="test" ;;
-    *) PRESET="legal" ;;
-  esac
+  if [ "${#PRESET_LIST[@]}" -eq 0 ]; then
+    echo "Не найдено ни одного пресета в каталоге presets/"
+    exit 1
+  fi
+
+  idx=1
+  for preset_name in "${PRESET_LIST[@]}"; do
+    echo -e "  ${GREEN}${idx})${RESET} ${CYAN}${preset_name}${RESET}"
+    idx=$((idx + 1))
+  done
+  echo ""
+  read -r -p "Введите номер [1-${#PRESET_LIST[@]}] (по умолчанию 1): " PRESET_CHOICE
+  if [[ "$PRESET_CHOICE" =~ ^[0-9]+$ ]] && [ "$PRESET_CHOICE" -ge 1 ] && [ "$PRESET_CHOICE" -le "${#PRESET_LIST[@]}" ]; then
+    PRESET="${PRESET_LIST[$((PRESET_CHOICE - 1))]}"
+  else
+    PRESET="${PRESET_LIST[0]}"
+  fi
 fi
 
 # ----------------------------------------------------
@@ -96,14 +103,11 @@ if [ -z "$NAME" ]; then
 fi
 
 # ----------------------------------------------------
-# 4. Учётная запись администратора
+# 4. Пароль администратора SiteCraft (/admin)
 # ----------------------------------------------------
 echo ""
-echo -e "${BOLD}Настройка суперпользователя PocketBase:${RESET}"
-read -r -p "Email админа [Enter для '${ADMIN_EMAIL}']: " INPUT_EMAIL
-ADMIN_EMAIL="${INPUT_EMAIL:-$ADMIN_EMAIL}"
-
-read -r -p "Пароль админа [Enter для '${ADMIN_PASS}']: " INPUT_PASS
+echo -e "${BOLD}Настройка администратора SiteCraft (/admin):${RESET}"
+read -r -p "Пароль админа [Enter для '${ADMIN_PASS}', минимум 8 символов]: " INPUT_PASS
 ADMIN_PASS="${INPUT_PASS:-$ADMIN_PASS}"
 
 # ----------------------------------------------------
@@ -114,17 +118,16 @@ echo -e "${YELLOW}${BOLD}=== Параметры сборки ===${RESET}"
 echo -e "  📦 Пресет ниши:    ${GREEN}$PRESET${RESET}"
 echo -e "  🎨 Дизайн-тема:    ${GREEN}$THEME${RESET}"
 echo -e "  📁 Имя бинарника:  ${GREEN}bin/$NAME${RESET}"
-echo -e "  👤 Email админа:   ${CYAN}$ADMIN_EMAIL${RESET}"
-echo -e "  🔑 Пароль админа:  ${CYAN}$ADMIN_PASS${RESET}"
+echo -e "  🔑 Пароль админа:  ${CYAN}(будет сохранён в bcrypt)${RESET}"
 echo -e "========================="
 echo ""
 
-# Проверка окружения сборки: Devenv или локальные утилиты
+# Проверка окружения сборки: mise или локальные утилиты
 RUN_PREFIX=""
 if ! command -v templ &>/dev/null || ! command -v tailwindcss &>/dev/null; then
-  if command -v devenv &>/dev/null; then
-    echo -e "${PURPLE}ℹ️ Утилиты сборки будут запущены через devenv shell...${RESET}"
-    RUN_PREFIX="devenv shell --"
+  if command -v mise &>/dev/null; then
+    echo -e "${PURPLE}ℹ️ Утилиты сборки будут запущены через mise exec...${RESET}"
+    RUN_PREFIX="mise exec --"
   fi
 fi
 
@@ -158,8 +161,7 @@ else
 fi
 
 echo -e "👤 ${BOLD}[4/4] Инициализация базы данных и пресета...${RESET}"
-"./bin/$NAME" superuser upsert "$ADMIN_EMAIL" "$ADMIN_PASS" >/dev/null 2>&1 || true
-"./bin/$NAME" apply-preset "$PRESET" --theme="$THEME" >/dev/null 2>&1 || true
+printf '%s\n' "$ADMIN_PASS" | "./bin/$NAME" init --non-interactive --preset="$PRESET" --theme="$THEME" --port="$PORT" --admin-pass-stdin
 
 echo ""
 echo -e "${GREEN}${BOLD}✅ Проект успешно собран и настроен для [${PRESET}] (тема: ${THEME})!${RESET}"
@@ -186,9 +188,8 @@ if [ "$AUTORUN" = "yes" ]; then
   echo ""
   echo -e "🚀 ${BOLD}Запуск сервера SiteCraft...${RESET}"
   echo -e "  🌐 Публичный сайт:   ${CYAN}http://127.0.0.1:${PORT}${RESET}"
-  echo -e "  ⚙️  Панель управления: ${CYAN}http://127.0.0.1:${PORT}/_/${RESET}"
-  echo -e "     Логин:  ${BOLD}$ADMIN_EMAIL${RESET}"
-  echo -e "     Пароль: ${BOLD}$ADMIN_PASS${RESET}"
+  echo -e "  ⚙️  Панель управления: ${CYAN}http://127.0.0.1:${PORT}/admin${RESET}"
+  echo -e "     Вход выполняется по заданному паролю администратора."
   echo -e "  (Для остановки нажмите Ctrl+C)"
   echo ""
   exec "./bin/$NAME" serve --http="127.0.0.1:${PORT}" --preset="$PRESET" --theme="$THEME"
@@ -196,5 +197,5 @@ else
   echo "Для ручного запуска выполните:"
   echo -e "  ${BOLD}./bin/$NAME serve --http=127.0.0.1:${PORT} --preset=$PRESET --theme=$THEME${RESET}"
   echo ""
-  echo "Панель управления PocketBase: http://127.0.0.1:${PORT}/_/"
+  echo "Панель управления SiteCraft: http://127.0.0.1:${PORT}/admin"
 fi

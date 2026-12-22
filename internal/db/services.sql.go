@@ -58,6 +58,27 @@ func (q *Queries) CreateService(ctx context.Context, arg CreateServiceParams) (S
 	return i, err
 }
 
+const decrementServiceStock = `-- name: DecrementServiceStock :execrows
+UPDATE services
+SET stock_count = stock_count - ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ? AND is_deleted = 0 AND is_preorder = 0 AND stock_count >= ?
+`
+
+type DecrementServiceStockParams struct {
+	StockCount   int64  `json:"stock_count"`
+	ID           string `json:"id"`
+	StockCount_2 int64  `json:"stock_count_2"`
+}
+
+func (q *Queries) DecrementServiceStock(ctx context.Context, arg DecrementServiceStockParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, decrementServiceStock, arg.StockCount, arg.ID, arg.StockCount_2)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteAllServices = `-- name: DeleteAllServices :exec
 DELETE FROM services
 `

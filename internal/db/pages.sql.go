@@ -9,6 +9,43 @@ import (
 	"context"
 )
 
+const createBlockRevision = `-- name: CreateBlockRevision :one
+INSERT INTO page_block_revisions (
+    id, block_id, title, content, payload, created_at
+) VALUES (
+    ?, ?, ?, ?, ?, CURRENT_TIMESTAMP
+)
+RETURNING id, block_id, title, content, payload, created_at
+`
+
+type CreateBlockRevisionParams struct {
+	ID      string `json:"id"`
+	BlockID string `json:"block_id"`
+	Title   string `json:"title"`
+	Content string `json:"content"`
+	Payload string `json:"payload"`
+}
+
+func (q *Queries) CreateBlockRevision(ctx context.Context, arg CreateBlockRevisionParams) (PageBlockRevision, error) {
+	row := q.db.QueryRowContext(ctx, createBlockRevision,
+		arg.ID,
+		arg.BlockID,
+		arg.Title,
+		arg.Content,
+		arg.Payload,
+	)
+	var i PageBlockRevision
+	err := row.Scan(
+		&i.ID,
+		&i.BlockID,
+		&i.Title,
+		&i.Content,
+		&i.Payload,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createPage = `-- name: CreatePage :one
 INSERT INTO pages (
     id, slug, title, seo_title, seo_description, is_published, created_at, updated_at
@@ -106,6 +143,27 @@ func (q *Queries) DeleteAllPageBlocks(ctx context.Context) error {
 	return err
 }
 
+const deleteOldBlockRevisions = `-- name: DeleteOldBlockRevisions :exec
+DELETE FROM page_block_revisions
+WHERE page_block_revisions.block_id = ?
+  AND page_block_revisions.id NOT IN (
+      SELECT r2.id FROM page_block_revisions AS r2
+      WHERE r2.block_id = ?
+      ORDER BY r2.created_at DESC, r2.id DESC
+      LIMIT 10
+  )
+`
+
+type DeleteOldBlockRevisionsParams struct {
+	BlockID   string `json:"block_id"`
+	BlockID_2 string `json:"block_id_2"`
+}
+
+func (q *Queries) DeleteOldBlockRevisions(ctx context.Context, arg DeleteOldBlockRevisionsParams) error {
+	_, err := q.db.ExecContext(ctx, deleteOldBlockRevisions, arg.BlockID, arg.BlockID_2)
+	return err
+}
+
 const deletePage = `-- name: DeletePage :exec
 DELETE FROM pages
 WHERE id = ?
@@ -124,6 +182,41 @@ WHERE id = ?
 func (q *Queries) DeletePageBlock(ctx context.Context, id string) error {
 	_, err := q.db.ExecContext(ctx, deletePageBlock, id)
 	return err
+}
+
+const deletePageBlocksByPageID = `-- name: DeletePageBlocksByPageID :exec
+DELETE FROM page_blocks
+WHERE page_id = ?
+`
+
+func (q *Queries) DeletePageBlocksByPageID(ctx context.Context, pageID string) error {
+	_, err := q.db.ExecContext(ctx, deletePageBlocksByPageID, pageID)
+	return err
+}
+
+const getBlockRevisionByID = `-- name: GetBlockRevisionByID :one
+SELECT id, block_id, title, content, payload, created_at FROM page_block_revisions
+WHERE id = ? AND block_id = ?
+LIMIT 1
+`
+
+type GetBlockRevisionByIDParams struct {
+	ID      string `json:"id"`
+	BlockID string `json:"block_id"`
+}
+
+func (q *Queries) GetBlockRevisionByID(ctx context.Context, arg GetBlockRevisionByIDParams) (PageBlockRevision, error) {
+	row := q.db.QueryRowContext(ctx, getBlockRevisionByID, arg.ID, arg.BlockID)
+	var i PageBlockRevision
+	err := row.Scan(
+		&i.ID,
+		&i.BlockID,
+		&i.Title,
+		&i.Content,
+		&i.Payload,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const getPageBlockByID = `-- name: GetPageBlockByID :one
@@ -149,6 +242,27 @@ func (q *Queries) GetPageBlockByID(ctx context.Context, id string) (PageBlock, e
 	return i, err
 }
 
+const getPageByID = `-- name: GetPageByID :one
+SELECT id, slug, title, seo_title, seo_description, is_published, created_at, updated_at FROM pages
+WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetPageByID(ctx context.Context, id string) (Page, error) {
+	row := q.db.QueryRowContext(ctx, getPageByID, id)
+	var i Page
+	err := row.Scan(
+		&i.ID,
+		&i.Slug,
+		&i.Title,
+		&i.SeoTitle,
+		&i.SeoDescription,
+		&i.IsPublished,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getPageBySlug = `-- name: GetPageBySlug :one
 SELECT id, slug, title, seo_title, seo_description, is_published, created_at, updated_at FROM pages
 WHERE slug = ? LIMIT 1
@@ -168,6 +282,46 @@ func (q *Queries) GetPageBySlug(ctx context.Context, slug string) (Page, error) 
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const listAllHomePageBlocks = `-- name: ListAllHomePageBlocks :many
+SELECT id, page_id, type, title, content, order_index, active, payload, created_at, updated_at FROM page_blocks
+WHERE (page_id = '' OR page_id = 'home')
+ORDER BY order_index ASC
+`
+
+func (q *Queries) ListAllHomePageBlocks(ctx context.Context) ([]PageBlock, error) {
+	rows, err := q.db.QueryContext(ctx, listAllHomePageBlocks)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PageBlock{}
+	for rows.Next() {
+		var i PageBlock
+		if err := rows.Scan(
+			&i.ID,
+			&i.PageID,
+			&i.Type,
+			&i.Title,
+			&i.Content,
+			&i.OrderIndex,
+			&i.Active,
+			&i.Payload,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listAllPageBlocks = `-- name: ListAllPageBlocks :many
@@ -209,6 +363,123 @@ func (q *Queries) ListAllPageBlocks(ctx context.Context) ([]PageBlock, error) {
 	return items, nil
 }
 
+const listAllPageBlocksByPageID = `-- name: ListAllPageBlocksByPageID :many
+SELECT id, page_id, type, title, content, order_index, active, payload, created_at, updated_at FROM page_blocks
+WHERE page_id = ?
+ORDER BY order_index ASC
+`
+
+func (q *Queries) ListAllPageBlocksByPageID(ctx context.Context, pageID string) ([]PageBlock, error) {
+	rows, err := q.db.QueryContext(ctx, listAllPageBlocksByPageID, pageID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PageBlock{}
+	for rows.Next() {
+		var i PageBlock
+		if err := rows.Scan(
+			&i.ID,
+			&i.PageID,
+			&i.Type,
+			&i.Title,
+			&i.Content,
+			&i.OrderIndex,
+			&i.Active,
+			&i.Payload,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listBlockRevisions = `-- name: ListBlockRevisions :many
+SELECT id, block_id, title, content, payload, created_at FROM page_block_revisions
+WHERE block_id = ?
+ORDER BY created_at DESC, id DESC
+LIMIT 10
+`
+
+func (q *Queries) ListBlockRevisions(ctx context.Context, blockID string) ([]PageBlockRevision, error) {
+	rows, err := q.db.QueryContext(ctx, listBlockRevisions, blockID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PageBlockRevision{}
+	for rows.Next() {
+		var i PageBlockRevision
+		if err := rows.Scan(
+			&i.ID,
+			&i.BlockID,
+			&i.Title,
+			&i.Content,
+			&i.Payload,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listHomePageBlocks = `-- name: ListHomePageBlocks :many
+SELECT id, page_id, type, title, content, order_index, active, payload, created_at, updated_at FROM page_blocks
+WHERE (page_id = '' OR page_id = 'home') AND active = 1
+ORDER BY order_index ASC
+`
+
+func (q *Queries) ListHomePageBlocks(ctx context.Context) ([]PageBlock, error) {
+	rows, err := q.db.QueryContext(ctx, listHomePageBlocks)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PageBlock{}
+	for rows.Next() {
+		var i PageBlock
+		if err := rows.Scan(
+			&i.ID,
+			&i.PageID,
+			&i.Type,
+			&i.Title,
+			&i.Content,
+			&i.OrderIndex,
+			&i.Active,
+			&i.Payload,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPageBlocks = `-- name: ListPageBlocks :many
 SELECT id, page_id, type, title, content, order_index, active, payload, created_at, updated_at FROM page_blocks
 WHERE (page_id = ? OR page_id = '') AND active = 1
@@ -217,6 +488,46 @@ ORDER BY order_index ASC
 
 func (q *Queries) ListPageBlocks(ctx context.Context, pageID string) ([]PageBlock, error) {
 	rows, err := q.db.QueryContext(ctx, listPageBlocks, pageID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PageBlock{}
+	for rows.Next() {
+		var i PageBlock
+		if err := rows.Scan(
+			&i.ID,
+			&i.PageID,
+			&i.Type,
+			&i.Title,
+			&i.Content,
+			&i.OrderIndex,
+			&i.Active,
+			&i.Payload,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPageBlocksByPageID = `-- name: ListPageBlocksByPageID :many
+SELECT id, page_id, type, title, content, order_index, active, payload, created_at, updated_at FROM page_blocks
+WHERE page_id = ? AND active = 1
+ORDER BY order_index ASC
+`
+
+func (q *Queries) ListPageBlocksByPageID(ctx context.Context, pageID string) ([]PageBlock, error) {
+	rows, err := q.db.QueryContext(ctx, listPageBlocksByPageID, pageID)
 	if err != nil {
 		return nil, err
 	}

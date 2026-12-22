@@ -18,6 +18,8 @@ excludeFiles:
 components:
   app:
     in: .
+  cli:
+    in: internal/cli/**
   cmd:
     in: cmd/**
   sql:
@@ -26,6 +28,8 @@ components:
     in: ui/**
   typography:
     in: internal/typography/**
+  secrets:
+    in: internal/secrets/**
   models:
     in: internal/models/**
   data:
@@ -63,8 +67,11 @@ commonComponents:
   - models
   - typography
   - theme
+  - secrets
 
 deps:
+  secrets:
+    anyVendorDeps: true
   theme:
     anyVendorDeps: true
   typography:
@@ -80,6 +87,15 @@ deps:
       - notifications
       - auth
       - media
+      - cli
+
+  cli:
+    anyVendorDeps: true
+    mayDependOn:
+      - db
+      - data
+      - auth
+      - exporter
 
   cmd:
     anyVendorDeps: true

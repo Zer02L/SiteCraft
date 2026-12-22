@@ -32,6 +32,7 @@ type SiteSettings struct {
 	PaymentShopID  string `json:"payment_shop_id"`
 	PaymentSecret  string `json:"payment_secret"`
 	PaymentSandbox bool   `json:"payment_sandbox"`
+	CommerceConfig string `json:"commerce_config,omitempty"`
 
 	// Модули взаимодействия и конверсии (Квиз, Мульти-мессенджер, Веб-корзина)
 	EnableFloatingContact bool   `json:"enable_floating_contact"`
@@ -97,8 +98,12 @@ func (s SiteSettings) IsModuleActive(moduleID string) bool {
 		return s.EnableBlog
 	case "fleet":
 		return s.EnableFleet
-	case "cart", "orders":
+	case "cart", "coupons":
 		return s.EnableCart
+	case "orders":
+		return s.EnableCart || s.EnableTracker || s.EnablePayment
+	case "careers":
+		return s.EnableCareers
 	case "live_chat", "chat":
 		return s.EnableLiveChat
 	default:
@@ -193,6 +198,97 @@ type PageBlock struct {
 	Order   int                    `json:"order"`
 	Active  bool                   `json:"active"`
 	Payload map[string]interface{} `json:"payload,omitempty"` // Flexible data-driven content for features, faq, steps, etc.
+}
+
+// PageBlockRevision stores a historical snapshot of a page block for Undo in the block editor.
+type PageBlockRevision struct {
+	ID        string                 `json:"id"`
+	BlockID   string                 `json:"block_id"`
+	Title     string                 `json:"title"`
+	Content   string                 `json:"content"`
+	Payload   map[string]interface{} `json:"payload,omitempty"`
+	CreatedAt string                 `json:"created_at"`
+}
+
+// CustomPage represents an admin-managed standalone page routed at /{slug}.
+type CustomPage struct {
+	ID             string `json:"id"`
+	Slug           string `json:"slug"`
+	Title          string `json:"title"`
+	SEOTitle       string `json:"seo_title"`
+	SEODescription string `json:"seo_description"`
+	IsPublished    bool   `json:"is_published"`
+	CreatedAt      string `json:"created_at,omitempty"`
+	UpdatedAt      string `json:"updated_at,omitempty"`
+}
+
+// OdometerMetric represents a single counter card in cinematic_odometer.
+type OdometerMetric struct {
+	Value       int    `json:"value"`
+	Prefix      string `json:"prefix,omitempty"`
+	Suffix      string `json:"suffix,omitempty"`
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+}
+
+// OdometerPayload represents data-driven cinematic_odometer block content.
+type OdometerPayload struct {
+	Metrics []OdometerMetric `json:"metrics"`
+}
+
+// SpotlightItem represents a single card in cinematic_spotlight.
+type SpotlightItem struct {
+	Icon        string `json:"icon,omitempty"`
+	Tag         string `json:"tag,omitempty"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Link        string `json:"link,omitempty"`
+	LinkText    string `json:"link_text,omitempty"`
+}
+
+// SpotlightPayload represents data-driven cinematic_spotlight block content.
+type SpotlightPayload struct {
+	Badge string          `json:"badge,omitempty"`
+	Title string          `json:"title,omitempty"`
+	Items []SpotlightItem `json:"items"`
+}
+
+// StickyStepItem represents a single step in cinematic_sticky_stack.
+type StickyStepItem struct {
+	Number      string `json:"number"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+}
+
+// StickyStackPayload represents data-driven cinematic_sticky_stack block content.
+type StickyStackPayload struct {
+	Badge string           `json:"badge,omitempty"`
+	Title string           `json:"title,omitempty"`
+	Steps []StickyStepItem `json:"steps"`
+}
+
+// StickyCardItem represents a single stacked card in cinematic_sticky_cards.
+type StickyCardItem struct {
+	Badge       string   `json:"badge,omitempty"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Tags        []string `json:"tags,omitempty"`
+	StatNumber  string   `json:"stat_number,omitempty"`
+	StatLabel   string   `json:"stat_label,omitempty"`
+}
+
+// StickyCardsPayload represents data-driven cinematic_sticky_cards block content.
+type StickyCardsPayload struct {
+	Badge string           `json:"badge,omitempty"`
+	Title string           `json:"title,omitempty"`
+	Cards []StickyCardItem `json:"cards"`
+}
+
+// MarqueePayload represents data-driven cinematic_marquee block content.
+type MarqueePayload struct {
+	Items   []string `json:"items"`
+	Speed   int      `json:"speed,omitempty"`
+	Reverse bool     `json:"reverse,omitempty"`
 }
 
 // FeatureItem represents a single card in Features section
@@ -351,6 +447,17 @@ type PaymentRequest struct {
 	ReturnURL   string  `json:"return_url"`
 	Email       string  `json:"email"`
 	Phone       string  `json:"phone"`
+	OrderCode   string  `json:"order_code,omitempty"`
+}
+
+// PaymentStatus represents authoritative payment state returned by the gateway.
+type PaymentStatus struct {
+	ID        string  `json:"id"`
+	Status    string  `json:"status"`
+	Paid      bool    `json:"paid"`
+	Amount    float64 `json:"amount"`
+	Currency  string  `json:"currency"`
+	OrderCode string  `json:"order_code,omitempty"`
 }
 
 // PaymentResponse is returned after payment registration
@@ -489,6 +596,67 @@ type ServiceOrder struct {
 	Notes         string              `json:"notes"`
 	CreatedAt     string              `json:"created_at"`
 	UpdatedAt     string              `json:"updated_at"`
+}
+
+// NotificationLog records an outbound Telegram or webhook delivery attempt.
+type NotificationLog struct {
+	ID           string `json:"id"`
+	LeadID       string `json:"lead_id"`
+	Channel      string `json:"channel"`
+	Status       string `json:"status"`
+	ErrorMessage string `json:"error_message"`
+	CreatedAt    string `json:"created_at"`
+}
+
+// UTMSourceStat aggregates lead count for a single utm_source value.
+type UTMSourceStat struct {
+	Source string `json:"source"`
+	Count  int    `json:"count"`
+}
+
+// LeadsAnalytics aggregates A/B variant conversions and top UTM sources from leads.
+type LeadsAnalytics struct {
+	Total    int             `json:"total"`
+	VariantA int             `json:"variant_a"`
+	VariantB int             `json:"variant_b"`
+	TopUTM   []UTMSourceStat `json:"top_utm,omitempty"`
+}
+
+var reservedPageSlugs = map[string]struct{}{
+	"admin":       {},
+	"client":      {},
+	"api":         {},
+	"assets":      {},
+	"media":       {},
+	"blog":        {},
+	"shop":        {},
+	"track":       {},
+	"careers":     {},
+	"privacy":     {},
+	"terms":       {},
+	"invoice":     {},
+	"vip":         {},
+	"fleet":       {},
+	"health":      {},
+	"payment":     {},
+	"sitemap.xml": {},
+	"robots.txt":  {},
+	"favicon.ico": {},
+	"home":        {},
+}
+
+// IsReservedPageSlug reports whether slug conflicts with a built-in SiteCraft route.
+func IsReservedPageSlug(slug string) bool {
+	normalized := strings.Trim(strings.ToLower(strings.TrimSpace(slug)), "/")
+	if normalized == "" {
+		return true
+	}
+	firstSeg, _, _ := strings.Cut(normalized, "/")
+	if _, reserved := reservedPageSlugs[normalized]; reserved {
+		return true
+	}
+	_, reserved := reservedPageSlugs[firstSeg]
+	return reserved
 }
 
 

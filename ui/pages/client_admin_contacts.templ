@@ -15,10 +15,9 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 			x-data="{ dirty: false }"
 			@input="dirty = true"
 			@change="dirty = true"
-			hx-post="/client/contacts"
-			hx-target="#contacts-save-status"
+			hx-post="/admin/contacts"
+			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
-			@htmx:after-request="if ($event.detail.successful) { dirty = false; $dispatch('admin-toast', { message: 'Контакты сохранены', tone: 'success' }); }"
 			class="space-y-6"
 		>
 			<!-- Секция 1: Компания и каналы связи -->
@@ -201,13 +200,91 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 				</div>
 			</div>
 
+			<!-- Секция 3: Реквизиты, банк и 152-ФЗ -->
+			<div class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6">
+				<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6">
+					<div>
+						<h3 class="text-sm font-semibold text-admin-content">Реквизиты, банк и 152-ФЗ</h3>
+						<p class="text-xs text-admin-content-muted mt-1 leading-relaxed">Используется для выставления счетов, подвала сайта, политики конфиденциальности и чек-листа запуска.</p>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Контактный Email</label>
+							<input type="email" name="contact_email" value={ settings.ContactEmail } placeholder="info@domain.ru" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Юридическое лицо</label>
+							<input type="text" name="legal_entity" value={ settings.LegalEntity } placeholder="ООО или ИП" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div class="sm:col-span-2">
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Юридический адрес</label>
+							<input type="text" name="legal_address" value={ settings.LegalAddress } placeholder="г. Москва, ул. Примерная, д. 1, оф. 10" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">ИНН</label>
+							<input type="text" name="inn" value={ settings.INN } placeholder="7701234567" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">КПП</label>
+							<input type="text" name="kpp" value={ settings.KPP } placeholder="770101001" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">ОГРН / ОГРНИП</label>
+							<input type="text" name="ogrn" value={ settings.OGRN } placeholder="1027700132195" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Банк</label>
+							<input type="text" name="bank_name" value={ settings.BankName } placeholder="АО «ТБанк»" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">БИК</label>
+							<input type="text" name="bank_bik" value={ settings.BankBIK } placeholder="044525974" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Расчётный счёт</label>
+							<input type="text" name="bank_account" value={ settings.BankAccount } placeholder="40702810..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div class="sm:col-span-2">
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Корреспондентский счёт</label>
+							<input type="text" name="bank_corr" value={ settings.BankCorr } placeholder="30101810..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"/>
+						</div>
+
+						<div class="sm:col-span-2 pt-2 border-t border-admin-border">
+							<input type="hidden" name="enable_cookie_consent" value="0"/>
+							<label class="inline-flex items-start gap-2.5 cursor-pointer">
+								<input
+									type="checkbox"
+									name="enable_cookie_consent"
+									value="1"
+									checked?={ settings.EnableCookieConsent }
+									class="mt-0.5 rounded border-admin-border accent-admin-accent"
+								/>
+								<span>
+									<span class="block text-xs font-medium text-admin-content">Показывать баннер согласия с Cookies и 152-ФЗ</span>
+									<span class="block text-[11px] text-admin-content-subtle mt-0.5">Необходимо для соблюдения 152-ФЗ и закрытия пункта чек-листа готовности.</span>
+								</span>
+							</label>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<!-- Sticky Save Bar -->
 			<div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated">
 				<div class="flex items-center gap-3 min-h-6">
 					<span x-show="dirty" x-cloak class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border">
 						Есть несохранённые изменения
 					</span>
-					<div id="contacts-save-status"></div>
 				</div>
 				<button
 					type="submit"
@@ -220,6 +297,10 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 				</button>
 			</div>
 		</form>
+
+		<div id="branches-panel" hx-get="/admin/branches" hx-trigger="load" hx-swap="outerHTML" class="p-4 text-xs text-admin-content-muted">
+			Загрузка филиалов...
+		</div>
 	</div>
 }
 

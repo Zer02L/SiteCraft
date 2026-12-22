@@ -61,6 +61,9 @@ templ ClientLeadsTab(leads []models.Lead) {
 		<div id="leads-tab-body" class="space-y-5">
 			@LeadsTabContent(leads)
 		</div>
+		<div id="resources-panel" hx-get="/admin/resources" hx-trigger="load" hx-swap="outerHTML" class="p-4 text-xs text-admin-content-muted">
+			Загрузка специалистов...
+		</div>
 		@admin_leads.LeadDetailDialog()
 	</div>
 }
@@ -74,9 +77,52 @@ templ LeadsTabContent(leads []models.Lead) {
 				doneCount++
 			}
 		}
+		analytics := computeLeadsAnalytics(leads)
+		abTotal := analytics.VariantA + analytics.VariantB
+		abAPct, abBPct := 0, 0
+		if abTotal > 0 {
+			abAPct = (analytics.VariantA * 100) / abTotal
+			abBPct = 100 - abAPct
+		}
 	}}
 	<!-- 1. Верхняя панель заголовка, интерактивных KPI и поиска -->
 	@admin_leads.LeadsToolbar(leads, newCount, inProgressCount, doneCount)
+
+	if abTotal > 0 || len(analytics.TopUTM) > 0 {
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-component="LeadsAnalyticsCard" data-source="ui/pages/client_admin_leads.templ">
+			if abTotal > 0 {
+				<div class="bg-admin-surface border border-admin-border rounded-xl p-4 space-y-2.5">
+					<div class="flex items-center justify-between text-xs">
+						<span class="font-semibold text-admin-content">A/B тест (распределение заявок)</span>
+						<span class="font-mono text-admin-content-muted tabular-nums">{ fmt.Sprintf("Всего: %d", abTotal) }</span>
+					</div>
+					<div class="grid grid-cols-2 gap-3 text-xs tabular-nums">
+						<div class="p-2.5 rounded-lg bg-admin-surface-muted border border-admin-border flex items-center justify-between">
+							<span class="text-admin-content-muted">Вариант A</span>
+							<span class="font-mono font-semibold text-admin-content">{ fmt.Sprintf("%d (%d%%)", analytics.VariantA, abAPct) }</span>
+						</div>
+						<div class="p-2.5 rounded-lg bg-admin-accent-muted border border-admin-accent-border flex items-center justify-between">
+							<span class="text-admin-accent">Вариант B</span>
+							<span class="font-mono font-semibold text-admin-accent">{ fmt.Sprintf("%d (%d%%)", analytics.VariantB, abBPct) }</span>
+						</div>
+					</div>
+				</div>
+			}
+			if len(analytics.TopUTM) > 0 {
+				<div class="bg-admin-surface border border-admin-border rounded-xl p-4 space-y-2.5">
+					<div class="text-xs font-semibold text-admin-content">Топ источников UTM</div>
+					<div class="flex flex-wrap gap-2">
+						for _, stat := range analytics.TopUTM {
+							<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-mono text-admin-content tabular-nums">
+								<span>{ stat.Source }</span>
+								<span class="text-admin-accent font-semibold">{ fmt.Sprintf("%d", stat.Count) }</span>
+							</span>
+						}
+					</div>
+				</div>
+			}
+		</div>
+	}
 
 	if len(leads) == 0 {
 		<div class="bg-admin-surface border border-admin-border rounded-xl p-10 text-center">

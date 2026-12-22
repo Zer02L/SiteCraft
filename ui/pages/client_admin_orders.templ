@@ -1,0 +1,110 @@
+package pages
+
+import (
+	"fmt"
+	"sitecraft/internal/models"
+)
+
+templ ClientOrdersTab(orders []models.ServiceOrder, stageFilter string, paidFilter string) {
+	<div class="space-y-5">
+		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-admin-border">
+			<div>
+				<h2 class="text-lg font-semibold text-admin-content tracking-tight">Заказы и трекер</h2>
+				<p class="text-xs text-admin-content-muted mt-0.5">Смена этапов мгновенно обновляет страницу клиента по SSE</p>
+			</div>
+			<div class="flex items-center gap-2 flex-wrap">
+				<select
+					name="stage"
+					aria-label="Фильтр по стадии"
+					hx-get="/admin/tab/orders"
+					hx-target="#admin-tab-content"
+					hx-swap="innerHTML"
+					class="admin-input px-2.5 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-admin-content text-xs"
+				>
+					<option value="all" selected?={ stageFilter == "" || stageFilter == "all" }>Все стадии</option>
+					<option value="received" selected?={ stageFilter == "received" }>Принят</option>
+					<option value="diagnostics" selected?={ stageFilter == "diagnostics" }>Диагностика</option>
+					<option value="in_progress" selected?={ stageFilter == "in_progress" }>В работе</option>
+					<option value="waiting_parts" selected?={ stageFilter == "waiting_parts" }>Ожидание</option>
+					<option value="ready" selected?={ stageFilter == "ready" }>Готов</option>
+					<option value="completed" selected?={ stageFilter == "completed" }>Завершён</option>
+				</select>
+			</div>
+		</div>
+
+		if len(orders) == 0 {
+			<div class="p-10 text-center bg-admin-surface border border-admin-border rounded-xl text-xs text-admin-content-muted">
+				Заказы по выбранному фильтру отсутствуют.
+			</div>
+		} else {
+			<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
+				<div class="overflow-x-auto">
+					<table class="tabular-nums w-full text-left text-xs">
+						<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted font-medium">
+							<tr>
+								<th class="py-2.5 px-4">Код</th>
+								<th class="py-2.5 px-4">Клиент</th>
+								<th class="py-2.5 px-4">Позиция</th>
+								<th class="py-2.5 px-4">Сумма</th>
+								<th class="py-2.5 px-4">Оплата</th>
+								<th class="py-2.5 px-4">Стадия</th>
+								<th class="py-2.5 px-4 text-right">Ссылки</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-admin-border text-admin-content">
+							for _, o := range orders {
+								<tr class="hover:bg-admin-surface-muted/40 transition-colors">
+									<td class="py-3 px-4 font-mono font-semibold whitespace-nowrap">{ o.OrderCode }</td>
+									<td class="py-3 px-4">
+										<div class="font-medium">{ o.ClientName }</div>
+										<div class="text-[11px] font-mono text-admin-content-muted">{ o.ClientPhone }</div>
+									</td>
+									<td class="py-3 px-4 max-w-xs truncate" title={ o.ItemTitle }>{ o.ItemTitle }</td>
+									<td class="py-3 px-4 font-mono whitespace-nowrap">{ fmt.Sprintf("%.0f ₽", o.TotalAmount) }</td>
+									<td class="py-3 px-4 whitespace-nowrap">
+										<button
+											type="button"
+											hx-post={ "/admin/orders/" + o.OrderCode + "/toggle-paid" }
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											class={ "px-2 py-0.5 rounded-md text-[11px] font-medium border cursor-pointer",
+												templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", o.IsPaid),
+												templ.KV("bg-admin-warning-muted text-admin-warning border-admin-warning-border", !o.IsPaid) }
+										>
+											if o.IsPaid {
+												Оплачен
+											} else {
+												Ожидает оплаты
+											}
+										</button>
+									</td>
+									<td class="py-3 px-4 whitespace-nowrap">
+										<select
+											name="stage"
+											aria-label={ "Стадия заказа " + o.OrderCode }
+											hx-post={ "/admin/orders/" + o.OrderCode + "/stage" }
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											class="admin-input px-2 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"
+										>
+											<option value="received" selected?={ o.CurrentStage == "received" }>Принят</option>
+											<option value="diagnostics" selected?={ o.CurrentStage == "diagnostics" }>Диагностика</option>
+											<option value="in_progress" selected?={ o.CurrentStage == "in_progress" }>В работе</option>
+											<option value="waiting_parts" selected?={ o.CurrentStage == "waiting_parts" }>Ожидание</option>
+											<option value="ready" selected?={ o.CurrentStage == "ready" }>Готов</option>
+											<option value="completed" selected?={ o.CurrentStage == "completed" }>Завершён</option>
+										</select>
+									</td>
+									<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+										<a href={ templ.SafeURL("/invoice/" + o.OrderCode) } target="_blank" class="text-admin-accent hover:underline">Счёт</a>
+										<a href={ templ.SafeURL("/track/" + o.OrderCode) } target="_blank" class="text-admin-content-muted hover:text-admin-content">Трекер</a>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	</div>
+}

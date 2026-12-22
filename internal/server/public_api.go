@@ -20,6 +20,7 @@ import (
 	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
 	"sitecraft/internal/notifications"
+	"sitecraft/internal/secrets"
 	"sitecraft/ui/components"
 	"sitecraft/ui/sections"
 
@@ -247,6 +248,49 @@ func (s *Server) HandleSetLang(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, target, http.StatusSeeOther) //nolint:gosec // G710: target validated by safeLocalRedirectTarget
 }
 
+func buildLeadAttributionPayload(r *http.Request, rawQuiz string) map[string]interface{} {
+	ctx := r.Context()
+	payload := make(map[string]interface{})
+	utm := GetUTMData(ctx)
+	if utm.Source != "" {
+		payload["utm_source"] = utm.Source
+	}
+	if utm.Medium != "" {
+		payload["utm_medium"] = utm.Medium
+	}
+	if utm.Campaign != "" {
+		payload["utm_campaign"] = utm.Campaign
+	}
+	if utm.Content != "" {
+		payload["utm_content"] = utm.Content
+	}
+	if utm.Term != "" {
+		payload["utm_term"] = utm.Term
+	}
+	if utm.Yclid != "" {
+		payload["yclid"] = utm.Yclid
+	}
+	if utm.Gclid != "" {
+		payload["gclid"] = utm.Gclid
+	}
+	// /api/* skips HTTPABTestingMiddleware (to avoid Set-Cookie), so read any existing variant cookie here.
+	ab := GetABVariant(ctx)
+	if ab == "A" {
+		if c, err := r.Cookie(ABCookieName); err == nil && c != nil && (c.Value == "A" || c.Value == "B") {
+			ab = c.Value
+		}
+	}
+	payload["ab_variant"] = ab
+
+	if trimmed := strings.TrimSpace(rawQuiz); trimmed != "" && len(trimmed) <= 4096 {
+		var quizData map[string]interface{}
+		if err := json.Unmarshal([]byte(trimmed), &quizData); err == nil && len(quizData) > 0 {
+			payload["quiz_summary"] = quizData
+		}
+	}
+	return payload
+}
+
 // HandleCreateLead creates a new lead and emits event.
 func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -257,6 +301,14 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("honeypot triggered on lead form", "ip", extractClientIP(r))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_ = components.LeadSuccessPartial("", "").Render(ctx, w)
+		return
+	}
+
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	if !s.verifyTurnstile(ctx, settings, r) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
 		return
 	}
 
@@ -308,22 +360,96 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		BookingTime: slot,
 		ResourceID:  resourceID,
 		Status:      "новая",
+		Payload:     buildLeadAttributionPayload(r, r.FormValue("quiz_payload")),
 	}
 
-	created, err := s.Repo.CreateLead(ctx, lead)
-	if err != nil {
-		slog.Error("failed to create lead", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
-		return
+	var created models.Lead
+	if date != "" && slot != "" {
+		tx, txErr := s.DB.BeginTx(ctx, nil)
+		if txErr != nil {
+			slog.Error("failed to begin booking transaction", "error", txErr)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+		qtx := s.Queries.WithTxAware(tx)
+
+		bookedCount, countErr := qtx.CountBookedSlot(ctx, db.CountBookedSlotParams{
+			BookingDate: date,
+			BookingTime: slot,
+			Column3:     resourceID,
+			ResourceID:  resourceID,
+			Status:      "отменена",
+		})
+		if countErr != nil {
+			slog.Error("failed to check booked slot", "error", countErr)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка проверки свободного времени.").Render(ctx, w)
+			return
+		}
+		if bookedCount > 0 {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusConflict)
+			_ = components.FormFeedback(components.FeedbackError, "Выбранное время уже занято. Пожалуйста, выберите другой слот.").Render(ctx, w)
+			return
+		}
+
+		payloadBytes, _ := json.Marshal(lead.Payload)
+		if len(payloadBytes) == 0 {
+			payloadBytes = []byte("{}")
+		}
+		row, insErr := qtx.CreateLead(ctx, db.CreateLeadParams{
+			ID:          uuid.New().String(),
+			Name:        lead.Name,
+			Phone:       lead.Phone,
+			Email:       lead.Email,
+			Source:      lead.Source,
+			BookingDate: lead.BookingDate,
+			BookingTime: lead.BookingTime,
+			ResourceID:  lead.ResourceID,
+			Status:      lead.Status,
+			Payload:     string(payloadBytes),
+		})
+		if insErr != nil {
+			slog.Error("failed to create booking lead", "error", insErr)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			return
+		}
+		if commitErr := tx.Commit(); commitErr != nil {
+			slog.Error("failed to commit booking lead", "error", commitErr)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			return
+		}
+		created = lead
+		created.ID = row.ID
+		created.Created = row.CreatedAt
+	} else {
+		var err error
+		created, err = s.Repo.CreateLead(ctx, lead)
+		if err != nil {
+			slog.Error("failed to create lead", "error", err)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			return
+		}
 	}
 
 	// Publish lead event
 	s.Repo.Cache().InvalidateRecentActivity()
-	s.EventBus.Publish(ctx, events.LeadCreatedEvent{
-		Lead: created,
-	})
+	if s.EventBus != nil {
+		s.EventBus.Publish(ctx, events.LeadCreatedEvent{
+			Settings: settings,
+			Lead:     created,
+		})
+	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = components.LeadSuccessPartial(created.Name, created.Phone).Render(ctx, w)
@@ -339,6 +465,14 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("honeypot triggered on vacancy form", "ip", extractClientIP(r))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за отклик! Наш HR-отдел свяжется с вами.").Render(ctx, w)
+		return
+	}
+
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	if !s.verifyTurnstile(ctx, settings, r) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
 		return
 	}
 
@@ -372,17 +506,28 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 		source += " (" + resumeLink + ")"
 	}
 	lead := models.Lead{
-		Name:   name,
-		Phone:  phone,
-		Source: source,
-		Status: "новая",
+		Name:    name,
+		Phone:   phone,
+		Source:  source,
+		Status:  "новая",
+		Payload: buildLeadAttributionPayload(r, ""),
 	}
-	if _, err := s.Repo.CreateLead(ctx, lead); err != nil {
+	created, err := s.Repo.CreateLead(ctx, lead)
+	if err != nil {
 		slog.Error("failed to save vacancy application", "error", err)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusInternalServerError)
 		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения отклика.").Render(ctx, w)
 		return
+	}
+
+	s.Repo.Cache().InvalidateRecentActivity()
+	if s.EventBus != nil {
+		settings, _ := s.Repo.GetSiteSettings(ctx)
+		s.EventBus.Publish(ctx, events.LeadCreatedEvent{
+			Settings: settings,
+			Lead:     created,
+		})
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -399,6 +544,14 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("honeypot triggered on review form", "ip", extractClientIP(r))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию.").Render(ctx, w)
+		return
+	}
+
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	if !s.verifyTurnstile(ctx, settings, r) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
 		return
 	}
 
@@ -535,10 +688,72 @@ func (s *Server) HandleDownloadICS(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(ics))
 }
 
-// HandleBookingAction handles quick booking cancel/reschedule actions.
+// BuildBookingActionURL generates an HMAC-signed link for booking cancel/confirm actions.
+func (s *Server) BuildBookingActionURL(baseURL, leadID, action string, ttl time.Duration) (string, error) {
+	if leadID == "" || (action != "cancel" && action != "confirm") {
+		return "", fmt.Errorf("invalid booking action parameters")
+	}
+	if ttl <= 0 {
+		ttl = 24 * time.Hour
+	}
+	exp := time.Now().Add(ttl).Unix()
+	payload := fmt.Sprintf("%s|%s|%d", leadID, action, exp)
+	sig, err := secrets.SignToken("booking_action", payload)
+	if err != nil {
+		return "", err
+	}
+	q := url.Values{
+		"lead_id": {leadID},
+		"action":  {action},
+		"exp":     {strconv.FormatInt(exp, 10)},
+		"sig":     {sig},
+	}
+	return strings.TrimRight(baseURL, "/") + "/api/booking/action?" + q.Encode(), nil
+}
+
+// HandleBookingAction handles HMAC-signed booking cancel/confirm actions.
 func (s *Server) HandleBookingAction(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	q := r.URL.Query()
+	leadID := strings.TrimSpace(q.Get("lead_id"))
+	action := strings.TrimSpace(q.Get("action"))
+	expStr := strings.TrimSpace(q.Get("exp"))
+	sig := strings.TrimSpace(q.Get("sig"))
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = components.FormFeedback(components.FeedbackInfo, "Статус бронирования обновлен.").Render(r.Context(), w)
+	if leadID == "" || (action != "cancel" && action != "confirm") || expStr == "" || sig == "" {
+		w.WriteHeader(http.StatusForbidden)
+		_ = components.FormFeedback(components.FeedbackError, "Недействительная ссылка действия.").Render(ctx, w)
+		return
+	}
+	exp, err := strconv.ParseInt(expStr, 10, 64)
+	if err != nil || time.Now().Unix() > exp {
+		w.WriteHeader(http.StatusForbidden)
+		_ = components.FormFeedback(components.FeedbackError, "Срок действия ссылки истек.").Render(ctx, w)
+		return
+	}
+	payload := fmt.Sprintf("%s|%s|%d", leadID, action, exp)
+	if !secrets.VerifyToken("booking_action", payload, sig) {
+		w.WriteHeader(http.StatusForbidden)
+		_ = components.FormFeedback(components.FeedbackError, "Подпись ссылки недействительна.").Render(ctx, w)
+		return
+	}
+
+	newStatus := "подтверждена"
+	if action == "cancel" {
+		newStatus = "отменена"
+	}
+	if _, err := s.Queries.UpdateLeadStatus(ctx, db.UpdateLeadStatusParams{
+		Status: newStatus,
+		ID:     leadID,
+	}); err != nil {
+		slog.Warn("failed to update booking status via signed action", "lead_id", leadID, "error", err)
+		w.WriteHeader(http.StatusNotFound)
+		_ = components.FormFeedback(components.FeedbackError, "Запись не найдена.").Render(ctx, w)
+		return
+	}
+	s.Repo.Cache().InvalidateRecentActivity()
+	_ = components.FormFeedback(components.FeedbackInfo, "Статус бронирования обновлен.").Render(ctx, w)
 }
 
 // HandleChatHistory returns message history for visitor session.

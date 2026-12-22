@@ -3,6 +3,7 @@ package pages
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 
 	"sitecraft/internal/models"
@@ -118,9 +119,9 @@ func adminModuleGroups() []adminModuleGroupDef {
 
 func adminModuleGroup(id string) string {
 	switch id {
-	case "leads", "reviews":
+	case "leads", "orders", "reviews":
 		return "operations"
-	case "blocks", "editor", "services", "articles", "blog", "media", "contacts":
+	case "blocks", "editor", "services", "coupons", "articles", "blog", "media", "careers", "contacts":
 		return "content"
 	default:
 		return "system"
@@ -163,4 +164,44 @@ func activeModuleTitle(activeTab string, modules []models.AdminTabModule) string
 	default:
 		return "Обзор"
 	}
+}
+
+func computeLeadsAnalytics(leads []models.Lead) models.LeadsAnalytics {
+	stats := models.LeadsAnalytics{Total: len(leads)}
+	utmCounts := make(map[string]int)
+	for _, l := range leads {
+		if l.Payload == nil {
+			continue
+		}
+		if ab, ok := l.Payload["ab_variant"].(string); ok {
+			switch strings.ToUpper(strings.TrimSpace(ab)) {
+			case "A":
+				stats.VariantA++
+			case "B":
+				stats.VariantB++
+			}
+		}
+		if src, ok := l.Payload["utm_source"].(string); ok {
+			if clean := strings.TrimSpace(src); clean != "" {
+				utmCounts[clean]++
+			}
+		}
+	}
+	if len(utmCounts) > 0 {
+		list := make([]models.UTMSourceStat, 0, len(utmCounts))
+		for k, v := range utmCounts {
+			list = append(list, models.UTMSourceStat{Source: k, Count: v})
+		}
+		sort.Slice(list, func(i, j int) bool {
+			if list[i].Count != list[j].Count {
+				return list[i].Count > list[j].Count
+			}
+			return list[i].Source < list[j].Source
+		})
+		if len(list) > 5 {
+			list = list[:5]
+		}
+		stats.TopUTM = list
+	}
+	return stats
 }

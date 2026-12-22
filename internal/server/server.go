@@ -56,6 +56,7 @@ type Server struct {
 	formLimiter                *ipRateLimiter
 	sseKeepaliveInterval       time.Duration
 	paymentProviderFactory     func(models.SiteSettings) modules.PaymentProvider
+	turnstileVerifyURL         string
 }
 
 // Config holds runtime server options.
@@ -68,10 +69,10 @@ type Config struct {
 // New creates and configures the SiteCraft server with routing, middlewares, and services.
 func New(database *sql.DB, queries *db.Queries, mediaSvc *media.Service, sessionMgr *scs.SessionManager) (*Server, error) {
 	bus := events.Default()
-	notifications.RegisterSubscribers(bus)
 
 	repo := data.NewRepository(database, queries)
 	data.SetGlobalRepository(repo)
+	notifications.RegisterSubscribersWithRepo(bus, repo)
 
 	s := &Server{
 		Router:                 chi.NewRouter(),
@@ -94,6 +95,25 @@ func New(database *sql.DB, queries *db.Queries, mediaSvc *media.Service, session
 	s.initAdminModules()
 	s.Checker = checker.NewService(database, repo, bus, func(id string, st models.SiteSettings) bool {
 		return s.AdminModules.IsActive(id, st)
+	})
+	s.MCPServer.SetChecklistFunc(func(ctx context.Context, st models.SiteSettings) interface{} {
+		return s.Checker.GetChecklist(ctx, st)
+	})
+	s.MCPServer.SetMediaLister(func(ctx context.Context) []ai.MCPMediaItem {
+		files := s.scanMediaFilesWithMeta(ctx)
+		out := make([]ai.MCPMediaItem, len(files))
+		for i, f := range files {
+			out[i] = ai.MCPMediaItem{
+				Filename:   f.Filename,
+				URL:        f.URL,
+				ThumbURL:   f.ThumbURL,
+				SizeStr:    f.SizeStr,
+				Dimensions: f.Dimensions,
+				AltText:    f.AltText,
+				UsageCount: f.UsageCount,
+			}
+		}
+		return out
 	})
 	s.setupMiddlewares()
 	s.setupRoutes()
@@ -146,6 +166,7 @@ func (s *Server) setupRoutes() {
 	s.Router.Get("/invoice/{code}", s.HandleInvoice)
 	s.Router.Get("/shop", s.HandleShop)
 	s.Router.Get("/vip", s.HandleVIPClub)
+	s.Router.Get("/payment/success", s.HandlePaymentSuccess)
 
 	// Health & Liveness probes for Watchdog & Zero-downtime fleet deployments
 	s.Router.Get("/health", s.HandleHealth)
@@ -169,6 +190,7 @@ func (s *Server) setupRoutes() {
 		r.Post("/cart/checkout", s.HandleCheckout)
 		r.Post("/cart/validate-coupon", s.HandleValidateCoupon)
 		r.Post("/payment/create", s.HandleCreatePayment)
+		r.Post("/payment/webhook", s.HandlePaymentWebhook)
 
 		// Live chat
 		r.Get("/chat/history", s.HandleChatHistory)
@@ -195,6 +217,9 @@ func (s *Server) setupRoutes() {
 
 	// 4. Admin & Client Management Panel
 	s.setupAdminRoutes()
+
+	// 5. Custom Multi-Page SEO catch-all (registered last so built-in routes always win)
+	s.Router.Get("/{slug}", s.HandleCustomPage)
 }
 
 // SetSSEKeepaliveInterval overrides the SSE heartbeat interval (primarily for deterministic tests).
@@ -209,6 +234,11 @@ func (s *Server) SetPaymentProviderFactory(fn func(models.SiteSettings) modules.
 	if fn != nil {
 		s.paymentProviderFactory = fn
 	}
+}
+
+// SetTurnstileVerifyURL overrides Cloudflare Turnstile siteverify URL (primarily for testing).
+func (s *Server) SetTurnstileVerifyURL(u string) {
+	s.turnstileVerifyURL = strings.TrimSpace(u)
 }
 
 func (s *Server) newPaymentProvider(settings models.SiteSettings) modules.PaymentProvider {

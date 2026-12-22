@@ -67,5 +67,11 @@ WHERE id = ?;
 DELETE FROM services
 WHERE id = ?;
 
+-- name: DecrementServiceStock :execrows
+UPDATE services
+SET stock_count = stock_count - ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ? AND is_deleted = 0 AND is_preorder = 0 AND stock_count >= ?;
+
 -- name: DeleteAllServices :exec
 DELETE FROM services;

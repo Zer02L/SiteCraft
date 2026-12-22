@@ -182,7 +182,11 @@ templ BlocksList(blocks []models.PageBlock) {
 							>
 								<button
 									type="button"
-									@click={ fmt.Sprintf("openEdit('%s', '%s', '%s', '%s', '%s'); document.getElementById('%s')?.hidePopover();", b.ID, b.Title, b.Content, b.Type, variantStr, popoverID) }
+									data-popover-id={ popoverID }
+									hx-get={ fmt.Sprintf("/admin/blocks/%s/editor", b.ID) }
+									hx-target="#block-editor-dialog-body"
+									hx-swap="innerHTML"
+									hx-on::after-request="document.getElementById(this.dataset.popoverId)?.hidePopover(); if (event.detail.successful) document.getElementById('edit-block-dialog')?.showModal();"
 									class="w-full px-3 py-2 text-left hover:bg-admin-surface-muted flex items-center gap-2 cursor-pointer"
 								>
 									<svg class="w-3.5 h-3.5 text-admin-content-subtle" fill="none" stroke="currentColor" viewBox="0 0 24 24">

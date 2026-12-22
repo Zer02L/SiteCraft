@@ -43,7 +43,7 @@ func (q *Queries) GetSiteContent(ctx context.Context) (SiteContent, error) {
 }
 
 const getSiteSettings = `-- name: GetSiteSettings :one
-SELECT id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family, enable_a11y, enable_alpine, enable_turnstile, turnstile_site_key, turnstile_secret_key, telegram_bot_token, telegram_chat_id, webhook_url, yandex_metrika_id, map_mode, booking_mode, enable_payment, payment_shop_id, payment_secret, payment_sandbox, enable_blog, enable_tma, enable_tracker, enable_i18n, default_lang, enable_floating_contact, whatsapp_phone, telegram_contact, enable_cart, header_variant, footer_variant, enable_live_chat, enable_fleet, enable_recent_activity, client_admin_password, client_admin_password_hash, legal_entity, legal_address, inn, kpp, ogrn, bank_name, bank_bik, bank_account, bank_corr, contact_email, enable_careers, enable_cookie_consent, created_at, updated_at, ai_provider, ai_base_url, ai_api_key_encrypted, ai_model_name, ai_proxy_url, ai_folder_id FROM site_settings
+SELECT id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family, enable_a11y, enable_alpine, enable_turnstile, turnstile_site_key, turnstile_secret_key, telegram_bot_token, telegram_chat_id, webhook_url, yandex_metrika_id, map_mode, booking_mode, enable_payment, payment_shop_id, payment_secret, payment_sandbox, enable_blog, enable_tma, enable_tracker, enable_i18n, default_lang, enable_floating_contact, whatsapp_phone, telegram_contact, enable_cart, header_variant, footer_variant, enable_live_chat, enable_fleet, enable_recent_activity, client_admin_password, client_admin_password_hash, legal_entity, legal_address, inn, kpp, ogrn, bank_name, bank_bik, bank_account, bank_corr, contact_email, enable_careers, enable_cookie_consent, created_at, updated_at, ai_provider, ai_base_url, ai_api_key_encrypted, ai_model_name, ai_proxy_url, ai_folder_id, commerce_config FROM site_settings
 LIMIT 1
 `
 
@@ -110,6 +110,7 @@ func (q *Queries) GetSiteSettings(ctx context.Context) (SiteSetting, error) {
 		&i.AiModelName,
 		&i.AiProxyUrl,
 		&i.AiFolderID,
+		&i.CommerceConfig,
 	)
 	return i, err
 }
@@ -230,7 +231,7 @@ INSERT INTO site_settings (
     id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family,
     enable_a11y, enable_alpine, enable_turnstile, turnstile_site_key, turnstile_secret_key,
     telegram_bot_token, telegram_chat_id, webhook_url, yandex_metrika_id, map_mode, booking_mode,
-    enable_payment, payment_shop_id, payment_secret, payment_sandbox,
+    enable_payment, payment_shop_id, payment_secret, payment_sandbox, commerce_config,
     enable_blog, enable_tma, enable_tracker, enable_i18n, default_lang,
     enable_floating_contact, whatsapp_phone, telegram_contact, enable_cart,
     header_variant, footer_variant, enable_live_chat, enable_fleet, enable_recent_activity,
@@ -244,7 +245,7 @@ INSERT INTO site_settings (
     ?, ?, ?, ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?, ?,
-    ?, ?, ?, ?,
+    ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
     ?, ?, ?, ?, ?,
@@ -278,6 +279,7 @@ ON CONFLICT (id) DO UPDATE SET
     payment_shop_id = excluded.payment_shop_id,
     payment_secret = excluded.payment_secret,
     payment_sandbox = excluded.payment_sandbox,
+    commerce_config = excluded.commerce_config,
     enable_blog = excluded.enable_blog,
     enable_tma = excluded.enable_tma,
     enable_tracker = excluded.enable_tracker,
@@ -313,7 +315,7 @@ ON CONFLICT (id) DO UPDATE SET
     ai_proxy_url = excluded.ai_proxy_url,
     ai_folder_id = excluded.ai_folder_id,
     updated_at = CURRENT_TIMESTAMP
-RETURNING id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family, enable_a11y, enable_alpine, enable_turnstile, turnstile_site_key, turnstile_secret_key, telegram_bot_token, telegram_chat_id, webhook_url, yandex_metrika_id, map_mode, booking_mode, enable_payment, payment_shop_id, payment_secret, payment_sandbox, enable_blog, enable_tma, enable_tracker, enable_i18n, default_lang, enable_floating_contact, whatsapp_phone, telegram_contact, enable_cart, header_variant, footer_variant, enable_live_chat, enable_fleet, enable_recent_activity, client_admin_password, client_admin_password_hash, legal_entity, legal_address, inn, kpp, ogrn, bank_name, bank_bik, bank_account, bank_corr, contact_email, enable_careers, enable_cookie_consent, created_at, updated_at, ai_provider, ai_base_url, ai_api_key_encrypted, ai_model_name, ai_proxy_url, ai_folder_id
+RETURNING id, site_name, tagline, theme, primary_color, accent_color, background_color, font_family, enable_a11y, enable_alpine, enable_turnstile, turnstile_site_key, turnstile_secret_key, telegram_bot_token, telegram_chat_id, webhook_url, yandex_metrika_id, map_mode, booking_mode, enable_payment, payment_shop_id, payment_secret, payment_sandbox, enable_blog, enable_tma, enable_tracker, enable_i18n, default_lang, enable_floating_contact, whatsapp_phone, telegram_contact, enable_cart, header_variant, footer_variant, enable_live_chat, enable_fleet, enable_recent_activity, client_admin_password, client_admin_password_hash, legal_entity, legal_address, inn, kpp, ogrn, bank_name, bank_bik, bank_account, bank_corr, contact_email, enable_careers, enable_cookie_consent, created_at, updated_at, ai_provider, ai_base_url, ai_api_key_encrypted, ai_model_name, ai_proxy_url, ai_folder_id, commerce_config
 `
 
 type UpsertSiteSettingsParams struct {
@@ -340,6 +342,7 @@ type UpsertSiteSettingsParams struct {
 	PaymentShopID           string `json:"payment_shop_id"`
 	PaymentSecret           string `json:"payment_secret"`
 	PaymentSandbox          int64  `json:"payment_sandbox"`
+	CommerceConfig          string `json:"commerce_config"`
 	EnableBlog              int64  `json:"enable_blog"`
 	EnableTma               int64  `json:"enable_tma"`
 	EnableTracker           int64  `json:"enable_tracker"`
@@ -401,6 +404,7 @@ func (q *Queries) UpsertSiteSettings(ctx context.Context, arg UpsertSiteSettings
 		arg.PaymentShopID,
 		arg.PaymentSecret,
 		arg.PaymentSandbox,
+		arg.CommerceConfig,
 		arg.EnableBlog,
 		arg.EnableTma,
 		arg.EnableTracker,
@@ -497,6 +501,7 @@ func (q *Queries) UpsertSiteSettings(ctx context.Context, arg UpsertSiteSettings
 		&i.AiModelName,
 		&i.AiProxyUrl,
 		&i.AiFolderID,
+		&i.CommerceConfig,
 	)
 	return i, err
 }

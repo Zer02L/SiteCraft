@@ -15,9 +15,10 @@ Owns operational infrastructure contracts, daemon configurations, security harde
 - `deploy/podman/` — Rootless Podman Quadlet container unit (`sitecraft.container`) and deployment guides.
 - `deploy/monitoring/` — Zero-RAM watchdog script (`watchdog.sh`) and environment configuration (`.watchdog.env.example`).
 - Root deployment assets:
-  - `fleet.sh` & `scripts/fleet/` (`common.sh`, `cmd_instance.sh`, `cmd_snapshot.sh`, `cmd_podman.sh`, `cmd_update.sh`) — Modular Bash CLI orchestrating multi-tenant binary instances, two-stage build, `--test-config` verification, SQLite snapshots, hot-reload, and rollback.
-  - `Caddyfile` — Automatic TLS reverse proxy configuration.
-  - `Containerfile`, `compose.yaml` (and compatibility `Dockerfile`, `docker-compose.yml`) — Rootless OCI container definitions for Podman.
+  - `fleet.sh` & `scripts/fleet/` (`common.sh`, `cmd_instance.sh`, `cmd_snapshot.sh`, `cmd_podman.sh`, `cmd_update.sh`) — Thin Bash wrappers over the unified Go CLI (`internal/cli/`: `sitecraft admin set-password`, `sitecraft backup`, `sitecraft init`, `sitecraft fleet create|start|stop|restart|list|status|update|rollback|backup|export|caddyfile`) plus two-stage engine compilation and Podman orchestration.
+  - `init-project.sh` — Interactive initializer compiling templ/CSS/Go binary and delegating preset + bcrypt admin password setup to `sitecraft init --non-interactive --admin-pass-stdin`.
+  - `Caddyfile` — Automatic TLS reverse proxy configuration (also generated per fleet via `sitecraft fleet caddyfile`).
+  - `Containerfile`, `compose.yaml` (and compatibility `Dockerfile`, `docker-compose.yml`) — Rootless OCI container definitions for Podman (runtime stage includes optional `libwebp-tools` for `cwebp` sidecars while keeping the Go binary `CGO=0`).
 
 ## Local Contracts
 

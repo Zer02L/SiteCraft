@@ -9,6 +9,8 @@ package admin_blocks
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "sitecraft/internal/models"
+
 func Toolbar() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -26,7 +28,141 @@ func Toolbar() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Единый компактный тулбар IDE-студии конструктора --><div class=\"flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-admin-border bg-admin-surface shrink-0\"><div class=\"flex items-center gap-3 min-w-0\"><h2 class=\"text-sm sm:text-base font-semibold text-admin-content tracking-tight\">Конструктор</h2><span class=\"text-xs text-admin-content-muted hidden sm:inline truncate\">Структура секций и живая дизайн-система</span></div><!-- Правые группы управления холстом и действиями --><div class=\"flex items-center gap-2 flex-wrap\"><!-- Переключатель вида (Сплит / Секции / Превью) --><div class=\"inline-flex items-center p-0.5 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium\"><button type=\"button\" @click=\"responsiveView = 'both'; $nextTick(() => { updateContainerWidth(); });\" :class=\"responsiveView === 'both' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Сплит-режим: Список + Превью\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 4v16M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z\"></path></svg> <span class=\"hidden sm:inline\">Сплит</span></button> <button type=\"button\" @click=\"responsiveView = 'blocks'\" :class=\"responsiveView === 'blocks' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Только список секций\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg> <span class=\"hidden sm:inline\">Секции</span></button> <button type=\"button\" @click=\"responsiveView = 'preview'; $nextTick(() => { updateContainerWidth(); });\" :class=\"responsiveView === 'preview' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Только Live Preview\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\"></path> <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\"></path></svg> <span class=\"hidden sm:inline\">Превью</span></button></div><!-- Переключатель экранов --><div class=\"inline-flex items-center p-0.5 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium\"><button type=\"button\" @click=\"setDevice('desktop')\" :class=\"canvasDevice === 'desktop' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Десктоп (1280px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Десктоп</span></button> <button type=\"button\" @click=\"setDevice('tablet')\" :class=\"canvasDevice === 'tablet' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Планшет (768px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Планшет</span></button> <button type=\"button\" @click=\"setDevice('mobile')\" :class=\"canvasDevice === 'mobile' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Мобильный (390px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Мобильный</span></button></div><!-- QA-инструменты --><button type=\"button\" @click=\"triggerRadarCheck()\" x-show=\"radarStatus.checked\" x-cloak class=\"inline-flex items-center px-2 py-1 rounded-md border border-admin-border bg-admin-surface-muted text-admin-content-muted text-xs font-mono tabular-nums transition-colors hover:bg-admin-surface-hover cursor-pointer\" :class=\"radarStatus.hasOverflow ? 'border-admin-danger text-admin-danger bg-admin-danger-muted' : ''\" :title=\"radarStatus.hasOverflow ? ('Вылет верстки на ' + radarStatus.diff + 'px! Кликните для повторной проверки') : 'Горизонтальный скролл отсутствует'\"><span x-text=\"radarStatus.hasOverflow ? ('Вылет +' + radarStatus.diff + 'px') : 'Без вылетов'\"></span></button> <button type=\"button\" @click=\"toggleGrayscale()\" class=\"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"isGrayscale ? 'bg-admin-accent text-admin-on-accent border-admin-accent font-medium' : 'bg-admin-surface border-admin-border text-admin-content-muted hover:bg-admin-surface-muted'\" title=\"Тест иерархии в оттенках серого\"><span class=\"w-3 h-3 rounded-full border border-admin-border overflow-hidden flex shrink-0\"><span class=\"w-1/2 h-full bg-admin-content\"></span> <span class=\"w-1/2 h-full bg-admin-surface\"></span></span> <span x-text=\"isGrayscale ? 'Ч/Б вкл' : 'Ч/Б'\"></span></button> <button type=\"button\" @click=\"refreshCanvas()\" class=\"p-1.5 rounded-lg bg-admin-surface border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Перезагрузить превью\" aria-label=\"Перезагрузить превью\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15\"></path></svg></button> <a href=\"/?preview=true\" target=\"_blank\" class=\"inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-admin-surface text-admin-content-muted hover:text-admin-content border border-admin-border hover:bg-admin-surface-muted transition-colors cursor-pointer\" title=\"Открыть живой сайт в отдельной вкладке\"><span class=\"hidden sm:inline\">Live Preview</span> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14\"></path></svg></a> <button type=\"button\" onclick=\"document.getElementById('new-block-dialog').showModal()\" class=\"px-3 py-1.5 bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg> <span>Добавить секцию</span></button></div></div>")
+		templ_7745c5c3_Err = ToolbarWithPages(nil, "", "").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func ToolbarWithPages(pagesList []models.CustomPage, activePageID string, activePageSlug string) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		ctx = templ.ClearChildren(ctx)
+		previewURL := "/?preview=true"
+		if activePageSlug != "" {
+			previewURL = "/" + activePageSlug + "?preview=true"
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!-- Единый компактный тулбар IDE-студии конструктора --><div class=\"flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-admin-border bg-admin-surface shrink-0\"><div class=\"flex items-center gap-3 min-w-0 flex-wrap\"><h2 class=\"text-sm sm:text-base font-semibold text-admin-content tracking-tight\">Конструктор</h2><div class=\"flex items-center gap-1.5\"><select name=\"page_id\" aria-label=\"Выбор страницы\" hx-get=\"/admin/tab/blocks\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"admin-input px-2.5 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs max-w-[200px]\"><option value=\"\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if activePageID == "" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " selected")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, ">Главная (/)</option> ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		for _, p := range pagesList {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<option value=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var3 string
+			templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(p.ID).Resolve(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/admin_blocks/toolbar.templ`, Line: 33, Col: 26}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if activePageID == p.ID {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " selected")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, ">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var4 string
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(p.Title)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/admin_blocks/toolbar.templ`, Line: 34, Col: 16}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " (/")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var5 string
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(p.Slug)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/admin_blocks/toolbar.templ`, Line: 34, Col: 29}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, ")</option>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</select> <button type=\"button\" onclick=\"document.getElementById('new-page-dialog').showModal()\" class=\"px-2 py-1 rounded-lg bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-xs text-admin-content cursor-pointer\" title=\"Создать новую страницу\">+ Стр.</button> ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if activePageID != "" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<button type=\"button\" hx-post=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/admin/pages/" + activePageID + "/delete").Resolve(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/admin_blocks/toolbar.templ`, Line: 49, Col: 58}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\" hx-confirm=\"Удалить эту страницу и все её секции?\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"px-2 py-1 rounded-lg bg-admin-danger-muted hover:bg-admin-danger-border/30 border border-admin-danger-border text-xs text-admin-danger cursor-pointer\" title=\"Удалить текущую страницу\">Удалить</button>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div></div><!-- Правые группы управления холстом и действиями --><div class=\"flex items-center gap-2 flex-wrap\"><!-- Переключатель вида (Сплит / Секции / Превью) --><div class=\"inline-flex items-center p-0.5 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium\"><button type=\"button\" @click=\"responsiveView = 'both'; $nextTick(() => { updateContainerWidth(); });\" :class=\"responsiveView === 'both' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Сплит-режим: Список + Превью\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 4v16M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z\"></path></svg> <span class=\"hidden sm:inline\">Сплит</span></button> <button type=\"button\" @click=\"responsiveView = 'blocks'\" :class=\"responsiveView === 'blocks' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Только список секций\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg> <span class=\"hidden sm:inline\">Секции</span></button> <button type=\"button\" @click=\"responsiveView = 'preview'; $nextTick(() => { updateContainerWidth(); });\" :class=\"responsiveView === 'preview' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2 py-1 rounded-md transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Только Live Preview\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\"></path> <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\"></path></svg> <span class=\"hidden sm:inline\">Превью</span></button></div><!-- Переключатель экранов --><div class=\"inline-flex items-center p-0.5 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium\"><button type=\"button\" @click=\"setDevice('desktop')\" :class=\"canvasDevice === 'desktop' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Десктоп (1280px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Десктоп</span></button> <button type=\"button\" @click=\"setDevice('tablet')\" :class=\"canvasDevice === 'tablet' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Планшет (768px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Планшет</span></button> <button type=\"button\" @click=\"setDevice('mobile')\" :class=\"canvasDevice === 'mobile' ? 'bg-admin-surface text-admin-content font-semibold shadow-2xs' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Мобильный (390px)\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z\"></path></svg> <span class=\"hidden xl:inline\">Мобильный</span></button></div><!-- QA-инструменты --><button type=\"button\" @click=\"triggerRadarCheck()\" x-show=\"radarStatus.checked\" x-cloak class=\"inline-flex items-center px-2 py-1 rounded-md border border-admin-border bg-admin-surface-muted text-admin-content-muted text-xs font-mono tabular-nums transition-colors hover:bg-admin-surface-hover cursor-pointer\" :class=\"radarStatus.hasOverflow ? 'border-admin-danger text-admin-danger bg-admin-danger-muted' : ''\" :title=\"radarStatus.hasOverflow ? ('Вылет верстки на ' + radarStatus.diff + 'px! Кликните для повторной проверки') : 'Горизонтальный скролл отсутствует'\"><span x-text=\"radarStatus.hasOverflow ? ('Вылет +' + radarStatus.diff + 'px') : 'Без вылетов'\"></span></button> <button type=\"button\" @click=\"toggleGrayscale()\" class=\"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"isGrayscale ? 'bg-admin-accent text-admin-on-accent border-admin-accent font-medium' : 'bg-admin-surface border-admin-border text-admin-content-muted hover:bg-admin-surface-muted'\" title=\"Тест иерархии в оттенках серого\"><span class=\"w-3 h-3 rounded-full border border-admin-border overflow-hidden flex shrink-0\"><span class=\"w-1/2 h-full bg-admin-content\"></span> <span class=\"w-1/2 h-full bg-admin-surface\"></span></span> <span x-text=\"isGrayscale ? 'Ч/Б вкл' : 'Ч/Б'\"></span></button> <button type=\"button\" @click=\"refreshCanvas()\" class=\"p-1.5 rounded-lg bg-admin-surface border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" title=\"Перезагрузить превью\" aria-label=\"Перезагрузить превью\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15\"></path></svg></button> <a href=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var7 string
+		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(previewURL)).ResolveURL(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/admin_blocks/toolbar.templ`, Line: 189, Col: 36}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "\" target=\"_blank\" class=\"inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-admin-surface text-admin-content-muted hover:text-admin-content border border-admin-border hover:bg-admin-surface-muted transition-colors cursor-pointer\" title=\"Открыть живой сайт в отдельной вкладке\"><span class=\"hidden sm:inline\">Live Preview</span> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14\"></path></svg></a> <button type=\"button\" onclick=\"document.getElementById('new-block-dialog').showModal()\" class=\"px-3 py-1.5 bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg> <span>Добавить секцию</span></button></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

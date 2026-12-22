@@ -1,0 +1,41 @@
+package components
+
+import "strings"
+
+func responsiveMediaSrcSet(src string) string {
+	const prefix = "/media/raw/"
+	if !strings.HasPrefix(src, prefix) {
+		return ""
+	}
+	name := strings.TrimPrefix(src, prefix)
+	if name == "" || strings.Contains(name, "/") || strings.HasSuffix(strings.ToLower(name), ".svg") {
+		return ""
+	}
+	return "/media/sm/" + name + " 320w, /media/md/" + name + " 640w, /media/lg/" + name + " 1200w"
+}
+
+templ ResponsiveImage(src, alt, sizes, class string, lazy bool) {
+	if srcset := responsiveMediaSrcSet(src); srcset != "" {
+		<img
+			src={ src }
+			srcset={ srcset }
+			sizes={ sizes }
+			alt={ alt }
+			class={ class }
+			decoding="async"
+			if lazy {
+				loading="lazy"
+			}
+		/>
+	} else {
+		<img
+			src={ src }
+			alt={ alt }
+			class={ class }
+			decoding="async"
+			if lazy {
+				loading="lazy"
+			}
+		/>
+	}
+}

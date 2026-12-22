@@ -65,6 +65,16 @@ func (q *Queries) CreateVacancy(ctx context.Context, arg CreateVacancyParams) (V
 	return i, err
 }
 
+const deleteVacancy = `-- name: DeleteVacancy :exec
+DELETE FROM vacancies
+WHERE id = ?
+`
+
+func (q *Queries) DeleteVacancy(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteVacancy, id)
+	return err
+}
+
 const listActiveVacancies = `-- name: ListActiveVacancies :many
 SELECT id, title, department, salary, experience, schedule, responsibilities, requirements, benefits, active, order_index, created_at, updated_at FROM vacancies
 WHERE active = 1
@@ -148,4 +158,80 @@ func (q *Queries) ListVacancies(ctx context.Context) ([]Vacancy, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const toggleVacancyActive = `-- name: ToggleVacancyActive :exec
+UPDATE vacancies
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+func (q *Queries) ToggleVacancyActive(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, toggleVacancyActive, id)
+	return err
+}
+
+const updateVacancy = `-- name: UpdateVacancy :one
+UPDATE vacancies
+SET title = ?,
+    department = ?,
+    salary = ?,
+    experience = ?,
+    schedule = ?,
+    responsibilities = ?,
+    requirements = ?,
+    benefits = ?,
+    active = ?,
+    order_index = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING id, title, department, salary, experience, schedule, responsibilities, requirements, benefits, active, order_index, created_at, updated_at
+`
+
+type UpdateVacancyParams struct {
+	Title            string `json:"title"`
+	Department       string `json:"department"`
+	Salary           string `json:"salary"`
+	Experience       string `json:"experience"`
+	Schedule         string `json:"schedule"`
+	Responsibilities string `json:"responsibilities"`
+	Requirements     string `json:"requirements"`
+	Benefits         string `json:"benefits"`
+	Active           int64  `json:"active"`
+	OrderIndex       int64  `json:"order_index"`
+	ID               string `json:"id"`
+}
+
+func (q *Queries) UpdateVacancy(ctx context.Context, arg UpdateVacancyParams) (Vacancy, error) {
+	row := q.db.QueryRowContext(ctx, updateVacancy,
+		arg.Title,
+		arg.Department,
+		arg.Salary,
+		arg.Experience,
+		arg.Schedule,
+		arg.Responsibilities,
+		arg.Requirements,
+		arg.Benefits,
+		arg.Active,
+		arg.OrderIndex,
+		arg.ID,
+	)
+	var i Vacancy
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Department,
+		&i.Salary,
+		&i.Experience,
+		&i.Schedule,
+		&i.Responsibilities,
+		&i.Requirements,
+		&i.Benefits,
+		&i.Active,
+		&i.OrderIndex,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

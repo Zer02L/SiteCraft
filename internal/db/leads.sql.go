@@ -9,6 +9,35 @@ import (
 	"context"
 )
 
+const countBookedSlot = `-- name: CountBookedSlot :one
+SELECT COUNT(*) FROM leads
+WHERE booking_date = ?
+  AND booking_time = ?
+  AND (? = '' OR resource_id = ?)
+  AND status != ?
+`
+
+type CountBookedSlotParams struct {
+	BookingDate string      `json:"booking_date"`
+	BookingTime string      `json:"booking_time"`
+	Column3     interface{} `json:"column_3"`
+	ResourceID  string      `json:"resource_id"`
+	Status      string      `json:"status"`
+}
+
+func (q *Queries) CountBookedSlot(ctx context.Context, arg CountBookedSlotParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countBookedSlot,
+		arg.BookingDate,
+		arg.BookingTime,
+		arg.Column3,
+		arg.ResourceID,
+		arg.Status,
+	)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const countLeads = `-- name: CountLeads :one
 SELECT COUNT(*) FROM leads
 `

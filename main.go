@@ -16,6 +16,7 @@ import (
 
 	"sitecraft/internal/auth"
 	"sitecraft/internal/cache"
+	"sitecraft/internal/cli"
 	"sitecraft/internal/data"
 	"sitecraft/internal/db"
 	"sitecraft/internal/exporter"
@@ -140,7 +141,11 @@ func main() {
 	rootCmd.AddCommand(applyPresetCmd)
 
 	// 3. export command
-	var outDirFlag string
+	var (
+		outDirFlag   string
+		baseURLFlag  string
+		mediaDirFlag string
+	)
 	exportCmd := &cobra.Command{
 		Use:   "export",
 		Short: "Exports the website into flat static HTML/CSS files for GitHub Pages, S3 or Cloudflare",
@@ -172,17 +177,44 @@ func main() {
 				_ = repo.ApplyPreset(ctx, presetPath)
 			}
 
-			if err := exporter.ExportStaticSite(repo, outDirFlag); err != nil {
+			resolvedMediaDir := strings.TrimSpace(mediaDirFlag)
+			if resolvedMediaDir == "" {
+				switch {
+				case dirFlag != "":
+					resolvedMediaDir = filepath.Join(filepath.Clean(dirFlag), "uploads")
+				case strings.TrimSpace(os.Getenv("UPLOADS_DIR")) != "":
+					resolvedMediaDir = strings.TrimSpace(os.Getenv("UPLOADS_DIR"))
+				default:
+					if fi, statErr := os.Stat("data/uploads"); statErr == nil && fi.IsDir() {
+						resolvedMediaDir = "data/uploads"
+					}
+				}
+			}
+
+			if err := exporter.ExportStaticSiteWithOptions(repo, outDirFlag, exporter.ExportOptions{
+				BaseURL:  baseURLFlag,
+				MediaDir: resolvedMediaDir,
+			}); err != nil {
 				return fmt.Errorf("export failed: %w", err)
 			}
 
-			slog.Info("Successfully exported static site", "outDir", outDirFlag)
+			slog.Info("Successfully exported static site", "outDir", outDirFlag, "baseURL", baseURLFlag)
 			return nil
 		},
 	}
 	exportCmd.Flags().StringVar(&outDirFlag, "out", "./dist", "Output directory for exported files")
+	exportCmd.Flags().StringVar(&baseURLFlag, "base-url", "", "Canonical base URL for sitemap.xml and robots.txt")
+	exportCmd.Flags().StringVar(&mediaDirFlag, "media-dir", "", "Uploads directory containing originals/ and cache/")
 	exportCmd.Flags().StringVar(&dirFlag, "dir", "", "Data directory")
 	rootCmd.AddCommand(exportCmd)
+
+	// 4. Unified CLI management commands (admin, backup, init, fleet)
+	rootCmd.AddCommand(
+		cli.NewAdminCommand(&dbDSN, &dirFlag),
+		cli.NewBackupCommand(&dbDSN, &dirFlag),
+		cli.NewInitCommand(&dbDSN, &dirFlag),
+		cli.NewFleetCommand(),
+	)
 
 	if err := rootCmd.Execute(); err != nil {
 		slog.Error("CLI command failed", "error", err)

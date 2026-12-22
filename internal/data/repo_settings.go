@@ -11,6 +11,7 @@ import (
 
 	"sitecraft/internal/db"
 	"sitecraft/internal/models"
+	"sitecraft/internal/secrets"
 
 	"github.com/google/uuid"
 )
@@ -44,6 +45,18 @@ func (r *Repository) GetSiteSettings(ctx context.Context) (models.SiteSettings, 
 		return models.SiteSettings{}, err
 	}
 
+	decSecret := func(val string) string {
+		if val == "" {
+			return ""
+		}
+		dec, err := secrets.Decrypt(val)
+		if err != nil {
+			slog.Warn("failed to decrypt site setting secret", "error", err)
+			return ""
+		}
+		return dec
+	}
+
 	settings := models.SiteSettings{
 		ID:                      row.ID,
 		SiteName:                row.SiteName,
@@ -57,8 +70,8 @@ func (r *Repository) GetSiteSettings(ctx context.Context) (models.SiteSettings, 
 		EnableAlpine:            row.EnableAlpine == 1,
 		EnableTurnstile:         row.EnableTurnstile == 1,
 		TurnstileSiteKey:        row.TurnstileSiteKey,
-		TurnstileSecretKey:      row.TurnstileSecretKey,
-		TelegramBotToken:        row.TelegramBotToken,
+		TurnstileSecretKey:      decSecret(row.TurnstileSecretKey),
+		TelegramBotToken:        decSecret(row.TelegramBotToken),
 		TelegramChatID:          row.TelegramChatID,
 		WebhookURL:              row.WebhookUrl,
 		YandexMetrikaID:         row.YandexMetrikaID,
@@ -66,8 +79,9 @@ func (r *Repository) GetSiteSettings(ctx context.Context) (models.SiteSettings, 
 		BookingMode:             row.BookingMode,
 		EnablePayment:           row.EnablePayment == 1,
 		PaymentShopID:           row.PaymentShopID,
-		PaymentSecret:           row.PaymentSecret,
+		PaymentSecret:           decSecret(row.PaymentSecret),
 		PaymentSandbox:          row.PaymentSandbox == 1,
+		CommerceConfig:          row.CommerceConfig,
 		EnableBlog:              row.EnableBlog == 1,
 		EnableTMA:               row.EnableTma == 1,
 		EnableTracker:           row.EnableTracker == 1,
@@ -123,7 +137,20 @@ func (r *Repository) UpsertSiteSettings(ctx context.Context, s models.SiteSettin
 		return 0
 	}
 
-	_, err := r.queries.UpsertSiteSettings(ctx, db.UpsertSiteSettingsParams{
+	encTurnstile, err := secrets.Encrypt(s.TurnstileSecretKey)
+	if err != nil {
+		return fmt.Errorf("encrypt turnstile_secret_key: %w", err)
+	}
+	encTgToken, err := secrets.Encrypt(s.TelegramBotToken)
+	if err != nil {
+		return fmt.Errorf("encrypt telegram_bot_token: %w", err)
+	}
+	encPaySecret, err := secrets.Encrypt(s.PaymentSecret)
+	if err != nil {
+		return fmt.Errorf("encrypt payment_secret: %w", err)
+	}
+
+	_, err = r.queries.UpsertSiteSettings(ctx, db.UpsertSiteSettingsParams{
 		ID:                      s.ID,
 		SiteName:                s.SiteName,
 		Tagline:                 s.Tagline,
@@ -136,8 +163,8 @@ func (r *Repository) UpsertSiteSettings(ctx context.Context, s models.SiteSettin
 		EnableAlpine:            toInt(s.EnableAlpine),
 		EnableTurnstile:         toInt(s.EnableTurnstile),
 		TurnstileSiteKey:        s.TurnstileSiteKey,
-		TurnstileSecretKey:      s.TurnstileSecretKey,
-		TelegramBotToken:        s.TelegramBotToken,
+		TurnstileSecretKey:      encTurnstile,
+		TelegramBotToken:        encTgToken,
 		TelegramChatID:          s.TelegramChatID,
 		WebhookUrl:              s.WebhookURL,
 		YandexMetrikaID:         s.YandexMetrikaID,
@@ -145,8 +172,9 @@ func (r *Repository) UpsertSiteSettings(ctx context.Context, s models.SiteSettin
 		BookingMode:             s.BookingMode,
 		EnablePayment:           toInt(s.EnablePayment),
 		PaymentShopID:           s.PaymentShopID,
-		PaymentSecret:           s.PaymentSecret,
+		PaymentSecret:           encPaySecret,
 		PaymentSandbox:          toInt(s.PaymentSandbox),
+		CommerceConfig:          s.CommerceConfig,
 		EnableBlog:              toInt(s.EnableBlog),
 		EnableTma:               toInt(s.EnableTMA),
 		EnableTracker:           toInt(s.EnableTracker),

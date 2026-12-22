@@ -1,0 +1,84 @@
+package pages
+
+import (
+	"fmt"
+	"sitecraft/internal/models"
+	"sitecraft/ui/components"
+	"sitecraft/ui/components/base"
+	icons "sitecraft/ui/components/icons"
+	"sitecraft/ui/layouts"
+)
+
+templ PaymentSuccessPage(settings models.SiteSettings, content models.SiteContent, paymentID, orderCode, status string, amount float64, verified bool) {
+	@layouts.Base("Статус оплаты — "+settings.SiteName, "Подтверждение онлайн-платежа", settings) {
+		if settings.EnableA11y {
+			@components.A11yBar()
+		}
+		@components.Header(content, settings)
+		<main class="flex-grow bg-surface py-16 px-4 sm:px-6 lg:px-8" data-component="PaymentSuccessPage" data-source="ui/pages/payment_success.templ">
+			<div class="max-w-lg mx-auto bg-surface border border-content/15 rounded-card p-8 text-center shadow-sm space-y-5">
+				if verified {
+					<div class="w-14 h-14 mx-auto rounded-full bg-accent/15 text-accent flex items-center justify-center">
+						@icons.CheckCircle2(templ.Attributes{"class": "w-8 h-8"})
+					</div>
+					<h1 class="text-2xl font-serif-title font-bold text-content">Оплата подтверждена</h1>
+					<p class="text-sm text-content-muted leading-relaxed">
+						Платеж успешно проверен на стороне платежного шлюза.
+					</p>
+				} else {
+					<div class="w-14 h-14 mx-auto rounded-full bg-surface-muted text-content-muted flex items-center justify-center">
+						@icons.Clock(templ.Attributes{"class": "w-8 h-8"})
+					</div>
+					<h1 class="text-2xl font-serif-title font-bold text-content">Статус оплаты проверяется</h1>
+					<p class="text-sm text-content-muted leading-relaxed">
+						if status != "" {
+							<span>Текущий статус платежа: { status }. Обновите страницу через несколько секунд.</span>
+						} else {
+							<span>Ожидаем подтверждение операции от платежного шлюза.</span>
+						}
+					</p>
+				}
+
+				<div class="bg-surface-muted border border-content/10 rounded-xl p-4 text-left space-y-2 text-xs">
+					if paymentID != "" {
+						<div class="flex items-center justify-between gap-3">
+							<span class="text-content-muted">Идентификатор платежа</span>
+							<span class="font-mono font-semibold text-content break-all">{ paymentID }</span>
+						</div>
+					}
+					if orderCode != "" {
+						<div class="flex items-center justify-between gap-3">
+							<span class="text-content-muted">Номер заказа</span>
+							<span class="font-mono font-semibold text-content">{ orderCode }</span>
+						</div>
+					}
+					if amount > 0 {
+						<div class="flex items-center justify-between gap-3">
+							<span class="text-content-muted">Сумма</span>
+							<span class="font-bold text-content tabular-nums">{ fmt.Sprintf("%.2f ₽", amount) }</span>
+						</div>
+					}
+				</div>
+
+				<div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+					if orderCode != "" {
+						@base.Button(base.ButtonProps{
+							Variant: base.BtnAccent,
+							Href:    "/track/" + orderCode,
+							Class:   "text-surface font-semibold",
+						}) {
+							Отследить заказ
+						}
+					}
+					@base.Button(base.ButtonProps{
+						Variant: base.BtnOutline,
+						Href:    "/",
+					}) {
+						На главную
+					}
+				</div>
+			</div>
+		</main>
+		@components.Footer(content, settings)
+	}
+}

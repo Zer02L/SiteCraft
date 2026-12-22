@@ -59,6 +59,16 @@ func (q *Queries) CreateCoupon(ctx context.Context, arg CreateCouponParams) (Cou
 	return i, err
 }
 
+const deleteCoupon = `-- name: DeleteCoupon :exec
+DELETE FROM coupons
+WHERE id = ?
+`
+
+func (q *Queries) DeleteCoupon(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteCoupon, id)
+	return err
+}
+
 const getCouponByCode = `-- name: GetCouponByCode :one
 SELECT id, code, discount_type, discount_value, min_order_amount, valid_until, usage_limit, used_count, active, created_at, updated_at FROM coupons
 WHERE code = ? AND active = 1
@@ -67,6 +77,30 @@ LIMIT 1
 
 func (q *Queries) GetCouponByCode(ctx context.Context, code string) (Coupon, error) {
 	row := q.db.QueryRowContext(ctx, getCouponByCode, code)
+	var i Coupon
+	err := row.Scan(
+		&i.ID,
+		&i.Code,
+		&i.DiscountType,
+		&i.DiscountValue,
+		&i.MinOrderAmount,
+		&i.ValidUntil,
+		&i.UsageLimit,
+		&i.UsedCount,
+		&i.Active,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getCouponByID = `-- name: GetCouponByID :one
+SELECT id, code, discount_type, discount_value, min_order_amount, valid_until, usage_limit, used_count, active, created_at, updated_at FROM coupons
+WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetCouponByID(ctx context.Context, id string) (Coupon, error) {
+	row := q.db.QueryRowContext(ctx, getCouponByID, id)
 	var i Coupon
 	err := row.Scan(
 		&i.ID,
@@ -134,4 +168,69 @@ func (q *Queries) ListCoupons(ctx context.Context) ([]Coupon, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const toggleCouponActive = `-- name: ToggleCouponActive :exec
+UPDATE coupons
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+`
+
+func (q *Queries) ToggleCouponActive(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, toggleCouponActive, id)
+	return err
+}
+
+const updateCoupon = `-- name: UpdateCoupon :one
+UPDATE coupons
+SET code = ?,
+    discount_type = ?,
+    discount_value = ?,
+    min_order_amount = ?,
+    valid_until = ?,
+    usage_limit = ?,
+    active = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING id, code, discount_type, discount_value, min_order_amount, valid_until, usage_limit, used_count, active, created_at, updated_at
+`
+
+type UpdateCouponParams struct {
+	Code           string  `json:"code"`
+	DiscountType   string  `json:"discount_type"`
+	DiscountValue  float64 `json:"discount_value"`
+	MinOrderAmount float64 `json:"min_order_amount"`
+	ValidUntil     string  `json:"valid_until"`
+	UsageLimit     int64   `json:"usage_limit"`
+	Active         int64   `json:"active"`
+	ID             string  `json:"id"`
+}
+
+func (q *Queries) UpdateCoupon(ctx context.Context, arg UpdateCouponParams) (Coupon, error) {
+	row := q.db.QueryRowContext(ctx, updateCoupon,
+		arg.Code,
+		arg.DiscountType,
+		arg.DiscountValue,
+		arg.MinOrderAmount,
+		arg.ValidUntil,
+		arg.UsageLimit,
+		arg.Active,
+		arg.ID,
+	)
+	var i Coupon
+	err := row.Scan(
+		&i.ID,
+		&i.Code,
+		&i.DiscountType,
+		&i.DiscountValue,
+		&i.MinOrderAmount,
+		&i.ValidUntil,
+		&i.UsageLimit,
+		&i.UsedCount,
+		&i.Active,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

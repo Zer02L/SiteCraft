@@ -1,11 +1,43 @@
 package server
 
 import (
+	"encoding/json"
+	"log/slog"
 	"net/http"
+	"strings"
 
+	"sitecraft/internal/models"
+	"sitecraft/internal/notifications"
 	"sitecraft/internal/typography"
 	"sitecraft/ui/pages"
+
+	"github.com/go-chi/chi/v5"
 )
+
+func parseBoolFormField(r *http.Request, key string, current bool) bool {
+	vals, exists := r.Form[key]
+	if !exists {
+		return current
+	}
+	for _, v := range vals {
+		if v == "1" || strings.EqualFold(v, "true") || strings.EqualFold(v, "on") {
+			return true
+		}
+	}
+	return false
+}
+
+func setStringIfPresent(r *http.Request, key string, target *string) {
+	if r.Form.Has(key) {
+		*target = strings.TrimSpace(r.FormValue(key))
+	}
+}
+
+func setSecretIfNonEmpty(r *http.Request, key string, target *string) {
+	if v := strings.TrimSpace(r.FormValue(key)); v != "" {
+		*target = v
+	}
+}
 
 func (s *Server) HandleAdminTabSettings(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -17,7 +49,9 @@ func (s *Server) HandleAdminTabSettings(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
@@ -25,7 +59,9 @@ func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request)
 	if val := r.FormValue("site_name"); val != "" {
 		settings.SiteName = typography.Format(val)
 	}
-	settings.Tagline = typography.Format(r.FormValue("tagline"))
+	if r.Form.Has("tagline") {
+		settings.Tagline = typography.Format(r.FormValue("tagline"))
+	}
 	if val := r.FormValue("theme"); val != "" {
 		settings.Theme = val
 	}
@@ -50,14 +86,59 @@ func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request)
 			settings.BackgroundColor = flavor
 		}
 	}
-	settings.HeaderVariant = r.FormValue("header_variant")
-	settings.YandexMetrikaID = r.FormValue("yandex_metrika_id")
-	settings.WebhookURL = r.FormValue("webhook_url")
-	settings.TelegramBotToken = r.FormValue("telegram_bot_token")
-	settings.TelegramChatID = r.FormValue("telegram_chat_id")
-	settings.ContactEmail = r.FormValue("contact_email")
-	settings.LegalEntity = r.FormValue("legal_entity")
-	settings.INN = r.FormValue("inn")
+	setStringIfPresent(r, "header_variant", &settings.HeaderVariant)
+	setStringIfPresent(r, "yandex_metrika_id", &settings.YandexMetrikaID)
+	setStringIfPresent(r, "webhook_url", &settings.WebhookURL)
+	setSecretIfNonEmpty(r, "telegram_bot_token", &settings.TelegramBotToken)
+	setStringIfPresent(r, "telegram_chat_id", &settings.TelegramChatID)
+	setStringIfPresent(r, "contact_email", &settings.ContactEmail)
+	setStringIfPresent(r, "legal_entity", &settings.LegalEntity)
+	setStringIfPresent(r, "inn", &settings.INN)
+
+	// Payment (ЮKassa) & Commerce Config
+	settings.EnablePayment = parseBoolFormField(r, "enable_payment", settings.EnablePayment)
+	settings.PaymentSandbox = parseBoolFormField(r, "payment_sandbox", settings.PaymentSandbox)
+	setStringIfPresent(r, "payment_shop_id", &settings.PaymentShopID)
+	setSecretIfNonEmpty(r, "payment_secret", &settings.PaymentSecret)
+	if r.Form.Has("commerce_config") {
+		rawCfg := strings.TrimSpace(r.FormValue("commerce_config"))
+		if rawCfg == "" {
+			settings.CommerceConfig = ""
+		} else {
+			var parsed models.CommerceConfig
+			if err := json.Unmarshal([]byte(rawCfg), &parsed); err != nil {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				_ = pages.AdminSettingsTab(settings, content, "Ошибка: некорректный JSON в commerce_config").Render(ctx, w)
+				return
+			}
+			canonical, _ := json.Marshal(parsed)
+			settings.CommerceConfig = string(canonical)
+		}
+	}
+
+	// Cloudflare Turnstile
+	settings.EnableTurnstile = parseBoolFormField(r, "enable_turnstile", settings.EnableTurnstile)
+	setStringIfPresent(r, "turnstile_site_key", &settings.TurnstileSiteKey)
+	setSecretIfNonEmpty(r, "turnstile_secret_key", &settings.TurnstileSecretKey)
+
+	// Business modules & localization
+	settings.EnableBlog = parseBoolFormField(r, "enable_blog", settings.EnableBlog)
+	settings.EnableCart = parseBoolFormField(r, "enable_cart", settings.EnableCart)
+	settings.EnableTracker = parseBoolFormField(r, "enable_tracker", settings.EnableTracker)
+	settings.EnableCareers = parseBoolFormField(r, "enable_careers", settings.EnableCareers)
+	settings.EnableLiveChat = parseBoolFormField(r, "enable_live_chat", settings.EnableLiveChat)
+	settings.EnableTMA = parseBoolFormField(r, "enable_tma", settings.EnableTMA)
+	settings.EnableFloatingContact = parseBoolFormField(r, "enable_floating_contact", settings.EnableFloatingContact)
+	settings.EnableRecentActivity = parseBoolFormField(r, "enable_recent_activity", settings.EnableRecentActivity)
+	settings.EnableI18n = parseBoolFormField(r, "enable_i18n", settings.EnableI18n)
+	settings.EnableCookieConsent = parseBoolFormField(r, "enable_cookie_consent", settings.EnableCookieConsent)
+	if bm := strings.TrimSpace(r.FormValue("booking_mode")); bm == "slots" || bm == "simple" {
+		settings.BookingMode = bm
+	}
+	if lang := strings.TrimSpace(r.FormValue("default_lang")); lang == "ru" || lang == "en" {
+		settings.DefaultLang = lang
+	}
 
 	if val := r.FormValue("phone1"); val != "" {
 		content.Phone1 = val
@@ -68,6 +149,7 @@ func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request)
 	s.publishSiteMutated(ctx, "settings")
 
 	w.Header().Set("HX-Trigger", "refreshChecklist")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Настройки сохранены","tone":"success"}}`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.AdminSettingsTab(settings, content, "Настройки успешно сохранены!").Render(ctx, w)
 }
@@ -82,46 +164,97 @@ func (s *Server) HandleAdminTabContacts(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) HandleAdminSaveContacts(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	content, _ := s.Repo.GetSiteContent(ctx)
 
-	content.Phone1 = r.FormValue("phone1")
-	content.Phone2 = r.FormValue("phone2")
-	content.WorkHours = r.FormValue("work_hours")
-	content.Address = r.FormValue("address")
-	if addressSub := r.FormValue("address_sub"); addressSub != "" {
-		content.AddressSub = addressSub
-	}
-	if daysOff := r.FormValue("days_off"); daysOff != "" {
-		content.DaysOff = daysOff
-	}
+	setStringIfPresent(r, "phone1", &content.Phone1)
+	setStringIfPresent(r, "phone2", &content.Phone2)
+	setStringIfPresent(r, "work_hours", &content.WorkHours)
+	setStringIfPresent(r, "lunch_break", &content.LunchBreak)
+	setStringIfPresent(r, "address", &content.Address)
+	setStringIfPresent(r, "address_sub", &content.AddressSub)
+	setStringIfPresent(r, "days_off", &content.DaysOff)
 	_ = s.Repo.UpsertSiteContent(ctx, content)
 
 	settings, err := s.Repo.GetSiteSettings(ctx)
 	if err == nil {
-		updated := false
-		if siteName := r.FormValue("site_name"); siteName != "" {
+		if siteName := strings.TrimSpace(r.FormValue("site_name")); siteName != "" {
 			settings.SiteName = typography.Format(siteName)
-			updated = true
 		}
-		if tagline := r.FormValue("tagline"); tagline != "" {
-			settings.Tagline = typography.Format(tagline)
-			updated = true
+		if r.Form.Has("tagline") {
+			settings.Tagline = typography.Format(r.FormValue("tagline"))
 		}
-		if wa := r.FormValue("whatsapp_phone"); wa != "" {
-			settings.WhatsappPhone = wa
-			updated = true
-		}
-		if tg := r.FormValue("telegram_contact"); tg != "" {
-			settings.TelegramContact = tg
-			updated = true
-		}
-		if updated {
-			_ = s.Repo.UpsertSiteSettings(ctx, settings)
-		}
+		setStringIfPresent(r, "whatsapp_phone", &settings.WhatsappPhone)
+		setStringIfPresent(r, "telegram_contact", &settings.TelegramContact)
+		setStringIfPresent(r, "contact_email", &settings.ContactEmail)
+		setStringIfPresent(r, "legal_entity", &settings.LegalEntity)
+		setStringIfPresent(r, "legal_address", &settings.LegalAddress)
+		setStringIfPresent(r, "inn", &settings.INN)
+		setStringIfPresent(r, "kpp", &settings.KPP)
+		setStringIfPresent(r, "ogrn", &settings.OGRN)
+		setStringIfPresent(r, "bank_name", &settings.BankName)
+		setStringIfPresent(r, "bank_bik", &settings.BankBIK)
+		setStringIfPresent(r, "bank_account", &settings.BankAccount)
+		setStringIfPresent(r, "bank_corr", &settings.BankCorr)
+		settings.EnableCookieConsent = parseBoolFormField(r, "enable_cookie_consent", settings.EnableCookieConsent)
+		_ = s.Repo.UpsertSiteSettings(ctx, settings)
 	}
 
 	s.publishSiteMutated(ctx, "contacts")
 	w.Header().Set("HX-Trigger", "refreshChecklist")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Контакты и реквизиты сохранены","tone":"success"}}`)
 	s.HandleAdminTabContacts(w, r)
+}
+
+func (s *Server) HandleAdminNotificationLogs(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	logs, err := s.Repo.ListNotificationLogs(ctx, 20)
+	if err != nil {
+		slog.Warn("failed to load notification logs", "error", err)
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = pages.AdminNotificationLogsPanel(logs).Render(ctx, w)
+}
+
+func (s *Server) HandleAdminRetryNotification(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := strings.TrimSpace(chi.URLParam(r, "id"))
+	entry, err := s.Repo.GetNotificationLogByID(ctx, id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if entry.LeadID == "" {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"У записи нет связанной заявки","tone":"warning"}}`)
+		s.HandleAdminNotificationLogs(w, r)
+		return
+	}
+	lead, err := s.Repo.GetLeadByID(ctx, entry.LeadID)
+	if err != nil {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Заявка не найдена","tone":"error"}}`)
+		s.HandleAdminNotificationLogs(w, r)
+		return
+	}
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+
+	var sendErr error
+	switch entry.Channel {
+	case "telegram":
+		sendErr = (&notifications.TelegramNotifier{Repo: s.Repo}).NotifyLead(ctx, settings, lead)
+	case "webhook":
+		sendErr = (&notifications.WebhookNotifier{Repo: s.Repo}).NotifyLead(ctx, settings, lead)
+	default:
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Неизвестный канал уведомления","tone":"error"}}`)
+		s.HandleAdminNotificationLogs(w, r)
+		return
+	}
+
+	if sendErr != nil {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Повторная отправка не удалась","tone":"error"}}`)
+	} else {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Уведомление успешно отправлено повторно","tone":"success"}}`)
+	}
+	s.HandleAdminNotificationLogs(w, r)
 }

@@ -1,15 +1,62 @@
 package admin_blocks
 
+import "sitecraft/internal/models"
+
 templ Toolbar() {
+	@ToolbarWithPages(nil, "", "")
+}
+
+templ ToolbarWithPages(pagesList []models.CustomPage, activePageID string, activePageSlug string) {
+	{{
+		previewURL := "/?preview=true"
+		if activePageSlug != "" {
+			previewURL = "/" + activePageSlug + "?preview=true"
+		}
+	}}
 	<!-- Единый компактный тулбар IDE-студии конструктора -->
 	<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-admin-border bg-admin-surface shrink-0">
-		<div class="flex items-center gap-3 min-w-0">
+		<div class="flex items-center gap-3 min-w-0 flex-wrap">
 			<h2 class="text-sm sm:text-base font-semibold text-admin-content tracking-tight">
 				Конструктор
 			</h2>
-			<span class="text-xs text-admin-content-muted hidden sm:inline truncate">
-				Структура секций и живая дизайн-система
-			</span>
+			<div class="flex items-center gap-1.5">
+				<select
+					name="page_id"
+					aria-label="Выбор страницы"
+					hx-get="/admin/tab/blocks"
+					hx-target="#admin-tab-content"
+					hx-swap="innerHTML"
+					class="admin-input px-2.5 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs max-w-[200px]"
+				>
+					<option value="" selected?={ activePageID == "" }>Главная (/)</option>
+					for _, p := range pagesList {
+						<option value={ p.ID } selected?={ activePageID == p.ID }>
+							{ p.Title } (/{ p.Slug })
+						</option>
+					}
+				</select>
+				<button
+					type="button"
+					onclick="document.getElementById('new-page-dialog').showModal()"
+					class="px-2 py-1 rounded-lg bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-xs text-admin-content cursor-pointer"
+					title="Создать новую страницу"
+				>
+					+ Стр.
+				</button>
+				if activePageID != "" {
+					<button
+						type="button"
+						hx-post={ "/admin/pages/" + activePageID + "/delete" }
+						hx-confirm="Удалить эту страницу и все её секции?"
+						hx-target="#admin-tab-content"
+						hx-swap="innerHTML"
+						class="px-2 py-1 rounded-lg bg-admin-danger-muted hover:bg-admin-danger-border/30 border border-admin-danger-border text-xs text-admin-danger cursor-pointer"
+						title="Удалить текущую страницу"
+					>
+						Удалить
+					</button>
+				}
+			</div>
 		</div>
 
 		<!-- Правые группы управления холстом и действиями -->
@@ -139,7 +186,7 @@ templ Toolbar() {
 			</button>
 
 			<a
-				href="/?preview=true"
+				href={ templ.SafeURL(previewURL) }
 				target="_blank"
 				class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-admin-surface text-admin-content-muted hover:text-admin-content border border-admin-border hover:bg-admin-surface-muted transition-colors cursor-pointer"
 				title="Открыть живой сайт в отдельной вкладке"

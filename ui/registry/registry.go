@@ -119,6 +119,19 @@ var BlockRegistry = map[string]BlockRenderer{
 		return components.DynamicBlock(b)
 	},
 	"cinematic_odometer": func(b models.PageBlock, ctx RenderContext) templ.Component {
+		if parsed := ParsePayload[models.OdometerPayload](b.Payload); parsed != nil && len(parsed.Metrics) > 0 {
+			metrics := make([]cinematic.StatMetric, len(parsed.Metrics))
+			for i, m := range parsed.Metrics {
+				metrics[i] = cinematic.StatMetric{
+					Value:       m.Value,
+					Prefix:      m.Prefix,
+					Suffix:      m.Suffix,
+					Label:       m.Label,
+					Description: m.Description,
+				}
+			}
+			return cinematic.OdometerStats(metrics)
+		}
 		metrics := []cinematic.StatMetric{
 			{Value: 98, Suffix: "%", Label: "Выигранных дел", Description: "Успешные исходы в судах всех инстанций"},
 			{Value: 16, Suffix: "+", Label: "Лет непрерывной практики", Description: "Член Адвокатской палаты РФ"},
@@ -131,6 +144,27 @@ var BlockRegistry = map[string]BlockRenderer{
 		title := b.Title
 		if title == "" {
 			title = "Ключевые направления юридической защиты"
+		}
+		if parsed := ParsePayload[models.SpotlightPayload](b.Payload); parsed != nil && len(parsed.Items) > 0 {
+			if parsed.Title != "" {
+				title = parsed.Title
+			}
+			badge := parsed.Badge
+			if badge == "" {
+				badge = "Практики бюро"
+			}
+			items := make([]cinematic.SpotlightCardItem, len(parsed.Items))
+			for i, it := range parsed.Items {
+				items[i] = cinematic.SpotlightCardItem{
+					Icon:        it.Icon,
+					Tag:         it.Tag,
+					Title:       it.Title,
+					Description: it.Description,
+					Link:        it.Link,
+					LinkText:    it.LinkText,
+				}
+			}
+			return cinematic.SpotlightBorder(title, badge, items)
 		}
 		items := []cinematic.SpotlightCardItem{
 			{
@@ -189,6 +223,24 @@ var BlockRegistry = map[string]BlockRenderer{
 		if title == "" {
 			title = "Стратегия защиты ваших интересов"
 		}
+		if parsed := ParsePayload[models.StickyStackPayload](b.Payload); parsed != nil && len(parsed.Steps) > 0 {
+			if parsed.Title != "" {
+				title = parsed.Title
+			}
+			badge := parsed.Badge
+			if badge == "" {
+				badge = "Порядок работы"
+			}
+			steps := make([]cinematic.StickyFeatureItem, len(parsed.Steps))
+			for i, st := range parsed.Steps {
+				steps[i] = cinematic.StickyFeatureItem{
+					Number:      st.Number,
+					Title:       st.Title,
+					Description: st.Description,
+				}
+			}
+			return cinematic.StickyStack(title, badge, steps)
+		}
 		steps := []cinematic.StickyFeatureItem{
 			{
 				Number:      "01",
@@ -217,6 +269,27 @@ var BlockRegistry = map[string]BlockRenderer{
 		title := b.Title
 		if title == "" {
 			title = "Форматы юридического сопровождения"
+		}
+		if parsed := ParsePayload[models.StickyCardsPayload](b.Payload); parsed != nil && len(parsed.Cards) > 0 {
+			if parsed.Title != "" {
+				title = parsed.Title
+			}
+			badge := parsed.Badge
+			if badge == "" {
+				badge = "Тарифы и пакеты"
+			}
+			cards := make([]cinematic.StackCardItem, len(parsed.Cards))
+			for i, c := range parsed.Cards {
+				cards[i] = cinematic.StackCardItem{
+					Badge:       c.Badge,
+					Title:       c.Title,
+					Description: c.Description,
+					Tags:        c.Tags,
+					StatNumber:  c.StatNumber,
+					StatLabel:   c.StatLabel,
+				}
+			}
+			return cinematic.StickyCards(title, badge, cards)
 		}
 		cards := []cinematic.StackCardItem{
 			{
@@ -247,6 +320,13 @@ var BlockRegistry = map[string]BlockRenderer{
 		return cinematic.StickyCards(title, "Тарифы и пакеты", cards)
 	},
 	"cinematic_marquee": func(b models.PageBlock, ctx RenderContext) templ.Component {
+		if parsed := ParsePayload[models.MarqueePayload](b.Payload); parsed != nil && len(parsed.Items) > 0 {
+			speed := parsed.Speed
+			if speed <= 0 {
+				speed = 25
+			}
+			return cinematic.KineticMarquee(parsed.Items, speed, parsed.Reverse)
+		}
 		items := []string{
 			"АРБИТРАЖНЫЙ СУД", "ЗАЩИТА БИЗНЕСА", "НАЛОГОВЫЕ СПОРЫ", "БАНКРОТСТВО",
 			"M&A СДЕЛКИ", "НЕДВИЖИМОСТЬ И ЗЕМЛЯ", "УГОЛОВНО-ПРАВОВАЯ ЗАЩИТА",

@@ -1,11 +1,14 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 
+	"sitecraft/internal/data"
 	"sitecraft/internal/models"
 	"sitecraft/internal/typography"
 	"sitecraft/ui/pages"
@@ -14,25 +17,121 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func (s *Server) HandleAdminTabBlocks(w http.ResponseWriter, r *http.Request) {
+var validPageSlugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,79}$`)
+
+func sanitizePayloadValue(v interface{}) interface{} {
+	switch val := v.(type) {
+	case string:
+		if strings.ContainsAny(val, "<>") {
+			return data.SanitizeArticleHTML(val)
+		}
+		return val
+	case []interface{}:
+		out := make([]interface{}, len(val))
+		for i, item := range val {
+			out[i] = sanitizePayloadValue(item)
+		}
+		return out
+	case map[string]interface{}:
+		out := make(map[string]interface{}, len(val))
+		for k, item := range val {
+			out[k] = sanitizePayloadValue(item)
+		}
+		return out
+	default:
+		return val
+	}
+}
+
+func (s *Server) renderAdminBlocksTabForPage(w http.ResponseWriter, r *http.Request, pageID string) {
 	ctx := r.Context()
-	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
+	if pageID == "home" {
+		pageID = ""
+	}
+	blocks, _ := s.Repo.GetAllPageBlocksByPageID(ctx, pageID)
 	settings, _ := s.Repo.GetSiteSettings(ctx)
+	pagesList, _ := s.Repo.ListPages(ctx)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = pages.AdminBlocksTab(blocks, settings).Render(ctx, w)
+	_ = pages.AdminBlocksTabWithPages(blocks, settings, pagesList, pageID).Render(ctx, w)
+}
+
+func (s *Server) mediaURLsForEditor() []string {
+	files := s.scanMediaFiles()
+	urls := make([]string, 0, len(files))
+	for _, f := range files {
+		urls = append(urls, f.URL)
+	}
+	return urls
+}
+
+func (s *Server) HandleAdminTabBlocks(w http.ResponseWriter, r *http.Request) {
+	pageID := strings.TrimSpace(r.URL.Query().Get("page_id"))
+	s.renderAdminBlocksTabForPage(w, r, pageID)
+}
+
+func (s *Server) HandleAdminBlockEditor(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := chi.URLParam(r, "id")
+	block, err := s.Repo.GetPageBlockByID(ctx, id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	revs, _ := s.Repo.ListBlockRevisions(ctx, id)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = admin_blocks.BlockEditorForm(block, revs, s.mediaURLsForEditor(), "").Render(ctx, w)
+}
+
+func (s *Server) HandleAdminBlockRevisions(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := chi.URLParam(r, "id")
+	revs, err := s.Repo.ListBlockRevisions(ctx, id)
+	if err != nil {
+		http.Error(w, "failed to list revisions", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_ = json.NewEncoder(w).Encode(revs)
+}
+
+func (s *Server) HandleAdminRevertBlock(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := chi.URLParam(r, "id")
+	revID := chi.URLParam(r, "revID")
+	updated, err := s.Repo.RevertBlockToRevision(ctx, id, revID)
+	if err != nil {
+		slog.Error("failed to revert block revision", "block_id", id, "rev_id", revID, "error", err)
+		http.Error(w, "revision not found", http.StatusNotFound)
+		return
+	}
+	s.publishSiteMutated(ctx, "blocks")
+	w.Header().Set("HX-Trigger", "refreshChecklist")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Версия блока восстановлена","tone":"success"}}`)
+	if r.Header.Get("HX-Request") == "true" {
+		s.renderAdminBlocksTabForPage(w, r, updated.PageID)
+		return
+	}
+	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
 }
 
 func (s *Server) HandleAdminCreateBlock(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	blockType := r.FormValue("type")
+	pageID := strings.TrimSpace(r.FormValue("page_id"))
+	if pageID == "home" {
+		pageID = ""
+	}
 	title := typography.Format(r.FormValue("title"))
 	content := typography.Format(r.FormValue("content"))
 
-	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
+	blocks, _ := s.Repo.GetAllPageBlocksByPageID(ctx, pageID)
 	order := len(blocks) + 1
 
 	_, err := s.Repo.CreatePageBlock(ctx, models.PageBlock{
+		PageID:  pageID,
 		Type:    blockType,
 		Title:   title,
 		Content: content,
@@ -48,7 +147,7 @@ func (s *Server) HandleAdminCreateBlock(w http.ResponseWriter, r *http.Request) 
 
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		s.renderAdminBlocksTabForPage(w, r, pageID)
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
@@ -56,7 +155,9 @@ func (s *Server) HandleAdminCreateBlock(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	id := chi.URLParam(r, "id")
 	if id == "" {
 		id = r.FormValue("id")
@@ -65,17 +166,33 @@ func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) 
 	content := r.FormValue("content")
 	blockType := r.FormValue("type")
 	variant := r.FormValue("variant")
+	rawPayload := strings.TrimSpace(r.FormValue("payload_json"))
 	slog.Info("HandleAdminUpdateBlock called", "id", id, "title", title, "type", blockType, "variant", variant)
 
+	var targetPageID string
 	if id != "" {
 		block, err := s.Repo.GetPageBlockByID(ctx, id)
 		if err == nil {
+			targetPageID = block.PageID
 			if title != "" {
 				block.Title = typography.Format(title)
 			}
 			block.Content = typography.Format(content)
 			if blockType != "" {
 				block.Type = blockType
+			}
+			if rawPayload != "" {
+				var parsed map[string]interface{}
+				if err := json.Unmarshal([]byte(rawPayload), &parsed); err != nil || parsed == nil {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					w.WriteHeader(http.StatusUnprocessableEntity)
+					revs, _ := s.Repo.ListBlockRevisions(ctx, id)
+					_ = admin_blocks.BlockEditorForm(block, revs, s.mediaURLsForEditor(), "Некорректный JSON в payload — ожидается валидный JSON-объект.").Render(ctx, w)
+					return
+				}
+				if sanitized, ok := sanitizePayloadValue(parsed).(map[string]interface{}); ok {
+					block.Payload = sanitized
+				}
 			}
 			if variant != "" {
 				if block.Payload == nil {
@@ -95,15 +212,24 @@ func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) 
 
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Блок сохранён","tone":"success"}}`)
+		s.renderAdminBlocksTabForPage(w, r, targetPageID)
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
 }
 
+func (s *Server) lookupBlockPageID(ctx context.Context, id string) string {
+	if blk, err := s.Repo.GetPageBlockByID(ctx, id); err == nil {
+		return blk.PageID
+	}
+	return ""
+}
+
 func (s *Server) HandleAdminToggleBlock(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
+	pageID := s.lookupBlockPageID(ctx, id)
 	if err := s.Repo.TogglePageBlock(ctx, id); err != nil {
 		slog.Error("failed to toggle page block", "id", id, "error", err)
 	} else {
@@ -111,7 +237,7 @@ func (s *Server) HandleAdminToggleBlock(w http.ResponseWriter, r *http.Request) 
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		s.renderAdminBlocksTabForPage(w, r, pageID)
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
@@ -120,7 +246,8 @@ func (s *Server) HandleAdminToggleBlock(w http.ResponseWriter, r *http.Request) 
 func (s *Server) HandleAdminMoveBlockUp(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
-	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
+	pageID := s.lookupBlockPageID(ctx, id)
+	blocks, _ := s.Repo.GetAllPageBlocksByPageID(ctx, pageID)
 	for i, b := range blocks {
 		if b.ID == id && i > 0 {
 			prev := blocks[i-1]
@@ -134,7 +261,7 @@ func (s *Server) HandleAdminMoveBlockUp(w http.ResponseWriter, r *http.Request) 
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		s.renderAdminBlocksTabForPage(w, r, pageID)
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
@@ -143,7 +270,8 @@ func (s *Server) HandleAdminMoveBlockUp(w http.ResponseWriter, r *http.Request) 
 func (s *Server) HandleAdminMoveBlockDown(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
-	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
+	pageID := s.lookupBlockPageID(ctx, id)
+	blocks, _ := s.Repo.GetAllPageBlocksByPageID(ctx, pageID)
 	for i, b := range blocks {
 		if b.ID == id && i < len(blocks)-1 {
 			next := blocks[i+1]
@@ -157,7 +285,7 @@ func (s *Server) HandleAdminMoveBlockDown(w http.ResponseWriter, r *http.Request
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		s.renderAdminBlocksTabForPage(w, r, pageID)
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
@@ -178,11 +306,8 @@ func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request
 		}
 		rawIDs = payload.IDs
 	} else {
-		if strings.HasPrefix(ct, "multipart/form-data") {
-			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-			_ = r.ParseMultipartForm(1 << 20) //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
-		} else {
-			_ = r.ParseForm()
+		if !parseFormOrMultipart(w, r, 1<<20) {
+			return
 		}
 		rawIDs = r.Form["ids"]
 		if len(rawIDs) == 0 {
@@ -203,6 +328,7 @@ func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	pageID := s.lookupBlockPageID(ctx, ids[0])
 	if err := s.Repo.ReorderPageBlocks(ctx, ids); err != nil {
 		slog.Error("failed to reorder page blocks", "error", err)
 		http.Error(w, "failed to reorder blocks", http.StatusInternalServerError)
@@ -213,7 +339,7 @@ func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 
 	if r.Header.Get("HX-Request") == "true" || strings.Contains(r.Header.Get("Accept"), "text/html") {
-		blocks, err := s.Repo.GetAllPageBlocks(ctx)
+		blocks, err := s.Repo.GetAllPageBlocksByPageID(ctx, pageID)
 		if err != nil {
 			slog.Error("failed to load page blocks after reorder", "error", err)
 			http.Error(w, "failed to load blocks", http.StatusInternalServerError)
@@ -231,6 +357,7 @@ func (s *Server) HandleAdminReorderBlocks(w http.ResponseWriter, r *http.Request
 func (s *Server) HandleAdminDeleteBlock(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
+	pageID := s.lookupBlockPageID(ctx, id)
 	if err := s.Repo.DeletePageBlock(ctx, id); err != nil {
 		slog.Error("failed to delete page block", "id", id, "error", err)
 	} else {
@@ -238,7 +365,98 @@ func (s *Server) HandleAdminDeleteBlock(w http.ResponseWriter, r *http.Request) 
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		s.HandleAdminTabBlocks(w, r)
+		s.renderAdminBlocksTabForPage(w, r, pageID)
+		return
+	}
+	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
+}
+
+func (s *Server) HandleAdminCreatePage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if !parseFormSafe(w, r) {
+		return
+	}
+	title := strings.TrimSpace(r.FormValue("title"))
+	slug := strings.Trim(strings.ToLower(strings.TrimSpace(r.FormValue("slug"))), "/")
+	seoTitle := strings.TrimSpace(r.FormValue("seo_title"))
+	seoDesc := strings.TrimSpace(r.FormValue("seo_description"))
+	isPub := parseBoolFormField(r, "is_published", false)
+
+	if title == "" || !validPageSlugPattern.MatchString(slug) || IsReservedPageSlug(slug) {
+		http.Error(w, "Некорректный или зарезервированный slug страницы", http.StatusUnprocessableEntity)
+		return
+	}
+	var pubInt int64
+	if isPub {
+		pubInt = 1
+	}
+	created, err := s.Repo.CreatePage(ctx, slug, typography.Format(title), seoTitle, seoDesc, pubInt)
+	if err != nil {
+		slog.Error("failed to create custom page", "slug", slug, "error", err)
+		http.Error(w, "Страница с таким slug уже существует или ошибка БД", http.StatusUnprocessableEntity)
+		return
+	}
+	s.publishSiteMutated(ctx, "pages")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Страница создана","tone":"success"}}`)
+	if r.Header.Get("HX-Request") == "true" {
+		s.renderAdminBlocksTabForPage(w, r, created.ID)
+		return
+	}
+	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
+}
+
+func (s *Server) HandleAdminUpdatePage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if !parseFormSafe(w, r) {
+		return
+	}
+	id := chi.URLParam(r, "id")
+	existing, err := s.Repo.GetPageByID(ctx, id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if v := strings.TrimSpace(r.FormValue("title")); v != "" {
+		existing.Title = typography.Format(v)
+	}
+	if r.Form.Has("slug") {
+		slug := strings.Trim(strings.ToLower(strings.TrimSpace(r.FormValue("slug"))), "/")
+		if !validPageSlugPattern.MatchString(slug) || IsReservedPageSlug(slug) {
+			http.Error(w, "Некорректный или зарезервированный slug страницы", http.StatusUnprocessableEntity)
+			return
+		}
+		existing.Slug = slug
+	}
+	setStringIfPresent(r, "seo_title", &existing.SEOTitle)
+	setStringIfPresent(r, "seo_description", &existing.SEODescription)
+	existing.IsPublished = parseBoolFormField(r, "is_published", existing.IsPublished)
+
+	if _, err := s.Repo.UpdatePage(ctx, existing); err != nil {
+		slog.Error("failed to update custom page", "id", id, "error", err)
+		http.Error(w, "failed to update page", http.StatusInternalServerError)
+		return
+	}
+	s.publishSiteMutated(ctx, "pages")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Страница обновлена","tone":"success"}}`)
+	if r.Header.Get("HX-Request") == "true" {
+		s.renderAdminBlocksTabForPage(w, r, existing.ID)
+		return
+	}
+	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)
+}
+
+func (s *Server) HandleAdminDeletePage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	id := chi.URLParam(r, "id")
+	if err := s.Repo.DeletePage(ctx, id); err != nil {
+		slog.Error("failed to delete custom page", "id", id, "error", err)
+		http.Error(w, "failed to delete page", http.StatusInternalServerError)
+		return
+	}
+	s.publishSiteMutated(ctx, "pages")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Страница удалена","tone":"success"}}`)
+	if r.Header.Get("HX-Request") == "true" {
+		s.renderAdminBlocksTabForPage(w, r, "")
 		return
 	}
 	http.Redirect(w, r, "/admin?tab=blocks", http.StatusSeeOther)

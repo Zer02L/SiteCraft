@@ -122,7 +122,25 @@ func (s *Server) initAdminModules() {
 		TabHandler: s.HandleAdminTabLeads,
 	})
 
-	// 2. Visual Editor & Blocks (Конструктор & Дизайн)
+	// 2. Orders & Tracker (On-Demand)
+	s.AdminModules.Register(AdminModule{
+		ID:    "orders",
+		Title: "Заказы и трекер",
+		Order: 14,
+		IsEnabled: func(st models.SiteSettings) bool {
+			return st.EnableCart || st.EnableTracker || st.EnablePayment
+		},
+		Badge: func(ctx context.Context, s *Server) (int, string) {
+			orders, err := s.Queries.ListOrders(ctx)
+			if err != nil {
+				return 0, ""
+			}
+			return len(orders), "bg-admin-accent-muted text-admin-accent border-admin-accent-border"
+		},
+		TabHandler: s.HandleAdminTabOrders,
+	})
+
+	// 2b. Visual Editor & Blocks (Конструктор & Дизайн)
 	s.AdminModules.Register(AdminModule{
 		ID:         "blocks",
 		Title:      "Конструктор & Дизайн",
@@ -153,6 +171,24 @@ func (s *Server) initAdminModules() {
 		TabHandler: s.HandleAdminTabServices,
 	})
 
+	// 4b. Coupons (On-Demand)
+	s.AdminModules.Register(AdminModule{
+		ID:    "coupons",
+		Title: "Промокоды",
+		Order: 32,
+		IsEnabled: func(st models.SiteSettings) bool {
+			return st.EnableCart
+		},
+		Badge: func(ctx context.Context, s *Server) (int, string) {
+			coupons, err := s.Queries.ListCoupons(ctx)
+			if err != nil {
+				return 0, ""
+			}
+			return len(coupons), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+		},
+		TabHandler: s.HandleAdminTabCoupons,
+	})
+
 	// 5. Articles / Blog
 	s.AdminModules.Register(AdminModule{
 		ID:    "articles",
@@ -177,6 +213,24 @@ func (s *Server) initAdminModules() {
 		Title:      "Медиатека",
 		Order:      42,
 		TabHandler: s.HandleAdminTabMedia,
+	})
+
+	// 6b. Careers / Vacancies (On-Demand)
+	s.AdminModules.Register(AdminModule{
+		ID:    "careers",
+		Title: "Вакансии",
+		Order: 44,
+		IsEnabled: func(st models.SiteSettings) bool {
+			return st.EnableCareers
+		},
+		Badge: func(ctx context.Context, s *Server) (int, string) {
+			vacancies, err := s.Queries.ListVacancies(ctx)
+			if err != nil {
+				return 0, ""
+			}
+			return len(vacancies), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+		},
+		TabHandler: s.HandleAdminTabCareers,
 	})
 
 	// 7. Reviews

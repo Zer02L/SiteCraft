@@ -24,15 +24,17 @@ take_sqlite_snapshot() {
   local SNAPSHOT_FILE="${SNAPSHOT_DIR}/sitecraft_pre_update_${TIMESTAMP}.db"
 
   if [ -f "$DB_FILE" ]; then
-    echo -e "📸 Создание обязательного преддеплойного снимка SQLite..."
-    if command -v sqlite3 &>/dev/null; then
-      sqlite3 "$DB_FILE" ".backup '${SNAPSHOT_FILE}'"
+    echo -e "📸 Создание обязательного преддеплойного снимка SQLite..." >&2
+    if [ -x "$ENGINE_BIN" ]; then
+      "$ENGINE_BIN" backup --db="$DB_FILE" --out="$SNAPSHOT_FILE" >&2
+    elif command -v sqlite3 &>/dev/null; then
+      sqlite3 "$DB_FILE" ".backup '${SNAPSHOT_FILE}'" >&2
     else
       cp -p "$DB_FILE" "$SNAPSHOT_FILE"
       [ -f "${DB_FILE}-wal" ] && cp -p "${DB_FILE}-wal" "${SNAPSHOT_FILE}-wal"
       [ -f "${DB_FILE}-shm" ] && cp -p "${DB_FILE}-shm" "${SNAPSHOT_FILE}-shm"
     fi
-    echo -e "${GREEN}✓ Снимок базы сохранен: ${CYAN}${SNAPSHOT_FILE}${RESET}"
+    echo -e "${GREEN}✓ Снимок базы сохранен: ${CYAN}${SNAPSHOT_FILE}${RESET}" >&2
     echo "$SNAPSHOT_FILE"
   else
     echo ""
@@ -67,7 +69,7 @@ cmd_export() {
 
   if [ -n "$SITE_ID" ] && [ -d "${FLEET_DIR}/${SITE_ID}" ]; then
     echo -e "📦 Экспорт статики для инстанса '${SITE_ID}'..."
-    "$ENGINE_BIN" export --dir="${FLEET_DIR}/${SITE_ID}/pb_data" --out="${OUT_DIR}"
+    "$ENGINE_BIN" export --dir="${FLEET_DIR}/${SITE_ID}/data" --out="${OUT_DIR}"
   else
     echo -e "📦 Экспорт статики текущего сайта..."
     "$ENGINE_BIN" export --out="${OUT_DIR}"
@@ -99,7 +101,8 @@ cmd_rollback() {
   # Остановка текущего процесса
   cmd_stop "$SITE_ID"
 
-  # Восстановление базы данных
+  # Восстановление базы данных (удаляем старые WAL/SHM файлы, чтобы не повредить снимок)
+  rm -f "${SITE_PATH}/data/sitecraft.db-wal" "${SITE_PATH}/data/sitecraft.db-shm"
   cp -f "$LATEST_SNAPSHOT" "${SITE_PATH}/data/sitecraft.db"
   echo -e "${GREEN}✓ База данных восстановлена.${RESET}"
 

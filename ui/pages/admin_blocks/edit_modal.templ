@@ -1,6 +1,10 @@
 package admin_blocks
 
 templ EditModal() {
+	@EditModalForPage("")
+}
+
+templ EditModalForPage(activePageID string) {
 	<!-- Диалог добавления новой секции -->
 	<dialog
 		id="new-block-dialog"
@@ -8,7 +12,7 @@ templ EditModal() {
 		class="admin-dialog fixed inset-0 m-auto bg-admin-surface-elevated border border-admin-border rounded-xl p-6 text-admin-content max-w-lg w-[calc(100%-2rem)] shadow-xl z-50 h-fit"
 	>
 		<div class="flex items-center justify-between pb-3 border-b border-admin-border">
-			<h3 class="text-base font-semibold text-admin-content">Добавить секцию в лендинг</h3>
+			<h3 class="text-base font-semibold text-admin-content">Добавить секцию на страницу</h3>
 			<button
 				type="button"
 				onclick="document.getElementById('new-block-dialog').close()"
@@ -27,6 +31,7 @@ templ EditModal() {
 			onsubmit="document.getElementById('new-block-dialog').close(); setTimeout(() => { const f = document.getElementById('preview-canvas'); if(f) f.src = f.src; }, 350);"
 			class="space-y-4 mt-4"
 		>
+			<input type="hidden" name="page_id" value={ activePageID }/>
 			<div>
 				<label for="new-block-type" class="block text-xs font-medium text-admin-content-muted mb-1.5">Тип секции</label>
 				<select
@@ -94,19 +99,30 @@ templ EditModal() {
 		</form>
 	</dialog>
 
-	<!-- Диалог редактирования свойств секции -->
+	<!-- Диалог редактирования свойств секции (загружается через HTMX) -->
 	<dialog
 		id="edit-block-dialog"
+		onclick="if (event.target === this) this.close()"
+		class="admin-dialog fixed inset-0 m-auto bg-admin-surface-elevated border border-admin-border rounded-xl p-6 text-admin-content max-w-2xl w-[calc(100%-2rem)] shadow-xl z-50 h-fit max-h-[90vh] overflow-y-auto"
+	>
+		<div id="block-editor-dialog-body">
+			<div class="p-6 text-center text-xs text-admin-content-muted">Загрузка редактора...</div>
+		</div>
+	</dialog>
+
+	<!-- Диалог создания новой SEO-страницы -->
+	<dialog
+		id="new-page-dialog"
 		onclick="if (event.target === this) this.close()"
 		class="admin-dialog fixed inset-0 m-auto bg-admin-surface-elevated border border-admin-border rounded-xl p-6 text-admin-content max-w-lg w-[calc(100%-2rem)] shadow-xl z-50 h-fit"
 	>
 		<div class="flex items-center justify-between pb-3 border-b border-admin-border">
-			<h3 class="text-base font-semibold text-admin-content">Свойства секции</h3>
+			<h3 class="text-base font-semibold text-admin-content">Создать новую страницу</h3>
 			<button
 				type="button"
-				onclick="document.getElementById('edit-block-dialog').close()"
-				class="text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted cursor-pointer p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				aria-label="Закрыть окно редактирования секции"
+				onclick="document.getElementById('new-page-dialog').close()"
+				class="text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted cursor-pointer p-1.5 rounded-lg transition-colors"
+				aria-label="Закрыть окно создания страницы"
 			>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -114,67 +130,38 @@ templ EditModal() {
 			</button>
 		</div>
 		<form
-			hx-post="/admin/blocks/edit"
+			hx-post="/admin/pages/new"
 			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
-			onsubmit="document.getElementById('edit-block-dialog').close(); setTimeout(() => { const f = document.getElementById('preview-canvas'); if(f) f.src = f.src; }, 350);"
+			hx-on::after-request="if (event.detail.successful) document.getElementById('new-page-dialog').close();"
 			class="space-y-4 mt-4"
 		>
-			<input type="hidden" name="id" id="edit-block-id" :value="editBlock.id"/>
-			<input type="hidden" name="type" id="edit-block-type" :value="editBlock.type"/>
-
 			<div>
-				<label for="edit-block-title" class="block text-xs font-medium text-admin-content-muted mb-1.5">Заголовок секции</label>
-				<input
-					type="text"
-					name="title"
-					id="edit-block-title"
-					x-model="editBlock.title"
-					required
-					class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				/>
+				<label for="new-page-title" class="block text-xs font-medium text-admin-content-muted mb-1">Название страницы</label>
+				<input id="new-page-title" type="text" name="title" required placeholder="Например: Ремонт АКПП в Москве" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"/>
 			</div>
-
 			<div>
-				<label for="edit-block-content" class="block text-xs font-medium text-admin-content-muted mb-1.5">Текст / Описание</label>
-				<textarea
-					name="content"
-					id="edit-block-content"
-					x-model="editBlock.content"
-					rows="3"
-					class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				></textarea>
+				<label for="new-page-slug" class="block text-xs font-medium text-admin-content-muted mb-1">URL slug (латиница, цифры, дефис)</label>
+				<input id="new-page-slug" type="text" name="slug" required pattern="^[a-z0-9][a-z0-9-]{0,79}$" placeholder="remont-akpp" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
 			</div>
-
-			<div id="edit-variant-row" x-show="editBlock.type === 'hero'">
-				<label for="edit-block-variant" class="block text-xs font-medium text-admin-content-muted mb-1.5">Стилевой вариант</label>
-				<select
-					name="variant"
-					id="edit-block-variant"
-					x-model="editBlock.variant"
-					class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				>
-					<option value="classic">Classic (Лаконичный)</option>
-					<option value="split">Split (Разделенный с акцентом)</option>
-					<option value="cyber">Cyber (Контрастный)</option>
-					<option value="legal">Legal (Архитектурный)</option>
-				</select>
+			<div>
+				<label for="new-page-seo-title" class="block text-xs font-medium text-admin-content-muted mb-1">SEO Title</label>
+				<input id="new-page-seo-title" type="text" name="seo_title" placeholder="Необязательно" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"/>
 			</div>
-
+			<div>
+				<label for="new-page-seo-desc" class="block text-xs font-medium text-admin-content-muted mb-1">SEO Description</label>
+				<textarea id="new-page-seo-desc" name="seo_description" rows="2" placeholder="Краткое описание для поисковых систем" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"></textarea>
+			</div>
+			<div>
+				<input type="hidden" name="is_published" value="0"/>
+				<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+					<input type="checkbox" name="is_published" value="1" class="rounded border-admin-border accent-admin-accent"/>
+					<span>Опубликовать сразу</span>
+				</label>
+			</div>
 			<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-admin-border">
-				<button
-					type="button"
-					onclick="document.getElementById('edit-block-dialog').close()"
-					class="px-3.5 py-2 rounded-lg bg-admin-surface hover:bg-admin-surface-muted text-admin-content-muted hover:text-admin-content text-xs font-medium transition-colors border border-admin-border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				>
-					Отмена
-				</button>
-				<button
-					type="submit"
-					class="px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
-				>
-					Сохранить изменения
-				</button>
+				<button type="button" onclick="document.getElementById('new-page-dialog').close()" class="px-3.5 py-2 rounded-lg bg-admin-surface border border-admin-border text-admin-content-muted text-xs font-medium cursor-pointer">Отмена</button>
+				<button type="submit" class="px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold cursor-pointer">Создать страницу</button>
 			</div>
 		</form>
 	</dialog>

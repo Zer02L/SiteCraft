@@ -29,6 +29,13 @@ SET status = ?,
 WHERE id = ?
 RETURNING *;
 
+-- name: CountBookedSlot :one
+SELECT COUNT(*) FROM leads
+WHERE booking_date = ?
+  AND booking_time = ?
+  AND (? = '' OR resource_id = ?)
+  AND status != ?;
+
 -- name: DeleteLead :exec
 DELETE FROM leads
 WHERE id = ?;

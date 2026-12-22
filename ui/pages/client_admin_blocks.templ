@@ -36,6 +36,23 @@ func initialBlocksConfig(settings models.SiteSettings) string {
 }
 
 templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
+	@AdminBlocksTabWithPages(blocks, settings, nil, "")
+}
+
+templ AdminBlocksTabWithPages(blocks []models.PageBlock, settings models.SiteSettings, pagesList []models.CustomPage, activePageID string) {
+	{{
+		activePageSlug := ""
+		for _, p := range pagesList {
+			if p.ID == activePageID {
+				activePageSlug = p.Slug
+				break
+			}
+		}
+		previewURL := "/?preview=true"
+		if activePageSlug != "" {
+			previewURL = "/" + activePageSlug + "?preview=true"
+		}
+	}}
 	<div
 		x-data={ fmt.Sprintf("adminBlocksEditor(%s)", initialBlocksConfig(settings)) }
 		class="flex flex-col md:h-[calc(100dvh-52px)] md:overflow-hidden bg-admin-bg"
@@ -45,8 +62,8 @@ templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
 		<script src={ ui.AssetURL("js/admin-palette-extractor.js") }></script>
 		<script src={ ui.AssetURL("js/admin-blocks-editor.js") }></script>
 
-		<!-- 1. Компактная шапка конструктора с переключателями устройств и видов -->
-		@admin_blocks.Toolbar()
+		<!-- 1. Компактная шапка конструктора с переключателями устройств, страниц и видов -->
+		@admin_blocks.ToolbarWithPages(pagesList, activePageID, activePageSlug)
 
 		<!-- 2. IDE Split-Studio: Инспектор слева + Живой холст справа -->
 		<div class="flex-1 min-h-0 flex flex-col md:flex-row md:overflow-hidden w-full">
@@ -108,10 +125,10 @@ templ AdminBlocksTab(blocks []models.PageBlock, settings models.SiteSettings) {
 			</div>
 
 			<!-- Правая колонка: Холст Live Preview -->
-			@admin_blocks.PreviewCanvas()
+			@admin_blocks.PreviewCanvasForURL(previewURL)
 		</div>
 
-		<!-- Диалоговые окна добавления и редактирования секций -->
-		@admin_blocks.EditModal()
+		<!-- Диалоговые окна добавления и редактирования секций и страниц -->
+		@admin_blocks.EditModalForPage(activePageID)
 	</div>
 }

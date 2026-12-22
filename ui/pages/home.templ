@@ -61,3 +61,58 @@ templ Home(data HomePageData) {
 		}
 	}
 }
+
+templ CustomPage(data HomePageData, page models.CustomPage) {
+	{{
+		pageTitle := page.SEOTitle
+		if pageTitle == "" {
+			pageTitle = page.Title
+			if data.Settings.SiteName != "" {
+				pageTitle += " — " + data.Settings.SiteName
+			}
+		}
+		pageDesc := page.SEODescription
+		if pageDesc == "" {
+			pageDesc = data.Content.HeroSubtitle
+		}
+		seo := models.NewHomeSEO(data.Settings, data.Content, "")
+		seo.Title = pageTitle
+		seo.Description = pageDesc
+	}}
+	@layouts.Base(pageTitle, pageDesc, data.Settings, seo) {
+		if data.Settings.EnableA11y {
+			@components.A11yBar()
+		}
+		@components.Header(data.Content, data.Settings)
+
+		<main class="flex-grow">
+			if len(data.Blocks) > 0 {
+				for _, b := range data.Blocks {
+					@registry.RenderBlock(b, data.RenderContext())
+				}
+			} else {
+				<section class="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+					<h1 class="text-3xl sm:text-4xl font-bold text-content tracking-tight">{ page.Title }</h1>
+					if page.SEODescription != "" {
+						<p class="text-base text-content-muted max-w-2xl mx-auto">{ page.SEODescription }</p>
+					}
+				</section>
+			}
+		</main>
+
+		@components.Footer(data.Content, data.Settings)
+
+		if data.Settings.EnableFloatingContact {
+			@components.FloatingContact(data.Content, data.Settings)
+		}
+		if data.Settings.EnableCart {
+			@components.CartDrawer(data.Settings)
+		}
+		if data.Settings.EnableLiveChat {
+			@components.ChatWidget(data.Settings)
+		}
+		if data.Settings.EnableCookieConsent {
+			@components.CookieConsent(data.Settings)
+		}
+	}
+}

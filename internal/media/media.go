@@ -1,6 +1,7 @@
 package media
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,9 +14,11 @@ import (
 	"mime/multipart"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/google/uuid"
 	"golang.org/x/image/draw"
@@ -95,6 +98,57 @@ func (s *Service) BaseDir() string {
 // OriginalsDir returns the configured directory for original uploaded files.
 func (s *Service) OriginalsDir() string {
 	return s.origDir
+}
+
+// CacheDir returns the configured directory for cached thumbnails.
+func (s *Service) CacheDir() string {
+	return s.cacheDir
+}
+
+// DeleteFile removes an uploaded original file and all of its cached thumbnails safely via os.OpenRoot.
+func (s *Service) DeleteFile(filename string) error {
+	raw := strings.TrimSpace(filename)
+	if raw == "" || strings.ContainsAny(raw, `/\`) || raw == "." || raw == ".." {
+		return os.ErrInvalid
+	}
+	base := filepath.Base(raw)
+	if base != raw || base == "" || base == "." || base == ".." {
+		return os.ErrInvalid
+	}
+
+	origRoot, err := os.OpenRoot(s.origDir)
+	if err != nil {
+		return fmt.Errorf("failed to open originals root: %w", err)
+	}
+	defer origRoot.Close()
+
+	if err := origRoot.Remove(base); err != nil {
+		return err
+	}
+
+	// Best-effort cleanup of cached thumbnails across all size subdirectories (and sidecar .webp).
+	webpName := strings.TrimSuffix(base, filepath.Ext(base)) + ".webp"
+	entries, err := os.ReadDir(s.cacheDir)
+	if err == nil {
+		cacheRoot, rootErr := os.OpenRoot(s.cacheDir)
+		if rootErr == nil {
+			defer cacheRoot.Close()
+			for _, e := range entries {
+				if !e.IsDir() {
+					continue
+				}
+				sizeDir := e.Name()
+				if sizeRoot, err := cacheRoot.OpenRoot(sizeDir); err == nil {
+					_ = sizeRoot.Remove(base)
+					if webpName != base {
+						_ = sizeRoot.Remove(webpName)
+					}
+					_ = sizeRoot.Close()
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // SaveUpload validates size & MIME type and stores file into originals directory.
@@ -319,18 +373,51 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 	if err != nil {
 		return origPath, nil
 	}
-	defer out.Close()
 
+	var encErr error
 	switch format {
 	case "png":
-		_ = png.Encode(out, dstImg)
+		encErr = png.Encode(out, dstImg)
 	case "gif":
-		_ = gif.Encode(out, dstImg, nil)
+		encErr = gif.Encode(out, dstImg, nil)
 	default:
-		_ = jpeg.Encode(out, dstImg, &jpeg.Options{Quality: 85})
+		encErr = jpeg.Encode(out, dstImg, &jpeg.Options{Quality: 85})
+	}
+	if closeErr := out.Close(); encErr == nil && closeErr == nil {
+		tryGenerateWebP(cachedFile)
 	}
 
 	return cachedFile, nil
+}
+
+// tryGenerateWebP creates a sidecar .webp file next to srcPath when cwebp is installed
+// and keeps it only if it is smaller than the encoded source thumbnail.
+func tryGenerateWebP(srcPath string) {
+	cwebpBin, err := exec.LookPath("cwebp")
+	if err != nil {
+		return
+	}
+	srcInfo, err := os.Stat(srcPath)
+	if err != nil || srcInfo.IsDir() {
+		return
+	}
+	webpPath := strings.TrimSuffix(srcPath, filepath.Ext(srcPath)) + ".webp"
+	tmpPath := webpPath + ".tmp"
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, cwebpBin, "-quiet", "-q", "82", srcPath, "-o", tmpPath) //nolint:gosec // G204: binary resolved via LookPath, paths controlled by media service
+	if err := cmd.Run(); err != nil {
+		_ = os.Remove(tmpPath)
+		return
+	}
+	tmpInfo, err := os.Stat(tmpPath)
+	if err != nil || tmpInfo.Size() == 0 || tmpInfo.Size() >= srcInfo.Size() {
+		_ = os.Remove(tmpPath)
+		return
+	}
+	if err := os.Rename(tmpPath, webpPath); err != nil {
+		_ = os.Remove(tmpPath)
+	}
 }
 
 // ServeMediaHandler returns an http.HandlerFunc that streams the requested media file with long-term cache headers.

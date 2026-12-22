@@ -77,6 +77,19 @@ func (p *staticPaymentProvider) CreatePayment(req models.PaymentRequest) (models
 	}, nil
 }
 
+func (p *staticPaymentProvider) GetPaymentStatus(_ context.Context, paymentID string) (models.PaymentStatus, error) {
+	st := p.status
+	if st == "" {
+		st = "succeeded"
+	}
+	return models.PaymentStatus{
+		ID:       paymentID,
+		Status:   st,
+		Paid:     st == "succeeded",
+		Currency: "RUB",
+	}, nil
+}
+
 func TestP1_1_AdminArticlesCRUD_MultipartCoverSEOTrashAndAliases(t *testing.T) {
 	srv, conn := setupTestServer(t)
 	defer conn.Close()

@@ -124,6 +124,57 @@ func TestTelegramNotifier_SendLead(t *testing.T) {
 	}
 }
 
+func TestTelegramNotifier_EscapesHTML(t *testing.T) {
+	var capturedBody []byte
+	reset := SetHTTPClient(&http.Client{
+		Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+			capturedBody, _ = io.ReadAll(r.Body)
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(bytes.NewReader([]byte(`{"ok":true}`))),
+				Header:     make(http.Header),
+			}, nil
+		}),
+	})
+	defer reset()
+
+	notifier := &TelegramNotifier{}
+	settings := models.SiteSettings{
+		TelegramBotToken: "tok_escape",
+		TelegramChatID:   "chat_escape",
+	}
+	lead := models.Lead{
+		Name:   "<b>Иван & Ко</b>",
+		Phone:  "+7<999>111",
+		Source: "<a href='x'>src</a>",
+		Payload: map[string]interface{}{
+			"utm_source": "ya&direct<1>",
+			"note":       "<script>alert(1)</script>",
+		},
+	}
+
+	if err := notifier.NotifyLead(context.Background(), settings, lead); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	var payload map[string]interface{}
+	if err := json.Unmarshal(capturedBody, &payload); err != nil {
+		t.Fatalf("decode body: %v", err)
+	}
+	text, _ := payload["text"].(string)
+	for _, want := range []string{
+		"&lt;b&gt;Иван &amp; Ко&lt;/b&gt;",
+		"+7&lt;999&gt;111",
+		"&lt;a href=&#39;x&#39;&gt;src&lt;/a&gt;",
+		"ya&amp;direct&lt;1&gt;",
+		"&lt;script&gt;alert(1)&lt;/script&gt;",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("expected escaped fragment %q in telegram text, got:\n%s", want, text)
+		}
+	}
+}
+
 func TestWebhookNotifier(t *testing.T) {
 	t.Run("empty webhook url", func(t *testing.T) {
 		w := &WebhookNotifier{}

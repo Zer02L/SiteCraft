@@ -35,7 +35,7 @@ update_single_instance() {
   echo -e "🔍 Двухэтапная проверка: валидация конфигурации (--test-config)..."
   local TEST_DB="${DB_FILE}"
   if [ ! -f "$TEST_DB" ]; then
-    TEST_DB="${BASE_DIR}/pb_data/sitecraft.db"
+    TEST_DB="${BASE_DIR}/data/sitecraft.db"
   fi
 
   if ! "${BASE_DIR}/bin/sitecraft.new" --test-config --db="${TEST_DB}"; then
@@ -65,9 +65,15 @@ update_single_instance() {
   fi
 
   if command -v systemctl &>/dev/null && systemctl is-active --quiet "sitecraft@${SITE_ID}" 2>/dev/null; then
-    echo -e "⚡ Перезагрузка сервиса systemd: systemctl reload sitecraft@${SITE_ID}..."
-    systemctl reload "sitecraft@${SITE_ID}" || systemctl restart "sitecraft@${SITE_ID}"
-    echo -e "${GREEN}✓ Сервис systemd sitecraft@${SITE_ID} успешно перезагружен без простоя.${RESET}"
+    echo -e "⚡ Перезапуск сервиса systemd для применения нового бинарника: systemctl restart sitecraft@${SITE_ID}..."
+    systemctl restart "sitecraft@${SITE_ID}"
+    if command -v curl &>/dev/null; then
+      sleep 1
+      if ! curl -s -f -m 3 "http://127.0.0.1:${PORT}/health" &>/dev/null; then
+        echo -e "${RED}⚠️ Предупреждение: /health не отвечает после restart sitecraft@${SITE_ID}${RESET}"
+      fi
+    fi
+    echo -e "${GREEN}✓ Сервис systemd sitecraft@${SITE_ID} успешно перезапущен.${RESET}"
   elif [ "$WAS_RUNNING" -eq 1 ]; then
     echo -e "⚡ Выполняю безопасный Hot-Reload процесса (PID: ${OLD_PID})..."
 
@@ -112,8 +118,9 @@ update_single_instance() {
 
       kill "$NEW_PID" 2>/dev/null || true
 
-      # Восстановление базы из снимка
+      # Восстановление базы из снимка (удаляем старые WAL/SHM перед копированием)
       if [ -n "$SNAPSHOT_FILE" ] && [ -f "$SNAPSHOT_FILE" ]; then
+        rm -f "${DB_FILE}-wal" "${DB_FILE}-shm"
         cp -f "$SNAPSHOT_FILE" "$DB_FILE"
         echo -e "  ✓ База данных восстановлена из снимка ${SNAPSHOT_FILE}"
       fi

@@ -1,6 +1,6 @@
 # ⚡ SiteCraft Engine & Starter Kit
 
-**SiteCraft** — универсальный модульный движок и стартовый набор для создания сверхбыстрых коммерческих сайтов, каталогов услуг и лендингов малого и среднего бизнеса (SMB) на стеке **Go 1.27 + Chi v5 + modernc/sqlite (PostgreSQL-ready) + sqlc + goose + scs + bimg + Templ + HTMX + Alpine.js + Tailwind CSS v4**.
+**SiteCraft** — универсальный модульный движок и стартовый набор для создания сверхбыстрых коммерческих сайтов, каталогов услуг и лендингов малого и среднего бизнеса (SMB) на стеке **Go 1.27 + Chi v5 + modernc/sqlite (PostgreSQL-ready) + sqlc + goose + scs + Pure-Go golang.org/x/image (CGO=0) + Templ + HTMX + Alpine.js + Tailwind CSS v4**.
 
 ![PageSpeed](https://img.shields.io/badge/PageSpeed-100%2F100-success?style=flat-square)
 ![Binary Size](https://img.shields.io/badge/Single%20Binary-~22MB-blue?style=flat-square)
@@ -69,7 +69,7 @@ flowchart TD
         
         Router["Chi v5 Router & Middleware Stack\n(RequestID, RealIP, Slog, Compress, CSRF, SCS, i18n)"]
         
-        subgraph BusinessHandlers["Бизнес-хэндлеры (internal/handlers)"]
+        subgraph BusinessHandlers["Бизнес-хэндлеры (internal/server)"]
             H_Web["Web Handler (/ /blog /shop)"]
             H_Track["B2B Tracker (/track)"]
             H_TMA["TMA Mini App & VIP Club (/vip)"]
@@ -122,18 +122,12 @@ flowchart TD
     BusinessHandlers --> Cache
     Cache -.->|Miss| SQLC --> DBConn
     H_Admin -.->|Инвалидация кэша при мутациях| Cache
-    H_Pay --> PayGateway
-
-    BusinessHandlers --> Cache
-    Cache --> PB
-    PB --> SQLite
-    PB -.->|Инвалидация кэша OnRecordChange| Cache
 
     Subscribers -.->|Асинхронные уведомления| TG
     Subscribers -.->|Webhooks| CRM
     PayGateway -.->|API Запросы| Yoo
-    
-    PB --> SSG
+
+    SQLC --> SSG
 ```
 
 ### 2. Мультисайтовый парк (Fleet of Binaries)

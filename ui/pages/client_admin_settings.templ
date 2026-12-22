@@ -137,7 +137,11 @@ templ AdminSettingsTab(settings models.SiteSettings, content models.SiteContent,
 						</div>
 						<div>
 							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Telegram Bot Token</label>
-							<input type="text" name="telegram_bot_token" value={ settings.TelegramBotToken } placeholder="bot123456:ABC..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+							if settings.TelegramBotToken != "" {
+								<input type="password" name="telegram_bot_token" value="" autocomplete="new-password" placeholder="Токен сохранён — оставьте пустым, чтобы не менять" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+							} else {
+								<input type="password" name="telegram_bot_token" value="" autocomplete="new-password" placeholder="123456:ABC..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+							}
 						</div>
 						<div>
 							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Telegram Chat ID</label>
@@ -147,7 +151,191 @@ templ AdminSettingsTab(settings models.SiteSettings, content models.SiteContent,
 				</div>
 			</div>
 
-			<!-- 3. Контакты и юридические данные -->
+			<!-- 3. Интернет-эквайринг (ЮKassa) -->
+			<div class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6">
+				<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6">
+					<div>
+						<h3 class="text-sm font-semibold text-admin-content">Интернет-эквайринг</h3>
+						<p class="text-xs text-admin-content-muted mt-1 leading-relaxed">Онлайн-оплата через ЮKassa. В режиме песочницы платежи работают в тестовом режиме.</p>
+					</div>
+
+					<div class="space-y-4">
+						<div class="flex flex-wrap gap-6">
+							<div>
+								<input type="hidden" name="enable_payment" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-admin-content">
+									<input type="checkbox" name="enable_payment" value="1" checked?={ settings.EnablePayment } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Включить онлайн-оплату</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="payment_sandbox" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-admin-content">
+									<input type="checkbox" name="payment_sandbox" value="1" checked?={ settings.PaymentSandbox } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Тестовый режим (Sandbox)</span>
+								</label>
+							</div>
+						</div>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Shop ID</label>
+								<input type="text" name="payment_shop_id" value={ settings.PaymentShopID } placeholder="123456" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+							</div>
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Secret Key</label>
+								if settings.PaymentSecret != "" {
+									<input type="password" name="payment_secret" value="" autocomplete="new-password" placeholder="Ключ сохранён — оставьте пустым, чтобы не менять" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+								} else {
+									<input type="password" name="payment_secret" value="" autocomplete="new-password" placeholder="live_... или test_..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+								}
+							</div>
+						</div>
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Зоны доставки и допродажи (JSON <code>commerce_config</code>)</label>
+							<textarea name="commerce_config" rows="4" placeholder='{"delivery_zones":[{"id":"city","title":"Город","price":300,"free_from":2500}],"upsells":[{"id":"upsell_express","title":"Экспресс","price":390}]}' class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono">{ settings.CommerceConfig }</textarea>
+							<p class="text-[11px] text-admin-content-muted mt-1">Оставьте пустым для стандартных тарифов (город 300 ₽ от 2500 ₽ бесплатно, пригород 650 ₽, регион 1200 ₽).</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 4. Антиспам (Cloudflare Turnstile) -->
+			<div class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6">
+				<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6">
+					<div>
+						<h3 class="text-sm font-semibold text-admin-content">Антиспам (Turnstile)</h3>
+						<p class="text-xs text-admin-content-muted mt-1 leading-relaxed">Защита публичных форм через Cloudflare Turnstile в дополнение к honeypot и rate limiting.</p>
+					</div>
+
+					<div class="space-y-4">
+						<div>
+							<input type="hidden" name="enable_turnstile" value="0"/>
+							<label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-admin-content">
+								<input type="checkbox" name="enable_turnstile" value="1" checked?={ settings.EnableTurnstile } class="rounded border-admin-border accent-admin-accent"/>
+								<span>Включить Cloudflare Turnstile</span>
+							</label>
+						</div>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Site Key</label>
+								<input type="text" name="turnstile_site_key" value={ settings.TurnstileSiteKey } placeholder="0x4AAAA..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+							</div>
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Secret Key</label>
+								if settings.TurnstileSecretKey != "" {
+									<input type="password" name="turnstile_secret_key" value="" autocomplete="new-password" placeholder="Ключ сохранён — оставьте пустым, чтобы не менять" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+								} else {
+									<input type="password" name="turnstile_secret_key" value="" autocomplete="new-password" placeholder="0x4AAAA..." class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
+								}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 5. Бизнес-модули и локализация -->
+			<div class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6">
+				<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6">
+					<div>
+						<h3 class="text-sm font-semibold text-admin-content">Бизнес-модули</h3>
+						<p class="text-xs text-admin-content-muted mt-1 leading-relaxed">Управление активными разделами сайта, режимом записи и локализацией (RU / EN).</p>
+					</div>
+
+					<div class="space-y-4">
+						<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+							<div>
+								<input type="hidden" name="enable_blog" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_blog" value="1" checked?={ settings.EnableBlog } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Блог и статьи</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_cart" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_cart" value="1" checked?={ settings.EnableCart } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Корзина и промокоды</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_tracker" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_tracker" value="1" checked?={ settings.EnableTracker } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Трекер заказов (/track)</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_careers" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_careers" value="1" checked?={ settings.EnableCareers } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Вакансии (/careers)</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_live_chat" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_live_chat" value="1" checked?={ settings.EnableLiveChat } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Живой чат (SSE)</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_tma" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_tma" value="1" checked?={ settings.EnableTMA } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Telegram Mini App</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_floating_contact" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_floating_contact" value="1" checked?={ settings.EnableFloatingContact } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Плавающие мессенджеры</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_recent_activity" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_recent_activity" value="1" checked?={ settings.EnableRecentActivity } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Виджет активности</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_i18n" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_i18n" value="1" checked?={ settings.EnableI18n } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Переключатель RU / EN</span>
+								</label>
+							</div>
+							<div>
+								<input type="hidden" name="enable_cookie_consent" value="0"/>
+								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-admin-content">
+									<input type="checkbox" name="enable_cookie_consent" value="1" checked?={ settings.EnableCookieConsent } class="rounded border-admin-border accent-admin-accent"/>
+									<span>Баннер Cookies / 152-ФЗ</span>
+								</label>
+							</div>
+						</div>
+
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-admin-border">
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Режим онлайн-записи</label>
+								<select name="booking_mode" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm">
+									<option value="slots" selected?={ settings.BookingMode != "simple" }>Слоты и специалисты (slots)</option>
+									<option value="simple" selected?={ settings.BookingMode == "simple" }>Простая заявка (simple)</option>
+								</select>
+							</div>
+							<div>
+								<label class="block text-xs font-medium text-admin-content-muted mb-1.5">Язык по умолчанию</label>
+								<select name="default_lang" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm">
+									<option value="ru" selected?={ settings.DefaultLang != "en" }>Русский (ru)</option>
+									<option value="en" selected?={ settings.DefaultLang == "en" }>English (en)</option>
+								</select>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 6. Контакты и юридические данные -->
 			<div class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6">
 				<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6">
 					<div>
@@ -194,5 +382,82 @@ templ AdminSettingsTab(settings models.SiteSettings, content models.SiteContent,
 				</button>
 			</div>
 		</form>
+
+		<div id="notification-logs-panel" hx-get="/admin/notifications/logs" hx-trigger="load" hx-swap="outerHTML" class="p-4 text-xs text-admin-content-muted">
+			Загрузка журнала доставки уведомлений...
+		</div>
+	</div>
+}
+
+templ AdminNotificationLogsPanel(logs []models.NotificationLog) {
+	<div id="notification-logs-panel" class="bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6 space-y-4" data-component="AdminNotificationLogsPanel" data-source="ui/pages/client_admin_settings.templ">
+		<div class="flex items-center justify-between gap-3">
+			<div>
+				<h3 class="text-sm font-semibold text-admin-content">Журнал доставки уведомлений</h3>
+				<p class="text-xs text-admin-content-muted mt-0.5">Последние отправки в Telegram и CRM Webhook (хранятся до 100 записей).</p>
+			</div>
+			<button
+				type="button"
+				hx-get="/admin/notifications/logs"
+				hx-target="#notification-logs-panel"
+				hx-swap="outerHTML"
+				class="px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs font-medium text-admin-content transition-colors cursor-pointer"
+			>
+				Обновить
+			</button>
+		</div>
+
+		if len(logs) == 0 {
+			<p class="text-xs text-admin-content-muted py-3">Пока нет записей об отправке уведомлений.</p>
+		} else {
+			<div class="overflow-x-auto">
+				<table class="w-full text-left text-xs tabular-nums">
+					<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted">
+						<tr>
+							<th class="py-2 px-3 font-medium">Время</th>
+							<th class="py-2 px-3 font-medium">Канал</th>
+							<th class="py-2 px-3 font-medium">Статус</th>
+							<th class="py-2 px-3 font-medium">Детали</th>
+							<th class="py-2 px-3 font-medium text-right">Действие</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-admin-border text-admin-content">
+						for _, entry := range logs {
+							<tr>
+								<td class="py-2.5 px-3 font-mono text-admin-content-muted whitespace-nowrap">{ entry.CreatedAt }</td>
+								<td class="py-2.5 px-3 font-mono whitespace-nowrap">{ entry.Channel }</td>
+								<td class="py-2.5 px-3 whitespace-nowrap">
+									if entry.Status == "ok" {
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border">OK</span>
+									} else {
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border">Ошибка</span>
+									}
+								</td>
+								<td class="py-2.5 px-3 text-admin-content-muted max-w-md break-words">
+									if entry.ErrorMessage != "" {
+										{ entry.ErrorMessage }
+									} else {
+										<span>Доставлено</span>
+									}
+								</td>
+								<td class="py-2.5 px-3 text-right whitespace-nowrap">
+									if entry.Status != "ok" && entry.LeadID != "" {
+										<button
+											type="button"
+											hx-post={ "/admin/notifications/" + entry.ID + "/retry" }
+											hx-target="#notification-logs-panel"
+											hx-swap="outerHTML"
+											class="px-2.5 py-1 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs font-medium text-admin-content transition-colors cursor-pointer"
+										>
+											Повторить отправку
+										</button>
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
 	</div>
 }

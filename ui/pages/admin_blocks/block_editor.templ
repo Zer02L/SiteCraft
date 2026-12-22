@@ -1,0 +1,583 @@
+package admin_blocks
+
+import (
+	"encoding/json"
+	"fmt"
+	"sitecraft/internal/models"
+)
+
+func marshalPrettyJSON(m map[string]interface{}) string {
+	if len(m) == 0 {
+		return "{}"
+	}
+	b, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return "{}"
+	}
+	return string(b)
+}
+
+func marshalCompactJSON(m map[string]interface{}) string {
+	if len(m) == 0 {
+		return "{}"
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return "{}"
+	}
+	return string(b)
+}
+
+func isStructuredPayloadType(bType string) bool {
+	switch bType {
+	case "faq", "features", "steps", "quiz", "calculator", "before_after", "comparison",
+		"cinematic_odometer", "cinematic_spotlight", "cinematic_sticky_stack", "cinematic_sticky_cards", "cinematic_marquee":
+		return true
+	default:
+		return false
+	}
+}
+
+templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevision, mediaURLs []string, errMsg string) {
+	{{
+		typeName, _ := HumanBlockType(block.Type)
+		payloadCompact := marshalCompactJSON(block.Payload)
+		payloadPretty := marshalPrettyJSON(block.Payload)
+		variant := ""
+		if v, ok := block.Payload["variant"].(string); ok {
+			variant = v
+		}
+		structured := isStructuredPayloadType(block.Type)
+	}}
+	<div
+		id="block-editor-root"
+		data-block-type={ block.Type }
+		data-payload={ payloadCompact }
+		data-pretty={ payloadPretty }
+		x-data="{
+			tab: 'fields',
+			blockType: '',
+			payload: {},
+			jsonText: '{}',
+			jsonError: '',
+			init() {
+				this.blockType = this.$el.dataset.blockType || '';
+				try {
+					this.payload = JSON.parse(this.$el.dataset.payload || '{}');
+					if (!this.payload || typeof this.payload !== 'object' || Array.isArray(this.payload)) {
+						this.payload = {};
+					}
+				} catch (e) {
+					this.payload = {};
+				}
+				this.jsonText = this.$el.dataset.pretty || '{}';
+				this.ensureDefaults();
+			},
+			ensureDefaults() {
+				const t = this.blockType;
+				if ((t === 'faq' || t === 'features' || t === 'steps' || t === 'before_after' || t === 'comparison' || t === 'cinematic_spotlight') && !Array.isArray(this.payload.items)) {
+					this.payload.items = [];
+				}
+				if ((t === 'quiz' || t === 'calculator' || t === 'cinematic_sticky_stack') && !Array.isArray(this.payload.steps)) {
+					this.payload.steps = [];
+				}
+				if (t === 'cinematic_odometer' && !Array.isArray(this.payload.metrics)) {
+					this.payload.metrics = [];
+				}
+				if (t === 'cinematic_sticky_cards' && !Array.isArray(this.payload.cards)) {
+					this.payload.cards = [];
+				}
+				if (t === 'cinematic_marquee' && !Array.isArray(this.payload.items)) {
+					this.payload.items = [];
+				}
+			},
+			syncToJSON() {
+				this.jsonText = JSON.stringify(this.payload, null, 2);
+				this.jsonError = '';
+			},
+			syncFromJSON() {
+				try {
+					const parsed = JSON.parse(this.jsonText || '{}');
+					if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+						this.jsonError = 'Ожидается JSON-объект { ... }';
+						return;
+					}
+					this.payload = parsed;
+					this.ensureDefaults();
+					this.jsonError = '';
+				} catch (e) {
+					this.jsonError = 'Ошибка синтаксиса JSON: ' + e.message;
+				}
+			},
+			addItem(key, template) {
+				if (!Array.isArray(this.payload[key])) this.payload[key] = [];
+				this.payload[key].push(template);
+				this.syncToJSON();
+			},
+			removeItem(key, idx) {
+				if (Array.isArray(this.payload[key])) {
+					this.payload[key].splice(idx, 1);
+					this.syncToJSON();
+				}
+			},
+			addQuizOption(stepIdx) {
+				const st = this.payload.steps[stepIdx];
+				if (!Array.isArray(st.options)) st.options = [];
+				st.options.push({ id: 'opt_' + (st.options.length + 1), title: '', description: '', price_modifier: 0 });
+				this.syncToJSON();
+			},
+			removeQuizOption(stepIdx, optIdx) {
+				this.payload.steps[stepIdx].options.splice(optIdx, 1);
+				this.syncToJSON();
+			},
+			updateCardTags(idx, val) {
+				this.payload.cards[idx].tags = val.split(',').map(s => s.trim()).filter(Boolean);
+				this.syncToJSON();
+			},
+			payloadJSON() {
+				if (this.tab === 'json') return this.jsonText;
+				return JSON.stringify(this.payload);
+			}
+		}"
+		class="space-y-4"
+	>
+		<div class="flex items-center justify-between pb-3 border-b border-admin-border gap-3">
+			<div class="min-w-0">
+				<h3 class="text-base font-semibold text-admin-content truncate">Редактор блока: { block.Title }</h3>
+				<p class="text-[11px] text-admin-content-muted font-mono mt-0.5">{ typeName } ({ block.Type })</p>
+			</div>
+			<button
+				type="button"
+				onclick="document.getElementById('edit-block-dialog').close()"
+				class="text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted cursor-pointer p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus shrink-0"
+				aria-label="Закрыть редактор блока"
+			>
+				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+
+		if errMsg != "" {
+			<div class="p-3 rounded-lg bg-admin-danger-muted border border-admin-danger-border text-admin-danger text-xs" role="alert">
+				{ errMsg }
+			</div>
+		}
+
+		<!-- Подвкладки редактора -->
+		<div class="flex items-center gap-4 border-b border-admin-border text-xs font-medium">
+			<button
+				type="button"
+				@click="tab = 'fields'"
+				:class="tab === 'fields' ? 'text-admin-content border-admin-accent font-semibold' : 'text-admin-content-muted border-transparent hover:text-admin-content'"
+				class="pb-2 border-b-2 -mb-px cursor-pointer transition-colors"
+			>
+				Конструктор полей
+			</button>
+			<button
+				type="button"
+				@click="syncToJSON(); tab = 'json'"
+				:class="tab === 'json' ? 'text-admin-content border-admin-accent font-semibold' : 'text-admin-content-muted border-transparent hover:text-admin-content'"
+				class="pb-2 border-b-2 -mb-px cursor-pointer transition-colors"
+			>
+				Экспертный JSON
+			</button>
+			<button
+				type="button"
+				@click="tab = 'history'"
+				:class="tab === 'history' ? 'text-admin-content border-admin-accent font-semibold' : 'text-admin-content-muted border-transparent hover:text-admin-content'"
+				class="pb-2 border-b-2 -mb-px cursor-pointer transition-colors flex items-center gap-1.5"
+			>
+				<span>История</span>
+				<span class="px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums bg-admin-surface-muted border border-admin-border text-admin-content-muted">
+					{ fmt.Sprintf("%d", len(revisions)) }
+				</span>
+			</button>
+		</div>
+
+		<datalist id="block-editor-media-list">
+			for _, u := range mediaURLs {
+				<option value={ u }></option>
+			}
+		</datalist>
+
+		<form
+			hx-post={ "/admin/blocks/" + block.ID + "/edit" }
+			hx-target="#admin-tab-content"
+			hx-swap="innerHTML"
+			hx-on::after-request="if (event.detail.successful) { const d = document.getElementById('edit-block-dialog'); if (d) d.close(); setTimeout(() => { const f = document.getElementById('preview-canvas'); if (f) f.src = f.src; }, 300); }"
+			class="space-y-4"
+		>
+			<input type="hidden" name="id" value={ block.ID }/>
+			<input type="hidden" name="type" value={ block.Type }/>
+			<input type="hidden" name="page_id" value={ block.PageID }/>
+			<input type="hidden" name="payload_json" :value="payloadJSON()"/>
+
+			<!-- Вкладка 1: Конструктор полей -->
+			<div x-show="tab === 'fields'" class="space-y-4 max-h-[58vh] overflow-y-auto pr-1">
+				<div class="grid grid-cols-1 gap-3">
+					<div>
+						<label class="block text-xs font-medium text-admin-content-muted mb-1">Заголовок секции</label>
+						<input
+							type="text"
+							name="title"
+							value={ block.Title }
+							required
+							class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"
+						/>
+					</div>
+
+					<div>
+						<label class="block text-xs font-medium text-admin-content-muted mb-1">Текст / Описание</label>
+						<textarea
+							name="content"
+							rows="2"
+							class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"
+						>{ block.Content }</textarea>
+					</div>
+
+					if block.Type == "hero" {
+						<div>
+							<label class="block text-xs font-medium text-admin-content-muted mb-1">Стилевой вариант Hero</label>
+							<select
+								name="variant"
+								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm"
+							>
+								<option value="classic" selected?={ variant == "classic" || variant == "" }>Classic (Лаконичный)</option>
+								<option value="split" selected?={ variant == "split" }>Split (Разделенный с акцентом)</option>
+								<option value="cyber" selected?={ variant == "cyber" }>Cyber (Контрастный)</option>
+								<option value="legal" selected?={ variant == "legal" }>Legal (Архитектурный)</option>
+							</select>
+						</div>
+					}
+				</div>
+
+				if structured {
+					<div class="pt-3 border-t border-admin-border space-y-3">
+						<!-- Общая шапка payload для блоков с badge/title/subtitle -->
+						if block.Type == "features" || block.Type == "faq" || block.Type == "steps" || block.Type == "quiz" || block.Type == "calculator" || block.Type == "before_after" || block.Type == "comparison" || block.Type == "cinematic_spotlight" || block.Type == "cinematic_sticky_stack" || block.Type == "cinematic_sticky_cards" {
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+								<div>
+									<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Бейдж</label>
+									<input type="text" x-model="payload.badge" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+								</div>
+								<div>
+									<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Заголовок в секции</label>
+									<input type="text" x-model="payload.title" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+								</div>
+							</div>
+						}
+
+						if block.Type == "features" || block.Type == "faq" || block.Type == "steps" || block.Type == "quiz" || block.Type == "calculator" || block.Type == "before_after" || block.Type == "comparison" {
+							<div>
+								<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Подзаголовок секции</label>
+								<input type="text" x-model="payload.subtitle" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+							</div>
+						}
+
+						<!-- FAQ -->
+						if block.Type == "faq" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Вопросы и ответы</span>
+								<button type="button" @click="addItem('items', {question: '', answer: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Вопрос</button>
+							</div>
+							<template x-for="(item, idx) in payload.items" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between gap-2">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<input type="text" placeholder="Вопрос" x-model="item.question" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									<textarea rows="2" placeholder="Ответ" x-model="item.answer" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+								</div>
+							</template>
+						}
+
+						<!-- Features -->
+						if block.Type == "features" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Карточки преимуществ</span>
+								<button type="button" @click="addItem('items', {icon: 'shield', title: '', description: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Пункт</button>
+							</div>
+							<template x-for="(item, idx) in payload.items" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between gap-2">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-3 gap-2">
+										<input type="text" placeholder="Иконка" x-model="item.icon" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Заголовок" x-model="item.title" @input="syncToJSON()" class="admin-input col-span-2 px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<textarea rows="2" placeholder="Описание" x-model="item.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+								</div>
+							</template>
+						}
+
+						<!-- Steps -->
+						if block.Type == "steps" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Этапы работы</span>
+								<button type="button" @click="addItem('items', {number: String((payload.items?.length || 0) + 1).padStart(2, '0'), title: '', description: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Шаг</button>
+							</div>
+							<template x-for="(item, idx) in payload.items" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between gap-2">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Шаг ' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-4 gap-2">
+										<input type="text" placeholder="01" x-model="item.number" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
+										<input type="text" placeholder="Заголовок" x-model="item.title" @input="syncToJSON()" class="admin-input col-span-3 px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<textarea rows="2" placeholder="Описание" x-model="item.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+								</div>
+							</template>
+						}
+
+						<!-- Quiz -->
+						if block.Type == "quiz" || block.Type == "calculator" {
+							<div class="grid grid-cols-3 gap-2">
+								<div>
+									<label class="block text-[11px] text-admin-content-muted mb-1">Базовая цена</label>
+									<input type="number" x-model.number="payload.base_price" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+								</div>
+								<div>
+									<label class="block text-[11px] text-admin-content-muted mb-1">Валюта</label>
+									<input type="text" x-model="payload.currency" @input="syncToJSON()" placeholder="₽" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+								</div>
+								<div>
+									<label class="block text-[11px] text-admin-content-muted mb-1">Бонус</label>
+									<input type="text" x-model="payload.bonus_text" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+								</div>
+							</div>
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Шаги квиза</span>
+								<button type="button" @click="addItem('steps', {id: 'step_' + ((payload.steps?.length || 0) + 1), question: '', subtitle: '', multi_select: false, options: []})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Шаг</button>
+							</div>
+							<template x-for="(st, sIdx) in payload.steps" :key="sIdx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Вопрос ' + (sIdx + 1)"></span>
+										<div class="flex items-center gap-2">
+											<button type="button" @click="addQuizOption(sIdx)" class="text-[11px] text-admin-accent hover:underline cursor-pointer">+ Вариант</button>
+											<button type="button" @click="removeItem('steps', sIdx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										</div>
+									</div>
+									<input type="text" placeholder="Вопрос" x-model="st.question" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									<template x-for="(opt, oIdx) in st.options" :key="oIdx">
+										<div class="grid grid-cols-12 gap-1.5 items-center">
+											<input type="text" placeholder="Ответ" x-model="opt.title" @input="syncToJSON()" class="admin-input col-span-6 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-[11px]"/>
+											<input type="number" placeholder="Цена" x-model.number="opt.price_modifier" @input="syncToJSON()" class="admin-input col-span-4 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-[11px] font-mono"/>
+											<button type="button" @click="removeQuizOption(sIdx, oIdx)" class="col-span-2 text-[11px] text-admin-danger hover:underline cursor-pointer text-right">×</button>
+										</div>
+									</template>
+								</div>
+							</template>
+						}
+
+						<!-- Before / After -->
+						if block.Type == "before_after" || block.Type == "comparison" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Кейсы До / После</span>
+								<button type="button" @click="addItem('items', {title: '', description: '', before_image: '', after_image: '', before_label: 'До', after_label: 'После', duration: '', cost: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Кейс</button>
+							</div>
+							<template x-for="(item, idx) in payload.items" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Кейс #' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<input type="text" placeholder="Название кейса" x-model="item.title" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									<div class="grid grid-cols-2 gap-2">
+										<input type="text" list="block-editor-media-list" placeholder="URL фото До" x-model="item.before_image" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" list="block-editor-media-list" placeholder="URL фото После" x-model="item.after_image" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Срок" x-model="item.duration" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Стоимость" x-model="item.cost" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+								</div>
+							</template>
+						}
+
+						<!-- Cinematic Odometer -->
+						if block.Type == "cinematic_odometer" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Метрики счётчика</span>
+								<button type="button" @click="addItem('metrics', {value: 100, prefix: '', suffix: '+', label: '', description: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Метрика</button>
+							</div>
+							<template x-for="(m, idx) in payload.metrics" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('metrics', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-3 gap-2">
+										<input type="number" placeholder="Число" x-model.number="m.value" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
+										<input type="text" placeholder="Префикс" x-model="m.prefix" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Суффикс (%, +)" x-model="m.suffix" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<input type="text" placeholder="Подпись" x-model="m.label" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									<input type="text" placeholder="Описание" x-model="m.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+								</div>
+							</template>
+						}
+
+						<!-- Cinematic Spotlight -->
+						if block.Type == "cinematic_spotlight" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Карточки Spotlight</span>
+								<button type="button" @click="addItem('items', {icon: '', tag: '', title: '', description: '', link: '#booking', link_text: 'Подробнее'})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Карточка</button>
+							</div>
+							<template x-for="(item, idx) in payload.items" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-3 gap-2">
+										<input type="text" placeholder="Тег" x-model="item.tag" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Заголовок" x-model="item.title" @input="syncToJSON()" class="admin-input col-span-2 px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<textarea rows="2" placeholder="Описание" x-model="item.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+									<div class="grid grid-cols-2 gap-2">
+										<input type="text" placeholder="Ссылка (#booking)" x-model="item.link" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Текст ссылки" x-model="item.link_text" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+								</div>
+							</template>
+						}
+
+						<!-- Cinematic Sticky Stack -->
+						if block.Type == "cinematic_sticky_stack" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Шаги Sticky Stack</span>
+								<button type="button" @click="addItem('steps', {number: String((payload.steps?.length || 0) + 1).padStart(2, '0'), title: '', description: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Шаг</button>
+							</div>
+							<template x-for="(st, idx) in payload.steps" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('steps', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-4 gap-2">
+										<input type="text" placeholder="01" x-model="st.number" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
+										<input type="text" placeholder="Заголовок" x-model="st.title" @input="syncToJSON()" class="admin-input col-span-3 px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<textarea rows="2" placeholder="Описание" x-model="st.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+								</div>
+							</template>
+						}
+
+						<!-- Cinematic Sticky Cards -->
+						if block.Type == "cinematic_sticky_cards" {
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Карточки Sticky Cards</span>
+								<button type="button" @click="addItem('cards', {badge: '', title: '', description: '', tags: [], stat_number: '', stat_label: ''})" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Карточка</button>
+							</div>
+							<template x-for="(card, idx) in payload.cards" :key="idx">
+								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('cards', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+									</div>
+									<div class="grid grid-cols-3 gap-2">
+										<input type="text" placeholder="Бейдж" x-model="card.badge" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Заголовок" x-model="card.title" @input="syncToJSON()" class="admin-input col-span-2 px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+									<textarea rows="2" placeholder="Описание" x-model="card.description" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
+									<div class="grid grid-cols-3 gap-2">
+										<input type="text" placeholder="Теги через запятую" :value="(card.tags || []).join(', ')" @input="updateCardTags(idx, $event.target.value)" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Цифра (от 50 000 ₽)" x-model="card.stat_number" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+										<input type="text" placeholder="Подпись (в месяц)" x-model="card.stat_label" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
+									</div>
+								</div>
+							</template>
+						}
+
+						<!-- Cinematic Marquee -->
+						if block.Type == "cinematic_marquee" {
+							<div class="grid grid-cols-2 gap-2">
+								<div>
+									<label class="block text-[11px] text-admin-content-muted mb-1">Скорость (сек)</label>
+									<input type="number" x-model.number="payload.speed" @input="syncToJSON()" placeholder="25" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono"/>
+								</div>
+								<label class="inline-flex items-center gap-2 pt-5 text-xs text-admin-content cursor-pointer">
+									<input type="checkbox" x-model="payload.reverse" @change="syncToJSON()" class="rounded border-admin-border accent-admin-accent"/>
+									<span>Обратное направление</span>
+								</label>
+							</div>
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-semibold text-admin-content">Фразы бегущей строки</span>
+								<button type="button" @click="addItem('items', '')" class="px-2.5 py-1 rounded-md bg-admin-surface-muted border border-admin-border text-xs text-admin-content hover:bg-admin-surface-hover cursor-pointer">+ Фраза</button>
+							</div>
+							<template x-for="(txt, idx) in payload.items" :key="idx">
+								<div class="flex items-center gap-2">
+									<input type="text" x-model="payload.items[idx]" @input="syncToJSON()" class="admin-input flex-1 px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
+									<button type="button" @click="removeItem('items', idx)" class="text-xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
+								</div>
+							</template>
+						}
+					</div>
+				}
+			</div>
+
+			<!-- Вкладка 2: Экспертный JSON -->
+			<div x-show="tab === 'json'" x-cloak class="space-y-2">
+				<p class="text-[11px] text-admin-content-muted">Прямое редактирование объекта <code class="font-mono">payload</code>. Изменения валидируются на сервере при сохранении.</p>
+				<textarea
+					rows="12"
+					x-model="jsonText"
+					@input="syncFromJSON()"
+					spellcheck="false"
+					class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono leading-relaxed"
+				></textarea>
+				<p x-show="jsonError" x-cloak x-text="jsonError" class="text-[11px] text-admin-danger"></p>
+			</div>
+
+			<!-- Вкладка 3: История (Undo) -->
+			<div x-show="tab === 'history'" x-cloak class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+				if len(revisions) == 0 {
+					<div class="p-6 text-center rounded-lg border border-dashed border-admin-border text-xs text-admin-content-muted">
+						История версий появится после первого сохранения блока.
+					</div>
+				} else {
+					for _, rev := range revisions {
+						<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border flex items-center justify-between gap-3">
+							<div class="min-w-0">
+								<div class="text-xs font-medium text-admin-content truncate">{ rev.Title }</div>
+								<div class="text-[11px] text-admin-content-subtle font-mono mt-0.5">{ rev.CreatedAt }</div>
+							</div>
+							<button
+								type="button"
+								hx-post={ fmt.Sprintf("/admin/blocks/%s/revert/%s", block.ID, rev.ID) }
+								hx-target="#admin-tab-content"
+								hx-swap="innerHTML"
+								hx-on::after-request="if (event.detail.successful) { const d = document.getElementById('edit-block-dialog'); if (d) d.close(); }"
+								class="px-2.5 py-1.5 rounded-md bg-admin-surface border border-admin-border hover:bg-admin-surface-hover text-xs font-medium text-admin-content cursor-pointer shrink-0"
+							>
+								Восстановить
+							</button>
+						</div>
+					}
+				}
+			</div>
+
+			<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-admin-border">
+				<button
+					type="button"
+					onclick="document.getElementById('edit-block-dialog').close()"
+					class="px-3.5 py-2 rounded-lg bg-admin-surface hover:bg-admin-surface-muted text-admin-content-muted hover:text-admin-content text-xs font-medium transition-colors border border-admin-border cursor-pointer"
+				>
+					Отмена
+				</button>
+				<button
+					type="submit"
+					x-bind:disabled="tab === 'json' && !!jsonError"
+					class="px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover disabled:opacity-50 text-admin-on-accent text-xs font-semibold transition-colors cursor-pointer"
+				>
+					Сохранить изменения
+				</button>
+			</div>
+		</form>
+	</div>
+}

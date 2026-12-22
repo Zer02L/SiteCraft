@@ -14,3 +14,29 @@ INSERT INTO vacancies (
     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 )
 RETURNING *;
+
+-- name: UpdateVacancy :one
+UPDATE vacancies
+SET title = ?,
+    department = ?,
+    salary = ?,
+    experience = ?,
+    schedule = ?,
+    responsibilities = ?,
+    requirements = ?,
+    benefits = ?,
+    active = ?,
+    order_index = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?
+RETURNING *;
+
+-- name: ToggleVacancyActive :exec
+UPDATE vacancies
+SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;
+
+-- name: DeleteVacancy :exec
+DELETE FROM vacancies
+WHERE id = ?;

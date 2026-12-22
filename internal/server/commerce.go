@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"math"
 	"net/http"
 	"net/mail"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -160,6 +162,19 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	if !s.verifyTurnstile(ctx, settings, r) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
+		return
+	}
+	commerceCfg := models.ParseCommerceConfig(settings.CommerceConfig)
+	upsellMap := make(map[string]models.CrossSellOption, len(commerceCfg.Upsells))
+	for _, u := range commerceCfg.Upsells {
+		upsellMap[u.ID] = u
+	}
+
 	name := strings.TrimSpace(r.FormValue("name"))
 	phone := strings.TrimSpace(r.FormValue("phone"))
 	email := strings.TrimSpace(r.FormValue("email"))
@@ -206,32 +221,28 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	var validItems []models.CartItem
 	var subtotal float64
+	stockDecrements := make(map[string]int64)
 	for _, it := range cartItems {
 		if it.Qty <= 0 {
 			continue
 		}
 		unitPrice := it.Price
 		title := strings.TrimSpace(it.Title)
-		switch it.ID {
-		case "upsell_express":
-			unitPrice = 390
+		if upsell, ok := upsellMap[it.ID]; ok {
+			unitPrice = upsell.Price
 			if title == "" {
-				title = "Экспресс-выезд / сборка"
+				title = upsell.Title
 			}
-		case "upsell_warranty":
-			unitPrice = 590
-			if title == "" {
-				title = "Расширенная гарантия 1 год"
-			}
-		default:
-			if it.ID != "" {
-				if svc, err := s.Repo.GetServiceByID(ctx, it.ID); err == nil {
-					if svc.Title != "" {
-						title = svc.Title
-					}
-					if parsed := parsePriceFloat(svc.Price); parsed > 0 {
-						unitPrice = parsed
-					}
+		} else if it.ID != "" {
+			if svc, err := s.Repo.GetServiceByID(ctx, it.ID); err == nil {
+				if svc.Title != "" {
+					title = svc.Title
+				}
+				if parsed := parsePriceFloat(svc.Price); parsed > 0 {
+					unitPrice = parsed
+				}
+				if !svc.IsPreorder && svc.StockCount >= 0 {
+					stockDecrements[svc.ID] += int64(it.Qty)
 				}
 			}
 		}
@@ -256,14 +267,20 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	var deliveryFee float64
 	if deliveryType == "courier" {
-		switch deliveryZone {
-		case "suburb":
-			deliveryFee = 650
-		case "region":
-			deliveryFee = 1200
-		default:
-			if subtotal < 2500 {
-				deliveryFee = 300
+		var matchedZone *models.DeliveryZone
+		for i := range commerceCfg.DeliveryZones {
+			if commerceCfg.DeliveryZones[i].ID == deliveryZone {
+				matchedZone = &commerceCfg.DeliveryZones[i]
+				break
+			}
+		}
+		if matchedZone == nil && len(commerceCfg.DeliveryZones) > 0 {
+			matchedZone = &commerceCfg.DeliveryZones[0]
+		}
+		if matchedZone != nil {
+			deliveryFee = matchedZone.Price
+			if matchedZone.FreeFrom > 0 && subtotal >= matchedZone.FreeFrom {
+				deliveryFee = 0
 			}
 		}
 	}
@@ -321,7 +338,39 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		},
 	})
 
-	if _, err := s.Queries.CreateOrder(ctx, db.CreateOrderParams{
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		slog.Error("failed to begin checkout transaction", "error", err)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = components.FormFeedback(components.FeedbackError, "Ошибка оформления заказа. Повторите попытку.").Render(ctx, w)
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+	qtx := s.Queries.WithTxAware(tx)
+
+	for svcID, qty := range stockDecrements {
+		affected, decErr := qtx.DecrementServiceStock(ctx, db.DecrementServiceStockParams{
+			StockCount:   qty,
+			ID:           svcID,
+			StockCount_2: qty,
+		})
+		if decErr != nil {
+			slog.Error("failed to decrement service stock", "service_id", svcID, "error", decErr)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка проверки остатков товара.").Render(ctx, w)
+			return
+		}
+		if affected == 0 {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusConflict)
+			_ = components.FormFeedback(components.FeedbackError, "Недостаточно товара на складе для выбранного количества.").Render(ctx, w)
+			return
+		}
+	}
+
+	if _, err := qtx.CreateOrder(ctx, db.CreateOrderParams{
 		ID:            uuid.New().String(),
 		OrderCode:     orderCode,
 		ClientName:    name,
@@ -341,9 +390,24 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if hasCoupon {
-		if err := s.Queries.IncrementCouponUsed(ctx, appliedCoupon.ID); err != nil {
+		if err := qtx.IncrementCouponUsed(ctx, appliedCoupon.ID); err != nil {
 			slog.Warn("failed to increment coupon usage", "coupon_id", appliedCoupon.ID, "error", err)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = components.FormFeedback(components.FeedbackError, "Ошибка применения промокода.").Render(ctx, w)
+			return
 		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		slog.Error("failed to commit checkout transaction", "error", err)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заказа. Повторите попытку.").Render(ctx, w)
+		return
+	}
+	if len(stockDecrements) > 0 {
+		s.Repo.Cache().InvalidateServices()
 	}
 
 	lead := models.Lead{
@@ -355,7 +419,6 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 	if createdLead, err := s.Repo.CreateLead(ctx, lead); err == nil {
 		s.Repo.Cache().InvalidateRecentActivity()
-		settings, _ := s.Repo.GetSiteSettings(ctx)
 		if s.EventBus != nil {
 			s.EventBus.Publish(ctx, events.LeadCreatedEvent{
 				Settings: settings,
@@ -366,14 +429,14 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	var paymentURL string
 	if payOnline && totalAmount > 0 {
-		settings, _ := s.Repo.GetSiteSettings(ctx)
 		payRes, err := s.newPaymentProvider(settings).CreatePayment(models.PaymentRequest{
 			Amount:      totalAmount,
 			Currency:    "RUB",
 			Description: "Оплата заказа " + orderCode,
-			ReturnURL:   s.requestBaseURL(r) + "/track/" + orderCode,
+			ReturnURL:   s.requestBaseURL(r) + "/track/" + url.PathEscape(orderCode),
 			Email:       email,
 			Phone:       phone,
+			OrderCode:   orderCode,
 		})
 		if err != nil {
 			slog.Warn("failed to initiate online payment on checkout", "order_code", orderCode, "error", err)
@@ -501,6 +564,7 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 		ReturnURL:   returnURL,
 		Email:       email,
 		Phone:       phone,
+		OrderCode:   orderCode,
 	})
 	if err != nil {
 		slog.Error("payment creation failed", "error", err)
@@ -549,6 +613,142 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 		"order_code":  orderCode,
 		"amount":      amount,
 	})
+}
+
+// markOrderPaidIdempotent marks an order as paid and emits payment/update events only once.
+func (s *Server) markOrderPaidIdempotent(ctx context.Context, orderCode, paymentID string, amount float64) (bool, error) {
+	order, err := s.Queries.GetOrderByCode(ctx, orderCode)
+	if err != nil {
+		return false, err
+	}
+	if order.IsPaid == 1 {
+		return false, nil
+	}
+	if amount > 0 && math.Abs(order.TotalAmount-amount) > 0.01 {
+		return false, fmt.Errorf("payment amount mismatch: expected %.2f, got %.2f", order.TotalAmount, amount)
+	}
+	if _, err := s.Queries.UpdateOrderPayment(ctx, db.UpdateOrderPaymentParams{
+		IsPaid:    1,
+		OrderCode: orderCode,
+	}); err != nil {
+		return false, err
+	}
+	if s.EventBus != nil {
+		paidAmount := amount
+		if paidAmount <= 0 {
+			paidAmount = order.TotalAmount
+		}
+		s.EventBus.Publish(ctx, events.OrderPaidEvent{
+			OrderCode: orderCode,
+			Amount:    paidAmount,
+			PaymentID: paymentID,
+		})
+		s.EventBus.Publish(ctx, events.OrderUpdatedEvent{
+			OrderCode:    orderCode,
+			CurrentStage: order.CurrentStage,
+			IsPaid:       true,
+		})
+	}
+	return true, nil
+}
+
+// HandlePaymentSuccess renders payment status after gateway redirect and back-verifies payment status.
+func (s *Server) HandlePaymentSuccess(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	content, _ := s.Repo.GetSiteContent(ctx)
+
+	paymentID := strings.TrimSpace(r.URL.Query().Get("payment_id"))
+	orderCode := strings.TrimSpace(r.URL.Query().Get("order_code"))
+	amount, _ := strconv.ParseFloat(strings.TrimSpace(r.URL.Query().Get("amount")), 64)
+
+	status := ""
+	verified := false
+	if paymentID != "" {
+		ps, err := s.newPaymentProvider(settings).GetPaymentStatus(ctx, paymentID)
+		if err != nil {
+			slog.Warn("failed to verify payment status on return page", "payment_id", paymentID, "error", err)
+			status = "pending"
+		} else {
+			status = ps.Status
+			if ps.OrderCode != "" && orderCode == "" {
+				orderCode = ps.OrderCode
+			}
+			if ps.Amount > 0 {
+				amount = ps.Amount
+			}
+			if ps.Status == "succeeded" {
+				verified = true
+				if orderCode != "" {
+					if _, markErr := s.markOrderPaidIdempotent(ctx, orderCode, ps.ID, ps.Amount); markErr != nil {
+						slog.Warn("payment return could not mark order paid", "order_code", orderCode, "error", markErr)
+						verified = false
+					}
+				}
+			}
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = pages.PaymentSuccessPage(settings, content, paymentID, orderCode, status, amount, verified).Render(ctx, w)
+}
+
+// HandlePaymentWebhook handles payment gateway notifications and always back-verifies status via the API.
+func (s *Server) HandlePaymentWebhook(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+		return
+	}
+
+	var payload struct {
+		Event  string `json:"event"`
+		Object struct {
+			ID       string `json:"id"`
+			Metadata struct {
+				OrderCode string `json:"order_code"`
+			} `json:"metadata"`
+		} `json:"object"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil || strings.TrimSpace(payload.Object.ID) == "" {
+		http.Error(w, "invalid webhook payload", http.StatusBadRequest)
+		return
+	}
+
+	settings, _ := s.Repo.GetSiteSettings(ctx)
+	ps, err := s.newPaymentProvider(settings).GetPaymentStatus(ctx, payload.Object.ID)
+	if err != nil {
+		slog.Warn("webhook payment verification failed", "payment_id", payload.Object.ID, "error", err)
+		http.Error(w, "verification failed", http.StatusBadGateway)
+		return
+	}
+
+	if ps.Status != "succeeded" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	orderCode := strings.TrimSpace(ps.OrderCode)
+	if orderCode == "" {
+		orderCode = strings.TrimSpace(payload.Object.Metadata.OrderCode)
+	}
+	if orderCode == "" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	if _, err := s.markOrderPaidIdempotent(ctx, orderCode, ps.ID, ps.Amount); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		slog.Warn("webhook order payment update rejected", "order_code", orderCode, "error", err)
+		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 func nonEmptyOr(val, fallback string) string {
