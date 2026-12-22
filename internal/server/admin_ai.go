@@ -73,6 +73,7 @@ func (s *Server) HandleAdminSaveAISettings(w http.ResponseWriter, r *http.Reques
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("HX-Trigger", "refreshChecklist")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Настройки ИИ сохранены","tone":"success"}}`)
 	_ = pages.AIAlert("Настройки ИИ успешно сохранены и зашифрованы (AES-256-GCM)", true).Render(ctx, w)
 }
 

@@ -133,7 +133,7 @@ func AdminMediaTab(files []MediaFileItem) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div><div class=\"flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-mono text-admin-content-subtle\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div><div class=\"flex items-center gap-1.5 flex-wrap mt-1 text-2xs font-mono text-admin-content-subtle\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -233,7 +233,7 @@ func AdminMediaTab(files []MediaFileItem) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\" class=\"admin-input min-w-0 flex-1 px-2 py-1 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-[11px]\"> <button type=\"submit\" class=\"px-2 py-1 rounded bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-[10px] text-admin-content cursor-pointer shrink-0\">OK</button></form><div class=\"flex items-center gap-1 flex-wrap text-[10px] font-mono\"><button type=\"button\" @click=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\" class=\"admin-input min-w-0 flex-1 px-2 py-1 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-2xs\"> <button type=\"submit\" class=\"px-2 py-1 rounded bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-2xs text-admin-content cursor-pointer shrink-0\">OK</button></form><div class=\"flex items-center gap-1 flex-wrap text-2xs font-mono\"><button type=\"button\" @click=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -298,7 +298,7 @@ func AdminMediaTab(files []MediaFileItem) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[11px] text-admin-accent hover:underline\">Открыть</a> <button type=\"button\" hx-post=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-2xs text-admin-accent hover:underline\">Открыть</a> <button type=\"button\" hx-post=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -329,7 +329,7 @@ func AdminMediaTab(files []MediaFileItem) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"text-[11px] text-admin-danger hover:underline cursor-pointer\">Удалить</button></div></div></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"text-2xs text-admin-danger hover:underline cursor-pointer\">Удалить</button></div></div></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

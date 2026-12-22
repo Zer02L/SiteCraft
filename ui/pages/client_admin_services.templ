@@ -228,7 +228,7 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 										<p class="text-xs text-admin-content-muted mt-1 line-clamp-2 leading-relaxed break-words">{ s.Description }</p>
 									}
 									if isTrashView && s.DeletedAt != "" {
-										<div class="text-[11px] text-admin-danger mt-1 font-mono tabular-nums" title={ s.DeletedAt }>Удалено: { formatReviewDate(s.DeletedAt) }</div>
+										<div class="text-2xs text-admin-danger mt-1 font-mono tabular-nums" title={ s.DeletedAt }>Удалено: { formatReviewDate(s.DeletedAt) }</div>
 									}
 								</div>
 
@@ -245,19 +245,19 @@ templ ClientServicesTab(services []models.ServiceItem, trashServices []models.Se
 										<span class="text-admin-content-subtle text-xs">—</span>
 									}
 									if s.StockCount > 0 {
-										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border font-mono tabular-nums">
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border font-mono tabular-nums">
 											Остаток: { fmt.Sprintf("%d шт.", s.StockCount) }
 										</span>
 									} else if s.StockCount == 0 {
-										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border font-mono tabular-nums">
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border font-mono tabular-nums">
 											Нет в наличии
 										</span>
 									} else if s.IsPreorder {
-										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-accent-muted text-admin-accent border border-admin-accent-border font-mono tabular-nums">
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-accent-muted text-admin-accent border border-admin-accent-border font-mono tabular-nums">
 											Под заказ
 										</span>
 									} else {
-										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border font-mono tabular-nums">
+										<span class="inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border font-mono tabular-nums">
 											Неограниченно
 										</span>
 									}

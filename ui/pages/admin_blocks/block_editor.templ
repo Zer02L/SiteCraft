@@ -144,7 +144,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 		<div class="flex items-center justify-between pb-3 border-b border-admin-border gap-3">
 			<div class="min-w-0">
 				<h3 class="text-base font-semibold text-admin-content truncate">Редактор блока: { block.Title }</h3>
-				<p class="text-[11px] text-admin-content-muted font-mono mt-0.5">{ typeName } ({ block.Type })</p>
+				<p class="text-2xs text-admin-content-muted font-mono mt-0.5">{ typeName } ({ block.Type })</p>
 			</div>
 			<button
 				type="button"
@@ -189,7 +189,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 				class="pb-2 border-b-2 -mb-px cursor-pointer transition-colors flex items-center gap-1.5"
 			>
 				<span>История</span>
-				<span class="px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums bg-admin-surface-muted border border-admin-border text-admin-content-muted">
+				<span class="px-1.5 py-0.5 rounded text-2xs font-mono tabular-nums bg-admin-surface-muted border border-admin-border text-admin-content-muted">
 					{ fmt.Sprintf("%d", len(revisions)) }
 				</span>
 			</button>
@@ -258,11 +258,11 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 						if block.Type == "features" || block.Type == "faq" || block.Type == "steps" || block.Type == "quiz" || block.Type == "calculator" || block.Type == "before_after" || block.Type == "comparison" || block.Type == "cinematic_spotlight" || block.Type == "cinematic_sticky_stack" || block.Type == "cinematic_sticky_cards" {
 							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
 								<div>
-									<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Бейдж</label>
+									<label class="block text-2xs font-medium text-admin-content-muted mb-1">Бейдж</label>
 									<input type="text" x-model="payload.badge" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 								</div>
 								<div>
-									<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Заголовок в секции</label>
+									<label class="block text-2xs font-medium text-admin-content-muted mb-1">Заголовок в секции</label>
 									<input type="text" x-model="payload.title" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 								</div>
 							</div>
@@ -270,7 +270,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 
 						if block.Type == "features" || block.Type == "faq" || block.Type == "steps" || block.Type == "quiz" || block.Type == "calculator" || block.Type == "before_after" || block.Type == "comparison" {
 							<div>
-								<label class="block text-[11px] font-medium text-admin-content-muted mb-1">Подзаголовок секции</label>
+								<label class="block text-2xs font-medium text-admin-content-muted mb-1">Подзаголовок секции</label>
 								<input type="text" x-model="payload.subtitle" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 							</div>
 						}
@@ -284,8 +284,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(item, idx) in payload.items" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between gap-2">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<input type="text" placeholder="Вопрос" x-model="item.question" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
 									<textarea rows="2" placeholder="Ответ" x-model="item.answer" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"></textarea>
@@ -302,8 +302,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(item, idx) in payload.items" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between gap-2">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-3 gap-2">
 										<input type="text" placeholder="Иконка" x-model="item.icon" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
@@ -323,8 +323,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(item, idx) in payload.items" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between gap-2">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Шаг ' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'Шаг ' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-4 gap-2">
 										<input type="text" placeholder="01" x-model="item.number" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
@@ -339,15 +339,15 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 						if block.Type == "quiz" || block.Type == "calculator" {
 							<div class="grid grid-cols-3 gap-2">
 								<div>
-									<label class="block text-[11px] text-admin-content-muted mb-1">Базовая цена</label>
+									<label class="block text-2xs text-admin-content-muted mb-1">Базовая цена</label>
 									<input type="number" x-model.number="payload.base_price" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 								</div>
 								<div>
-									<label class="block text-[11px] text-admin-content-muted mb-1">Валюта</label>
+									<label class="block text-2xs text-admin-content-muted mb-1">Валюта</label>
 									<input type="text" x-model="payload.currency" @input="syncToJSON()" placeholder="₽" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 								</div>
 								<div>
-									<label class="block text-[11px] text-admin-content-muted mb-1">Бонус</label>
+									<label class="block text-2xs text-admin-content-muted mb-1">Бонус</label>
 									<input type="text" x-model="payload.bonus_text" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs"/>
 								</div>
 							</div>
@@ -358,18 +358,18 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(st, sIdx) in payload.steps" :key="sIdx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Вопрос ' + (sIdx + 1)"></span>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'Вопрос ' + (sIdx + 1)"></span>
 										<div class="flex items-center gap-2">
-											<button type="button" @click="addQuizOption(sIdx)" class="text-[11px] text-admin-accent hover:underline cursor-pointer">+ Вариант</button>
-											<button type="button" @click="removeItem('steps', sIdx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+											<button type="button" @click="addQuizOption(sIdx)" class="text-2xs text-admin-accent hover:underline cursor-pointer">+ Вариант</button>
+											<button type="button" @click="removeItem('steps', sIdx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 										</div>
 									</div>
 									<input type="text" placeholder="Вопрос" x-model="st.question" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
 									<template x-for="(opt, oIdx) in st.options" :key="oIdx">
 										<div class="grid grid-cols-12 gap-1.5 items-center">
-											<input type="text" placeholder="Ответ" x-model="opt.title" @input="syncToJSON()" class="admin-input col-span-6 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-[11px]"/>
-											<input type="number" placeholder="Цена" x-model.number="opt.price_modifier" @input="syncToJSON()" class="admin-input col-span-4 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-[11px] font-mono"/>
-											<button type="button" @click="removeQuizOption(sIdx, oIdx)" class="col-span-2 text-[11px] text-admin-danger hover:underline cursor-pointer text-right">×</button>
+											<input type="text" placeholder="Ответ" x-model="opt.title" @input="syncToJSON()" class="admin-input col-span-6 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-2xs"/>
+											<input type="number" placeholder="Цена" x-model.number="opt.price_modifier" @input="syncToJSON()" class="admin-input col-span-4 px-2 py-1 rounded bg-admin-surface border border-admin-border text-admin-content text-2xs font-mono"/>
+											<button type="button" @click="removeQuizOption(sIdx, oIdx)" class="col-span-2 text-2xs text-admin-danger hover:underline cursor-pointer text-right">×</button>
 										</div>
 									</template>
 								</div>
@@ -385,8 +385,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(item, idx) in payload.items" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'Кейс #' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'Кейс #' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<input type="text" placeholder="Название кейса" x-model="item.title" @input="syncToJSON()" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
 									<div class="grid grid-cols-2 gap-2">
@@ -408,8 +408,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(m, idx) in payload.metrics" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('metrics', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('metrics', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-3 gap-2">
 										<input type="number" placeholder="Число" x-model.number="m.value" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
@@ -431,8 +431,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(item, idx) in payload.items" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('items', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('items', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-3 gap-2">
 										<input type="text" placeholder="Тег" x-model="item.tag" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
@@ -456,8 +456,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(st, idx) in payload.steps" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('steps', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('steps', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-4 gap-2">
 										<input type="text" placeholder="01" x-model="st.number" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs font-mono"/>
@@ -477,8 +477,8 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 							<template x-for="(card, idx) in payload.cards" :key="idx">
 								<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border space-y-2">
 									<div class="flex items-center justify-between">
-										<span class="text-[11px] font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
-										<button type="button" @click="removeItem('cards', idx)" class="text-[11px] text-admin-danger hover:underline cursor-pointer">Удалить</button>
+										<span class="text-2xs font-mono text-admin-content-muted" x-text="'#' + (idx + 1)"></span>
+										<button type="button" @click="removeItem('cards', idx)" class="text-2xs text-admin-danger hover:underline cursor-pointer">Удалить</button>
 									</div>
 									<div class="grid grid-cols-3 gap-2">
 										<input type="text" placeholder="Бейдж" x-model="card.badge" @input="syncToJSON()" class="admin-input px-2.5 py-1.5 rounded bg-admin-surface border border-admin-border text-admin-content text-xs"/>
@@ -498,7 +498,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 						if block.Type == "cinematic_marquee" {
 							<div class="grid grid-cols-2 gap-2">
 								<div>
-									<label class="block text-[11px] text-admin-content-muted mb-1">Скорость (сек)</label>
+									<label class="block text-2xs text-admin-content-muted mb-1">Скорость (сек)</label>
 									<input type="number" x-model.number="payload.speed" @input="syncToJSON()" placeholder="25" class="admin-input w-full px-2.5 py-1.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono"/>
 								</div>
 								<label class="inline-flex items-center gap-2 pt-5 text-xs text-admin-content cursor-pointer">
@@ -523,7 +523,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 
 			<!-- Вкладка 2: Экспертный JSON -->
 			<div x-show="tab === 'json'" x-cloak class="space-y-2">
-				<p class="text-[11px] text-admin-content-muted">Прямое редактирование объекта <code class="font-mono">payload</code>. Изменения валидируются на сервере при сохранении.</p>
+				<p class="text-2xs text-admin-content-muted">Прямое редактирование объекта <code class="font-mono">payload</code>. Изменения валидируются на сервере при сохранении.</p>
 				<textarea
 					rows="12"
 					x-model="jsonText"
@@ -531,7 +531,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 					spellcheck="false"
 					class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono leading-relaxed"
 				></textarea>
-				<p x-show="jsonError" x-cloak x-text="jsonError" class="text-[11px] text-admin-danger"></p>
+				<p x-show="jsonError" x-cloak x-text="jsonError" class="text-2xs text-admin-danger"></p>
 			</div>
 
 			<!-- Вкладка 3: История (Undo) -->
@@ -545,7 +545,7 @@ templ BlockEditorForm(block models.PageBlock, revisions []models.PageBlockRevisi
 						<div class="p-3 rounded-lg bg-admin-surface-muted/60 border border-admin-border flex items-center justify-between gap-3">
 							<div class="min-w-0">
 								<div class="text-xs font-medium text-admin-content truncate">{ rev.Title }</div>
-								<div class="text-[11px] text-admin-content-subtle font-mono mt-0.5">{ rev.CreatedAt }</div>
+								<div class="text-2xs text-admin-content-subtle font-mono mt-0.5">{ rev.CreatedAt }</div>
 							</div>
 							<button
 								type="button"

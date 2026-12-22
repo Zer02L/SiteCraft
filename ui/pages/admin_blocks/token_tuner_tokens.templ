@@ -8,7 +8,7 @@ templ TokenTunerTokens() {
 				<span class="block font-bold text-admin-content text-xs">
 					Живая дизайн-система (60-30-10)
 				</span>
-				<span class="text-[11px] text-admin-content-muted">
+				<span class="text-2xs text-admin-content-muted">
 					Surface 60% • Content 30% • Accent 10%
 				</span>
 			</div>
@@ -34,14 +34,14 @@ templ TokenTunerTokens() {
 					</button>
 					<div class="min-w-0">
 						<div class="text-admin-content font-semibold text-xs leading-tight">Текст и заголовки (Content 30%)</div>
-						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.primary"></div>
+						<div class="text-2xs font-mono text-admin-content-subtle" x-text="tokens.primary"></div>
 					</div>
 				</div>
 
 				<div class="flex items-center gap-1.5 shrink-0">
 					<!-- Бейдж читаемости -->
 					<span
-						class="text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
+						class="text-2xs font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
 						:class="getRoleContrast('primary').pass ? 'bg-admin-success-muted text-admin-success border-admin-success' : 'bg-admin-danger-muted text-admin-danger border-admin-danger'"
 						:title="'Контраст текста к фону: ' + getRoleContrast('primary').ratio + ':1'"
 					>
@@ -69,9 +69,9 @@ templ TokenTunerTokens() {
 			<div x-show="activeTuner === 'primary'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
 				<!-- 1. Пресеты (Click and Done) -->
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Готовые пресеты (Click & Done)</span>
-						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+						<span class="text-2xs text-admin-content-subtle">1 клик</span>
 					</div>
 					<div class="flex items-center gap-1.5 flex-wrap">
 						<template x-for="swatch in presetSwatches.primary" :key="swatch.hex">
@@ -91,7 +91,7 @@ templ TokenTunerTokens() {
 
 				<!-- 2. OKLCH Слайдеры -->
 				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Оттенок (Hue)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
 					</div>
@@ -108,7 +108,7 @@ templ TokenTunerTokens() {
 				</div>
 
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Светлота (Lightness)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
 					</div>
@@ -126,7 +126,7 @@ templ TokenTunerTokens() {
 
 				<!-- Шкала безопасных зон контраста -->
 				<div class="space-y-1">
-					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-[10px] font-mono select-none">
+					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-2xs font-mono select-none">
 						<template x-if="safeZones.isLightBg">
 							<div class="flex w-full h-full">
 								<div :style="'width: ' + safeZones.aaaPercent + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
@@ -150,7 +150,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AA"
 						>
 							Snap AA
@@ -158,7 +158,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aaa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AAA"
 						>
 							Snap AAA
@@ -171,7 +171,7 @@ templ TokenTunerTokens() {
 							maxlength="7"
 							:value="tokens.primary"
 							@change="applyRoleHex('primary', $event.target.value)"
-							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							class="w-16 px-1 py-0.5 text-center font-mono text-2xs uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
 							placeholder="#000000"
 							title="Ввести точный HEX-код"
 						/>
@@ -213,14 +213,14 @@ templ TokenTunerTokens() {
 					</button>
 					<div class="min-w-0">
 						<div class="text-admin-content font-semibold text-xs leading-tight">Акцент (Accent 10% кнопки)</div>
-						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.accent"></div>
+						<div class="text-2xs font-mono text-admin-content-subtle" x-text="tokens.accent"></div>
 					</div>
 				</div>
 
 				<div class="flex items-center gap-1.5 shrink-0">
 					<!-- Бейдж читаемости текста на кнопке -->
 					<span
-						class="text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
+						class="text-2xs font-mono px-1.5 py-0.5 rounded font-semibold border flex items-center gap-1"
 						:class="getOnAccentContrast().pass ? 'bg-admin-success-muted text-admin-success border-admin-success' : 'bg-admin-danger-muted text-admin-danger border-admin-danger'"
 						:title="'Контраст текста на кнопке: ' + getOnAccentContrast().ratio + ':1'"
 					>
@@ -248,9 +248,9 @@ templ TokenTunerTokens() {
 			<div x-show="activeTuner === 'accent'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
 				<!-- 1. Пресеты акцентов -->
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Готовые пресеты акцентов</span>
-						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+						<span class="text-2xs text-admin-content-subtle">1 клик</span>
 					</div>
 					<div class="flex items-center gap-1.5 flex-wrap">
 						<template x-for="swatch in presetSwatches.accent" :key="swatch.hex">
@@ -270,7 +270,7 @@ templ TokenTunerTokens() {
 
 				<!-- 2. OKLCH Слайдеры -->
 				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Оттенок бренда (Hue)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
 					</div>
@@ -287,7 +287,7 @@ templ TokenTunerTokens() {
 				</div>
 
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Светлота (Lightness)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
 					</div>
@@ -305,7 +305,7 @@ templ TokenTunerTokens() {
 
 				<!-- Шкала безопасных зон -->
 				<div class="space-y-1">
-					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-[10px] font-mono select-none">
+					<div class="h-1.5 w-full rounded-full overflow-hidden bg-admin-surface-hover flex text-2xs font-mono select-none">
 						<template x-if="safeZones.isLightBg">
 							<div class="flex w-full h-full">
 								<div :style="'width: ' + safeZones.aaaPercent + '%'" class="bg-emerald-500 h-full" title="AAA Safe"></div>
@@ -329,7 +329,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AA"
 						>
 							Snap AA
@@ -337,7 +337,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aaa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AAA"
 						>
 							Snap AAA
@@ -350,7 +350,7 @@ templ TokenTunerTokens() {
 							maxlength="7"
 							:value="tokens.accent"
 							@change="applyRoleHex('accent', $event.target.value)"
-							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							class="w-16 px-1 py-0.5 text-center font-mono text-2xs uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
 							placeholder="#000000"
 							title="Ввести точный HEX-код"
 						/>
@@ -392,13 +392,13 @@ templ TokenTunerTokens() {
 					</button>
 					<div class="min-w-0">
 						<div class="text-admin-content font-semibold text-xs leading-tight">Фон страниц (Surface 60%)</div>
-						<div class="text-[11px] font-mono text-admin-content-subtle" x-text="tokens.surface"></div>
+						<div class="text-2xs font-mono text-admin-content-subtle" x-text="tokens.surface"></div>
 					</div>
 				</div>
 
 				<div class="flex items-center gap-1.5 shrink-0">
 					<!-- Бейдж роли Surface -->
-					<span class="text-[10px] font-mono text-admin-content-subtle px-2 py-0.5 rounded-full bg-admin-surface-muted font-semibold border border-admin-border">База 60%</span>
+					<span class="text-2xs font-mono text-admin-content-subtle px-2 py-0.5 rounded-full bg-admin-surface-muted font-semibold border border-admin-border">База 60%</span>
 
 					<!-- Кнопка раскрытия Гибридного тюнера -->
 					<button
@@ -420,9 +420,9 @@ templ TokenTunerTokens() {
 			<div x-show="activeTuner === 'surface'" x-cloak class="pt-2 border-t border-admin-border space-y-2.5">
 				<!-- 1. Пресеты фонов -->
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Премиальные оттенки фона</span>
-						<span class="text-[10px] text-admin-content-subtle">1 клик</span>
+						<span class="text-2xs text-admin-content-subtle">1 клик</span>
 					</div>
 					<div class="flex items-center gap-1.5 flex-wrap">
 						<template x-for="swatch in presetSwatches.surface" :key="swatch.hex">
@@ -442,7 +442,7 @@ templ TokenTunerTokens() {
 
 				<!-- 2. OKLCH Слайдеры для фона -->
 				<div class="space-y-1 pt-1 border-t border-admin-border-subtle">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Тон серого / оттенка (Hue)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandHue + '°'"></span>
 					</div>
@@ -459,7 +459,7 @@ templ TokenTunerTokens() {
 				</div>
 
 				<div class="space-y-1">
-					<div class="flex items-center justify-between text-[11px]">
+					<div class="flex items-center justify-between text-2xs">
 						<span class="text-admin-content-muted font-medium">Светлота фона (Lightness)</span>
 						<span class="font-mono text-admin-content-muted" x-text="brandLightness + '%'"></span>
 					</div>
@@ -481,7 +481,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-success-muted text-admin-success border border-admin-success text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AA"
 						>
 							Snap AA
@@ -489,7 +489,7 @@ templ TokenTunerTokens() {
 						<button
 							type="button"
 							@click="snapTo('aaa')"
-							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-[10px] font-semibold transition-colors cursor-pointer"
+							class="px-2 py-0.5 rounded bg-admin-surface hover:bg-admin-accent-muted text-admin-accent border border-admin-accent text-2xs font-semibold transition-colors cursor-pointer"
 							title="Привязать к стандарту читаемости AAA"
 						>
 							Snap AAA
@@ -502,7 +502,7 @@ templ TokenTunerTokens() {
 							maxlength="7"
 							:value="tokens.surface"
 							@change="applyRoleHex('surface', $event.target.value)"
-							class="w-16 px-1 py-0.5 text-center font-mono text-[10px] uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
+							class="w-16 px-1 py-0.5 text-center font-mono text-2xs uppercase bg-admin-surface border border-admin-border rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-admin-accent"
 							placeholder="#ffffff"
 							title="Ввести точный HEX-код"
 						/>
@@ -541,7 +541,7 @@ templ TokenTunerTokens() {
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
 					</svg>
 					<span>Шкала оттенков 50–900 (OKLCH)</span>
-					<span class="text-[10px] font-mono text-admin-content-subtle font-normal">без opacity</span>
+					<span class="text-2xs font-mono text-admin-content-subtle font-normal">без opacity</span>
 				</span>
 				<svg class="w-3.5 h-3.5 transform transition-transform" :class="showProTools ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -549,7 +549,7 @@ templ TokenTunerTokens() {
 			</button>
 
 			<div x-show="showProTools" x-cloak class="mt-2 p-2.5 rounded-xl border border-admin-border bg-admin-surface space-y-2">
-				<div class="flex items-center justify-between text-[11px] text-admin-content-muted">
+				<div class="flex items-center justify-between text-2xs text-admin-content-muted">
 					<span>Твердые тона для дизайн-системы:</span>
 					<span x-show="copiedStep" class="text-admin-success font-mono font-bold" x-text="'Скопирован ' + copiedStep + '!'"></span>
 				</div>
@@ -562,8 +562,8 @@ templ TokenTunerTokens() {
 							:style="{ backgroundColor: step.hex }"
 							:title="'Шаг ' + step.name + ' (' + step.hex + ') — клик для копирования'"
 						>
-							<span class="text-[10px] font-mono font-bold leading-none" :style="{ color: step.textColor }" x-text="step.name"></span>
-							<span class="text-[10px] font-mono leading-none opacity-80" :style="{ color: step.textColor }" x-text="step.lPercent + '%'"></span>
+							<span class="text-2xs font-mono font-bold leading-none" :style="{ color: step.textColor }" x-text="step.name"></span>
+							<span class="text-2xs font-mono leading-none opacity-80" :style="{ color: step.textColor }" x-text="step.lPercent + '%'"></span>
 						</button>
 					</template>
 				</div>

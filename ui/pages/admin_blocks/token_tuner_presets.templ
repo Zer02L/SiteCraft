@@ -10,7 +10,7 @@ templ TokenTunerPresets() {
 				<span class="block font-bold text-admin-content text-xs">
 					Смена стиля в 1 клик (Theme Presets)
 				</span>
-				<span class="text-[11px] text-admin-content-muted">Мгновенная трансформация без пересборки Tailwind CSS</span>
+				<span class="text-2xs text-admin-content-muted">Мгновенная трансформация без пересборки Tailwind CSS</span>
 			</div>
 		</div>
 
@@ -29,7 +29,7 @@ templ TokenTunerPresets() {
 					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-surface); border-color: var(--swatch-preset-modern-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Modern Bright <span x-show="themePreset === 'coral' && tokens.accent === '#2563eb'" class="text-admin-accent">✓</span></div>
-				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">SaaS • Inter • Soft 24px</div>
+				<div class="text-2xs text-admin-content-muted leading-tight mt-0.5">SaaS • Inter • Soft 24px</div>
 			</button>
 
 			<!-- Luxury Editorial -->
@@ -45,7 +45,7 @@ templ TokenTunerPresets() {
 					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-luxury-surface); border-color: var(--swatch-preset-luxury-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Luxury Editorial <span x-show="tokens.accent === '#b45309'" class="text-admin-accent">✓</span></div>
-				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Премиум • Merriweather • 8px</div>
+				<div class="text-2xs text-admin-content-muted leading-tight mt-0.5">Премиум • Merriweather • 8px</div>
 			</button>
 
 			<!-- Dark Premium -->
@@ -61,7 +61,7 @@ templ TokenTunerPresets() {
 					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-night-surface); border-color: var(--swatch-preset-night-ring);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Dark Premium <span x-show="themePreset === 'main-night' && tokens.accent === '#38bdf8'" class="text-admin-accent">✓</span></div>
-				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Ночь • High-Tech • 24px</div>
+				<div class="text-2xs text-admin-content-muted leading-tight mt-0.5">Ночь • High-Tech • 24px</div>
 			</button>
 
 			<!-- Swiss Bold -->
@@ -77,13 +77,13 @@ templ TokenTunerPresets() {
 					<span class="w-3.5 h-3.5 rounded-full border shadow-xs shrink-0" style="background-color: var(--swatch-preset-modern-surface); border-color: var(--swatch-preset-swiss-border);"></span>
 				</div>
 				<div class="flex items-center justify-between font-bold text-xs text-admin-content group-hover:text-admin-accent">Swiss Bold <span x-show="flavorPreset === 'sharp' && tokens.accent === '#dc2626'" class="text-admin-accent">✓</span></div>
-				<div class="text-[10px] text-admin-content-muted leading-tight mt-0.5">Швейцарский • Bebas • Sharp 0px</div>
+				<div class="text-2xs text-admin-content-muted leading-tight mt-0.5">Швейцарский • Bebas • Sharp 0px</div>
 			</button>
 		</div>
 
 		<!-- Отраслевые пресеты -->
 		<div class="flex items-center justify-between mb-1.5">
-			<span class="font-semibold uppercase tracking-wider text-admin-content-muted text-[11px]">Отраслевые пресеты</span>
+			<span class="font-semibold uppercase tracking-wider text-admin-content-muted text-2xs">Отраслевые пресеты</span>
 		</div>
 		<div class="grid grid-cols-2 gap-1.5">
 			<button
@@ -93,10 +93,10 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'legal' && tokens.accent === '#c2410c' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
 			>
 				<div class="flex items-center justify-between gap-1">
-					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-700 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2B Юристы & Консалтинг</span></span>
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-700 shrink-0"></span><span class="font-bold text-2xs text-admin-content truncate">B2B Юристы & Консалтинг</span></span>
 					<span x-show="themePreset === 'legal' && tokens.accent === '#c2410c'" class="text-admin-accent">✓</span>
 				</div>
-				<div class="text-[10px] text-admin-content-muted">Терракот • Корпоративный</div>
+				<div class="text-2xs text-admin-content-muted">Терракот • Корпоративный</div>
 			</button>
 			<button
 				type="button"
@@ -105,10 +105,10 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'medical' && tokens.accent === '#0284c7' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
 			>
 				<div class="flex items-center justify-between gap-1">
-					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2C Медицина & Клиники</span></span>
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span><span class="font-bold text-2xs text-admin-content truncate">B2C Медицина & Клиники</span></span>
 					<span x-show="themePreset === 'medical' && tokens.accent === '#0284c7'" class="text-admin-accent">✓</span>
 				</div>
-				<div class="text-[10px] text-admin-content-muted">Бирюза • Чистый светлый</div>
+				<div class="text-2xs text-admin-content-muted">Бирюза • Чистый светлый</div>
 			</button>
 			<button
 				type="button"
@@ -117,10 +117,10 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'auto' && tokens.accent === '#ea580c' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
 			>
 				<div class="flex items-center justify-between gap-1">
-					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-600 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2C Автосервис & Детейлинг</span></span>
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-orange-600 shrink-0"></span><span class="font-bold text-2xs text-admin-content truncate">B2C Автосервис & Детейлинг</span></span>
 					<span x-show="themePreset === 'auto' && tokens.accent === '#ea580c'" class="text-admin-accent">✓</span>
 				</div>
-				<div class="text-[10px] text-admin-content-muted">Оранжевый • Четкий резкий</div>
+				<div class="text-2xs text-admin-content-muted">Оранжевый • Четкий резкий</div>
 			</button>
 			<button
 				type="button"
@@ -129,10 +129,10 @@ templ TokenTunerPresets() {
 				:class="themePreset === 'cyber' && tokens.accent === '#06b6d4' ? 'border-admin-accent bg-admin-surface-active ring-1 ring-admin-accent' : 'border-admin-border bg-admin-surface-muted hover:border-admin-accent'"
 			>
 				<div class="flex items-center justify-between gap-1">
-					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span><span class="font-bold text-[11px] text-admin-content truncate">B2B Кибербезопасность</span></span>
+					<span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span><span class="font-bold text-2xs text-admin-content truncate">B2B Кибербезопасность</span></span>
 					<span x-show="themePreset === 'cyber' && tokens.accent === '#06b6d4'" class="text-admin-accent">✓</span>
 				</div>
-				<div class="text-[10px] text-admin-content-muted">Неон • Темная тема</div>
+				<div class="text-2xs text-admin-content-muted">Неон • Темная тема</div>
 			</button>
 		</div>
 	</div>
@@ -143,7 +143,7 @@ templ TokenTunerPresets() {
 			<label class="block font-semibold text-admin-content text-xs">
 				Базовый CSS-слой темы
 			</label>
-			<span class="text-[11px] font-mono text-admin-content-subtle">Strict Theme</span>
+			<span class="text-2xs font-mono text-admin-content-subtle">Strict Theme</span>
 		</div>
 		<select
 			x-model="themePreset"
@@ -165,7 +165,7 @@ templ TokenTunerPresets() {
 	<div class="pt-4 border-t border-admin-border-subtle">
 		<div class="flex items-center justify-between mb-1.5">
 			<span class="font-bold text-admin-content text-xs">Характер геометрии (Flavor)</span>
-			<span class="text-[11px] font-mono text-admin-accent" x-text="flavorPreset"></span>
+			<span class="text-2xs font-mono text-admin-accent" x-text="flavorPreset"></span>
 		</div>
 		<div class="grid grid-cols-2 gap-1.5">
 			<button
@@ -175,7 +175,7 @@ templ TokenTunerPresets() {
 				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
 			>
 				<div class="font-medium text-xs">Soft / SaaS</div>
-				<div class="text-[11px] opacity-75">Радиус 24px</div>
+				<div class="text-2xs opacity-75">Радиус 24px</div>
 			</button>
 			<button
 				type="button"
@@ -184,7 +184,7 @@ templ TokenTunerPresets() {
 				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
 			>
 				<div class="font-medium text-xs">Corporate</div>
-				<div class="text-[11px] opacity-75">Радиус 8px</div>
+				<div class="text-2xs opacity-75">Радиус 8px</div>
 			</button>
 			<button
 				type="button"
@@ -193,7 +193,7 @@ templ TokenTunerPresets() {
 				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
 			>
 				<div class="font-medium text-xs">Sharp</div>
-				<div class="text-[11px] opacity-75">Радиус 0px</div>
+				<div class="text-2xs opacity-75">Радиус 0px</div>
 			</button>
 			<button
 				type="button"
@@ -202,7 +202,7 @@ templ TokenTunerPresets() {
 				class="px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer"
 			>
 				<div class="font-medium text-xs">Brutalist</div>
-				<div class="text-[11px] opacity-75">Контраст 2px</div>
+				<div class="text-2xs opacity-75">Контраст 2px</div>
 			</button>
 		</div>
 	</div>

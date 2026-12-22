@@ -210,7 +210,7 @@ func BlocksList(blocks []models.PageBlock) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "\"><svg class=\"w-3.5 h-3.5 pointer-events-none\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 9h.01M8 15h.01M16 9h.01M16 15h.01\"></path></svg></button><div data-block-index class=\"w-5 h-5 shrink-0 rounded-md bg-admin-surface-muted text-admin-content-muted text-[11px] font-mono tabular-nums font-semibold flex items-center justify-center select-none border border-admin-border\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "\"><svg class=\"w-3.5 h-3.5 pointer-events-none\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 9h.01M8 15h.01M16 9h.01M16 15h.01\"></path></svg></button><div data-block-index class=\"w-5 h-5 shrink-0 rounded-md bg-admin-surface-muted text-admin-content-muted text-2xs font-mono tabular-nums font-semibold flex items-center justify-center select-none border border-admin-border\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -236,7 +236,7 @@ func BlocksList(blocks []models.PageBlock) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</h4><div class=\"flex items-center gap-1.5 mt-1 flex-wrap\"><span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] text-admin-content-muted bg-admin-surface-muted border border-admin-border\" title=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</h4><div class=\"flex items-center gap-1.5 mt-1 flex-wrap\"><span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs text-admin-content-muted bg-admin-surface-muted border border-admin-border\" title=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -275,7 +275,7 @@ func BlocksList(blocks []models.PageBlock) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if variantStr != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<span class=\"px-1.5 py-0.5 rounded-md text-[10px] font-mono text-admin-content-subtle bg-admin-surface-muted border border-admin-border\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<span class=\"px-1.5 py-0.5 rounded-md text-2xs font-mono text-admin-content-subtle bg-admin-surface-muted border border-admin-border\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

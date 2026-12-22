@@ -141,8 +141,10 @@ func (s *Server) HandleAdminCreateBlock(w http.ResponseWriter, r *http.Request) 
 	})
 	if err != nil {
 		slog.Error("failed to create page block", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось создать блок","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "blocks")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Блок добавлен","tone":"success"}}`)
 	}
 
 	if r.Header.Get("HX-Request") == "true" {
@@ -232,8 +234,10 @@ func (s *Server) HandleAdminToggleBlock(w http.ResponseWriter, r *http.Request) 
 	pageID := s.lookupBlockPageID(ctx, id)
 	if err := s.Repo.TogglePageBlock(ctx, id); err != nil {
 		slog.Error("failed to toggle page block", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить видимость блока","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "blocks")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Видимость блока обновлена","tone":"success"}}`)
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
@@ -253,8 +257,10 @@ func (s *Server) HandleAdminMoveBlockUp(w http.ResponseWriter, r *http.Request) 
 			prev := blocks[i-1]
 			if err := s.Repo.SwapPageBlockOrder(ctx, b.ID, int64(b.Order), prev.ID, int64(prev.Order)); err != nil {
 				slog.Error("failed to move block up", "id", id, "error", err)
+				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось изменить порядок блоков","tone":"error"}}`)
 			} else {
 				s.publishSiteMutated(ctx, "blocks")
+				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Порядок блоков обновлён","tone":"success"}}`)
 			}
 			break
 		}
@@ -277,8 +283,10 @@ func (s *Server) HandleAdminMoveBlockDown(w http.ResponseWriter, r *http.Request
 			next := blocks[i+1]
 			if err := s.Repo.SwapPageBlockOrder(ctx, b.ID, int64(b.Order), next.ID, int64(next.Order)); err != nil {
 				slog.Error("failed to move block down", "id", id, "error", err)
+				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось изменить порядок блоков","tone":"error"}}`)
 			} else {
 				s.publishSiteMutated(ctx, "blocks")
+				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Порядок блоков обновлён","tone":"success"}}`)
 			}
 			break
 		}
@@ -360,8 +368,10 @@ func (s *Server) HandleAdminDeleteBlock(w http.ResponseWriter, r *http.Request) 
 	pageID := s.lookupBlockPageID(ctx, id)
 	if err := s.Repo.DeletePageBlock(ctx, id); err != nil {
 		slog.Error("failed to delete page block", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось удалить блок","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "blocks")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Блок удалён","tone":"success"}}`)
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")

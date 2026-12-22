@@ -41,7 +41,7 @@ templ SEOPreviewModal(article models.ArticleItem) {
 			<div class="space-y-2">
 				<div class="text-xs font-medium text-admin-content-muted flex items-center justify-between">
 					<span>Сниппет в поисковой выдаче (SERP)</span>
-					<span class="text-admin-accent text-[11px]">Google & Яндекс</span>
+					<span class="text-admin-accent text-2xs">Google & Яндекс</span>
 				</div>
 				<div class="p-4 rounded-xl bg-admin-surface text-admin-content border border-admin-border space-y-1 font-sans">
 					<div class="flex items-center gap-1.5 text-xs text-admin-content-muted">
@@ -57,7 +57,7 @@ templ SEOPreviewModal(article models.ArticleItem) {
 					</div>
 					<div class="flex items-start gap-3 pt-1">
 						<p class="text-xs text-admin-content-muted leading-relaxed flex-1">
-							<span class="text-admin-content-subtle font-mono text-[11px] mr-1">Дата публикации —</span>
+							<span class="text-admin-content-subtle font-mono text-2xs mr-1">Дата публикации —</span>
 							<span>Статья и экспертный материал в корпоративном блоге. Пошаговые инструкции, рекомендации и аналитика.</span>
 						</p>
 						<template x-if="coverPreview">
@@ -71,7 +71,7 @@ templ SEOPreviewModal(article models.ArticleItem) {
 			<div class="space-y-2">
 				<div class="text-xs font-medium text-admin-content-muted flex items-center justify-between">
 					<span>Карточка в Telegram / VK / WhatsApp</span>
-					<span class="text-admin-accent text-[11px]">Open Graph (1200×630)</span>
+					<span class="text-admin-accent text-2xs">Open Graph (1200×630)</span>
 				</div>
 				<div class="rounded-xl border border-admin-border bg-admin-surface-muted overflow-hidden max-w-md">
 					<template x-if="coverPreview">
@@ -83,7 +83,7 @@ templ SEOPreviewModal(article models.ArticleItem) {
 						</div>
 					</template>
 					<div class="p-3.5 space-y-1">
-						<div class="text-[11px] font-mono text-admin-content-subtle">sitecraft.local</div>
+						<div class="text-2xs font-mono text-admin-content-subtle">sitecraft.local</div>
 						<div class="text-sm font-semibold text-admin-content leading-snug break-words" x-text="title || 'Заголовок публикации'"></div>
 						<div class="text-xs text-admin-content-muted line-clamp-2">Экспертные материалы и полезные публикации.</div>
 					</div>

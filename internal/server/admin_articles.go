@@ -157,8 +157,10 @@ func (s *Server) HandleAdminSaveArticle(w http.ResponseWriter, r *http.Request) 
 
 	if err := s.Repo.SaveArticle(ctx, item); err != nil {
 		slog.Error("failed to save article", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось сохранить статью","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статья сохранена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, false)
@@ -169,8 +171,10 @@ func (s *Server) HandleAdminToggleArticle(w http.ResponseWriter, r *http.Request
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.ToggleArticle(ctx, id); err != nil {
 		slog.Error("failed to toggle article", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус статьи","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус статьи обновлён","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, false)
@@ -181,8 +185,10 @@ func (s *Server) HandleAdminTrashArticle(w http.ResponseWriter, r *http.Request)
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.SoftDeleteArticle(ctx, id); err != nil {
 		slog.Error("failed to trash article", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось переместить статью в корзину","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статья перемещена в корзину","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, false)
@@ -193,8 +199,10 @@ func (s *Server) HandleAdminRestoreArticle(w http.ResponseWriter, r *http.Reques
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.RestoreArticle(ctx, id); err != nil {
 		slog.Error("failed to restore article", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось восстановить статью","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статья восстановлена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, true)
@@ -205,8 +213,10 @@ func (s *Server) HandleAdminPermanentDeleteArticle(w http.ResponseWriter, r *htt
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.DeleteArticlePermanent(ctx, id); err != nil {
 		slog.Error("failed to permanently delete article", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось удалить статью","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статья удалена навсегда","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, true)
@@ -216,8 +226,10 @@ func (s *Server) HandleAdminEmptyArticlesTrash(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 	if err := s.Repo.EmptyArticlesTrash(ctx); err != nil {
 		slog.Error("failed to empty articles trash", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось очистить корзину","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "articles")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Корзина очищена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderArticlesTab(w, r, true)

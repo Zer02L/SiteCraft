@@ -30,144 +30,144 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"max-w-5xl space-y-6\"><div class=\"pb-4 border-b border-admin-border\"><h2 class=\"text-lg font-semibold text-admin-content tracking-tight\">Контакты и реквизиты</h2><p class=\"text-xs text-admin-content-muted mt-0.5\">Управление телефонами, мессенджерами, адресом и рабочим графиком на сайте</p></div><form x-data=\"{ dirty: false }\" @input=\"dirty = true\" @change=\"dirty = true\" hx-post=\"/admin/contacts\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-6\"><!-- Секция 1: Компания и каналы связи --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Компания и мессенджеры</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Отображается в шапке сайта, карточках контактов и кнопках быстрой связи.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Название компании / Сайта <span class=\"text-admin-accent\">*</span></label> <input type=\"text\" name=\"site_name\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"max-w-5xl space-y-6\"><div class=\"pb-4 border-b border-admin-border\"><h2 class=\"text-lg font-semibold text-admin-content tracking-tight\">Контакты и реквизиты</h2><p class=\"text-xs text-admin-content-muted mt-0.5\">Управление телефонами, мессенджерами, адресом и рабочим графиком на сайте</p></div><form data-dirty-guard x-data=\"{ dirty: false }\" @input=\"dirty = true\" @change=\"dirty = true\" hx-post=\"/admin/contacts\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-6\"><!-- Секция 1: Компания и каналы связи --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Компания и мессенджеры</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Отображается в шапке сайта, карточках контактов и кнопках быстрой связи.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Название компании / Сайта <span class=\"text-admin-accent\">*</span></label> <input type=\"text\" name=\"site_name\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.SiteName).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 39, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 40, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" required minlength=\"2\" maxlength=\"100\" pattern=\".*\\S+.*\" title=\"Название сайта должно содержать от 2 до 100 символов\" placeholder=\"Моя Компания\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Обязательное поле (от 2 до 100 символов)</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Слоган / Деятельность</label> <input type=\"text\" name=\"tagline\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" required minlength=\"2\" maxlength=\"100\" pattern=\".*\\S+.*\" title=\"Название сайта должно содержать от 2 до 100 символов\" placeholder=\"Моя Компания\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Обязательное поле (от 2 до 100 символов)</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Слоган / Деятельность</label> <input type=\"text\" name=\"tagline\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.Tagline).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 56, Col: 32}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 57, Col: 32}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" maxlength=\"150\" placeholder=\"Например: Надежная защита ваших интересов\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Краткое описание деятельности (до 150 символов)</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Основной телефон <span class=\"text-admin-accent\">*</span></label> <input type=\"tel\" name=\"phone1\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" maxlength=\"150\" placeholder=\"Например: Надежная защита ваших интересов\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Краткое описание деятельности (до 150 символов)</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Основной телефон <span class=\"text-admin-accent\">*</span></label> <input type=\"tel\" name=\"phone1\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(formatPhoneMask(content.Phone1)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 71, Col: 47}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 72, Col: 47}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" required x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2}$\" title=\"Формат номера: +7 (999) 999-99-99\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Формат: +7 (XXX) XXX-XX-XX</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Дополнительный телефон</label> <input type=\"tel\" name=\"phone2\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" required x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2}$\" title=\"Формат номера: +7 (999) 999-99-99\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Формат: +7 (XXX) XXX-XX-XX</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Дополнительный телефон</label> <input type=\"tel\" name=\"phone2\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(formatPhoneMask(content.Phone2)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 88, Col: 47}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 89, Col: 47}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^(\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2})?$\" title=\"Формат номера: +7 (999) 999-99-99 или оставьте пустым\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Необязательно, формат +7 (XXX) XXX-XX-XX</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">WhatsApp (номер для чата)</label> <input type=\"tel\" name=\"whatsapp_phone\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^(\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2})?$\" title=\"Формат номера: +7 (999) 999-99-99 или оставьте пустым\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Необязательно, формат +7 (XXX) XXX-XX-XX</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">WhatsApp (номер для чата)</label> <input type=\"tel\" name=\"whatsapp_phone\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(formatPhoneMask(settings.WhatsappPhone)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 104, Col: 55}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 105, Col: 55}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^(\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2})?$\" title=\"Формат номера WhatsApp: +7 (999) 999-99-99 или оставьте пустым\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Для прямой ссылки wa.me</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Telegram (юзернейм или ссылка)</label> <input type=\"text\" name=\"telegram_contact\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" x-data x-mask=\"+7 (999) 999-99-99\" placeholder=\"+7 (999) 000-00-00\" pattern=\"^(\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2})?$\" title=\"Формат номера WhatsApp: +7 (999) 999-99-99 или оставьте пустым\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Для прямой ссылки wa.me</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Telegram (юзернейм или ссылка)</label> <input type=\"text\" name=\"telegram_contact\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.TelegramContact).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 120, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 121, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"@my_channel или t.me/my_channel\" maxlength=\"60\" pattern=\"^(@[a-zA-Z0-9_]{3,32}|(https?:\\/\\/)?t\\.me\\/[a-zA-Z0-9_]{3,32}|[a-zA-Z0-9_]{3,32})?$\" title=\"Юзернейм Telegram (@username или t.me/username)\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Формат: &#64;username или t.me/username</p></div></div></div></div><!-- Секция 2: Адрес и режим работы --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Адрес и график работы</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Используется в подвале, разделе контактов и микроразметке для поисковых систем.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div class=\"sm:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Адрес офиса / филиала <span class=\"text-admin-accent\">*</span></label> <input type=\"text\" name=\"address\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"@my_channel или t.me/my_channel\" maxlength=\"60\" pattern=\"^(@[a-zA-Z0-9_]{3,32}|(https?:\\/\\/)?t\\.me\\/[a-zA-Z0-9_]{3,32}|[a-zA-Z0-9_]{3,32})?$\" title=\"Юзернейм Telegram (@username или t.me/username)\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Формат: &#64;username или t.me/username</p></div></div></div></div><!-- Секция 2: Адрес и режим работы --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Адрес и график работы</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Используется в подвале, разделе контактов и микроразметке для поисковых систем.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div class=\"sm:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Адрес офиса / филиала <span class=\"text-admin-accent\">*</span></label> <input type=\"text\" name=\"address\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(content.Address).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 149, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 150, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" required minlength=\"5\" maxlength=\"200\" pattern=\".*\\S+.*\" title=\"Фактический адрес (от 5 до 200 символов)\" placeholder=\"г. Москва, ул. Ленина, д. 10\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Обязательное поле для отображения на сайте и картах</p></div><div class=\"sm:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Уточнение адреса (этаж, ориентир, город)</label> <input type=\"text\" name=\"address_sub\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" required minlength=\"5\" maxlength=\"200\" pattern=\".*\\S+.*\" title=\"Фактический адрес (от 5 до 200 символов)\" placeholder=\"г. Москва, ул. Ленина, д. 10\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Обязательное поле для отображения на сайте и картах</p></div><div class=\"sm:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Уточнение адреса (этаж, ориентир, город)</label> <input type=\"text\" name=\"address_sub\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(content.AddressSub).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 166, Col: 34}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 167, Col: 34}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" maxlength=\"100\" placeholder=\"Офис 302, 3 этаж, БЦ Плаза\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Дополнительные ориентиры для клиентов</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">График работы</label> <input type=\"text\" name=\"work_hours\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" maxlength=\"100\" placeholder=\"Офис 302, 3 этаж, БЦ Плаза\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Дополнительные ориентиры для клиентов</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">График работы</label> <input type=\"text\" name=\"work_hours\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression(content.WorkHours).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 179, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 180, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" maxlength=\"60\" placeholder=\"Пн-Пт: 09:00 - 18:00\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Рабочие часы в будние дни</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Выходные дни</label> <input type=\"text\" name=\"days_off\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" maxlength=\"60\" placeholder=\"Пн-Пт: 09:00 - 18:00\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Рабочие часы в будние дни</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Выходные дни</label> <input type=\"text\" name=\"days_off\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templruntime.NewAttributeExpression(content.DaysOff).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 192, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 193, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var11)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\" maxlength=\"60\" placeholder=\"Сб, Вс\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Дни отдыха или праздники</p></div></div></div></div><!-- Секция 3: Реквизиты, банк и 152-ФЗ --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Реквизиты, банк и 152-ФЗ</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Используется для выставления счетов, подвала сайта, политики конфиденциальности и чек-листа запуска.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Контактный Email</label> <input type=\"email\" name=\"contact_email\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\" maxlength=\"60\" placeholder=\"Сб, Вс\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Дни отдыха или праздники</p></div></div></div></div><!-- Секция 3: Реквизиты, банк и 152-ФЗ --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Реквизиты, банк и 152-ФЗ</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Используется для выставления счетов, подвала сайта, политики конфиденциальности и чек-листа запуска.</p></div><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Контактный Email</label> <input type=\"email\" name=\"contact_email\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.ContactEmail).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 214, Col: 77}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 215, Col: 77}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 		if templ_7745c5c3_Err != nil {
@@ -180,7 +180,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.LegalEntity).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 219, Col: 74}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 220, Col: 74}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var13)
 		if templ_7745c5c3_Err != nil {
@@ -193,7 +193,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.LegalAddress).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 224, Col: 76}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 225, Col: 76}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var14)
 		if templ_7745c5c3_Err != nil {
@@ -206,7 +206,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var15 string
 		templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.INN).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 229, Col: 57}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 230, Col: 57}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 		if templ_7745c5c3_Err != nil {
@@ -219,7 +219,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.KPP).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 234, Col: 57}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 235, Col: 57}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var16)
 		if templ_7745c5c3_Err != nil {
@@ -232,7 +232,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.OGRN).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 239, Col: 59}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 240, Col: 59}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17)
 		if templ_7745c5c3_Err != nil {
@@ -245,7 +245,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.BankName).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 244, Col: 68}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 245, Col: 68}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 		if templ_7745c5c3_Err != nil {
@@ -258,7 +258,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.BankBIK).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 249, Col: 66}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 250, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var19)
 		if templ_7745c5c3_Err != nil {
@@ -271,7 +271,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.BankAccount).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 254, Col: 74}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 255, Col: 74}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var20)
 		if templ_7745c5c3_Err != nil {
@@ -284,7 +284,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 		var templ_7745c5c3_Var21 string
 		templ_7745c5c3_Var21, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.BankCorr).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 259, Col: 68}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 260, Col: 68}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var21)
 		if templ_7745c5c3_Err != nil {
@@ -300,7 +300,7 @@ func ClientContactsTab(content models.SiteContent, settings models.SiteSettings)
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, " class=\"mt-0.5 rounded border-admin-border accent-admin-accent\"> <span><span class=\"block text-xs font-medium text-admin-content\">Показывать баннер согласия с Cookies и 152-ФЗ</span> <span class=\"block text-[11px] text-admin-content-subtle mt-0.5\">Необходимо для соблюдения 152-ФЗ и закрытия пункта чек-листа готовности.</span></span></label></div></div></div></div><!-- Sticky Save Bar --><div class=\"sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated\"><div class=\"flex items-center gap-3 min-h-6\"><span x-show=\"dirty\" x-cloak class=\"inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Есть несохранённые изменения</span></div><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Сохранить изменения</span></button></div></form><div id=\"branches-panel\" hx-get=\"/admin/branches\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-4 text-xs text-admin-content-muted\">Загрузка филиалов...</div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, " class=\"mt-0.5 rounded border-admin-border accent-admin-accent\"> <span><span class=\"block text-xs font-medium text-admin-content\">Показывать баннер согласия с Cookies и 152-ФЗ</span> <span class=\"block text-2xs text-admin-content-subtle mt-0.5\">Необходимо для соблюдения 152-ФЗ и закрытия пункта чек-листа готовности.</span></span></label></div></div></div></div><!-- Sticky Save Bar --><div class=\"sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated\"><div class=\"flex items-center gap-3 min-h-6\"><span x-show=\"dirty\" x-cloak class=\"inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Есть несохранённые изменения</span></div><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Сохранить изменения</span></button></div></form><div id=\"branches-panel\" hx-get=\"/admin/branches\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-4 text-xs text-admin-content-muted\">Загрузка филиалов...</div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -337,7 +337,7 @@ func ClientSecurityTab(msg string, errMsg string) templ.Component {
 			var templ_7745c5c3_Var23 string
 			templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(msg)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 321, Col: 17}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 322, Col: 17}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 			if templ_7745c5c3_Err != nil {
@@ -356,7 +356,7 @@ func ClientSecurityTab(msg string, errMsg string) templ.Component {
 			var templ_7745c5c3_Var24 string
 			templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(errMsg)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 329, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_contacts.templ`, Line: 330, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 			if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func ClientSecurityTab(msg string, errMsg string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</div><form hx-post=\"/client/security/password\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текущий пароль</label> <input type=\"password\" name=\"current_password\" required placeholder=\"Введите текущий пароль...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Новый пароль</label> <input type=\"password\" name=\"new_password\" required minlength=\"8\" placeholder=\"Минимум 8 символов...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"><p class=\"mt-1 text-[11px] text-admin-content-subtle\">Пароль должен содержать не менее 8 знаков</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Подтверждение нового пароля</label> <input type=\"password\" name=\"confirm_password\" required minlength=\"8\" placeholder=\"Повторите новый пароль...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"></div><div class=\"pt-2\"><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Обновить пароль</span></button></div></form></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</div><form hx-post=\"/client/security/password\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текущий пароль</label> <input type=\"password\" name=\"current_password\" required placeholder=\"Введите текущий пароль...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Новый пароль</label> <input type=\"password\" name=\"new_password\" required minlength=\"8\" placeholder=\"Минимум 8 символов...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"><p class=\"mt-1 text-2xs text-admin-content-subtle\">Пароль должен содержать не менее 8 знаков</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Подтверждение нового пароля</label> <input type=\"password\" name=\"confirm_password\" required minlength=\"8\" placeholder=\"Повторите новый пароль...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm\"></div><div class=\"pt-2\"><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Обновить пароль</span></button></div></form></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -161,6 +161,9 @@ func (s *Server) HandleAdminUploadMedia(w http.ResponseWriter, r *http.Request) 
 		defer file.Close()
 		if _, err := s.Media.SaveUpload(file, header); err != nil {
 			slog.Warn("failed to upload media file", "error", err)
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось загрузить файл","tone":"error"}}`)
+		} else {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Файл загружен","tone":"success"}}`)
 		}
 	}
 

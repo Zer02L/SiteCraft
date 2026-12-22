@@ -55,14 +55,14 @@ func ClientServiceForm(service models.ServiceItem, isNew bool) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</h2><p class=\"text-xs text-admin-content-muted mt-0.5\">Заполните данные для отображения в блоке услуг и каталоге сайта</p></div><button type=\"button\" hx-get=\"/admin/tab/services\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"self-start sm:self-auto text-xs text-admin-content-muted hover:text-admin-content px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-hover transition-colors cursor-pointer flex items-center gap-1.5\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 19l-7-7m0 0l7-7m-7 7h18\"></path></svg> <span>Назад к списку</span></button></div><form hx-post=\"/admin/services/save\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-5 bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><input type=\"hidden\" name=\"id\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</h2><p class=\"text-xs text-admin-content-muted mt-0.5\">Заполните данные для отображения в блоке услуг и каталоге сайта</p></div><button type=\"button\" hx-get=\"/admin/tab/services\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"self-start sm:self-auto text-xs text-admin-content-muted hover:text-admin-content px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-hover transition-colors cursor-pointer flex items-center gap-1.5\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 19l-7-7m0 0l7-7m-7 7h18\"></path></svg> <span>Назад к списку</span></button></div><form data-dirty-guard hx-post=\"/admin/services/save\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-5 bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><input type=\"hidden\" name=\"id\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(service.ID).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 41, Col: 52}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 42, Col: 52}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -75,7 +75,7 @@ func ClientServiceForm(service models.ServiceItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(service.Title).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 51, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 52, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -88,39 +88,39 @@ func ClientServiceForm(service models.ServiceItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(service.Price).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 67, Col: 27}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 68, Col: 27}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"от 2 500 ₽, 1 900 ₽/мес, Бесплатно...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Произвольный текстовый формат или точная сумма с валютой</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Порядок вывода (сортировка)</label> <input type=\"number\" name=\"order\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"от 2 500 ₽, 1 900 ₽/мес, Бесплатно...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Произвольный текстовый формат или точная сумма с валютой</p></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Порядок вывода (сортировка)</label> <input type=\"number\" name=\"order\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("%d", service.Order)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 81, Col: 46}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 82, Col: 46}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" min=\"0\" step=\"1\" placeholder=\"1\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">Меньшее число выводится выше в списке</p></div></div><!-- Складской учет и доступность --><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Остаток на складе (шт.)</label> <input type=\"number\" name=\"stock_count\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" min=\"0\" step=\"1\" placeholder=\"1\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums\"><p class=\"text-2xs text-admin-content-subtle mt-1\">Меньшее число выводится выше в списке</p></div></div><!-- Складской учет и доступность --><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Остаток на складе (шт.)</label> <input type=\"number\" name=\"stock_count\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("%d", service.StockCount)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 100, Col: 51}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 101, Col: 51}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" placeholder=\"-1\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums\"><p class=\"text-[11px] text-admin-content-subtle mt-1\">-1 для неограниченного запаса, 0 при отсутствии</p></div><div class=\"flex flex-col justify-end space-y-2.5 pb-1\"><label class=\"flex items-center gap-2.5 cursor-pointer\"><input type=\"checkbox\" name=\"is_preorder\" value=\"true\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" placeholder=\"-1\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums\"><p class=\"text-2xs text-admin-content-subtle mt-1\">-1 для неограниченного запаса, 0 при отсутствии</p></div><div class=\"flex flex-col justify-end space-y-2.5 pb-1\"><label class=\"flex items-center gap-2.5 cursor-pointer\"><input type=\"checkbox\" name=\"is_preorder\" value=\"true\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -147,7 +147,7 @@ func ClientServiceForm(service models.ServiceItem, isNew bool) templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(service.Description)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 142, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_service_form.templ`, Line: 143, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {

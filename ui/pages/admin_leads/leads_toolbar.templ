@@ -49,7 +49,7 @@ templ LeadsToolbar(leads []models.Lead, newCount int, inProgressCount int, doneC
 		>
 			<div class="text-xs font-medium text-admin-content-muted">Всего заявок</div>
 			<div class="text-2xl font-mono tabular-nums font-semibold text-admin-content mt-1">{ fmt.Sprintf("%d", len(leads)) }</div>
-			<div class="text-[11px] text-admin-content-subtle mt-0.5">Показать все</div>
+			<div class="text-2xs text-admin-content-subtle mt-0.5">Показать все</div>
 		</button>
 
 		<button
@@ -65,7 +65,7 @@ templ LeadsToolbar(leads []models.Lead, newCount int, inProgressCount int, doneC
 				}
 			</div>
 			<div class="text-2xl font-mono tabular-nums font-semibold text-admin-accent mt-1">{ fmt.Sprintf("%d", newCount) }</div>
-			<div class="text-[11px] text-admin-content-subtle mt-0.5">Требуют ответа</div>
+			<div class="text-2xs text-admin-content-subtle mt-0.5">Требуют ответа</div>
 		</button>
 
 		<button
@@ -76,7 +76,7 @@ templ LeadsToolbar(leads []models.Lead, newCount int, inProgressCount int, doneC
 		>
 			<div class="text-xs font-medium text-admin-warning">В обработке</div>
 			<div class="text-2xl font-mono tabular-nums font-semibold text-admin-warning mt-1">{ fmt.Sprintf("%d", inProgressCount) }</div>
-			<div class="text-[11px] text-admin-content-subtle mt-0.5">В работе у менеджера</div>
+			<div class="text-2xs text-admin-content-subtle mt-0.5">В работе у менеджера</div>
 		</button>
 
 		<button
@@ -87,7 +87,7 @@ templ LeadsToolbar(leads []models.Lead, newCount int, inProgressCount int, doneC
 		>
 			<div class="text-xs font-medium text-admin-success">Выполнены</div>
 			<div class="text-2xl font-mono tabular-nums font-semibold text-admin-success mt-1">{ fmt.Sprintf("%d", doneCount) }</div>
-			<div class="text-[11px] text-admin-content-subtle mt-0.5">Успешно закрыты</div>
+			<div class="text-2xs text-admin-content-subtle mt-0.5">Успешно закрыты</div>
 		</button>
 	</div>
 

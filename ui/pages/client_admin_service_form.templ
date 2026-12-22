@@ -33,6 +33,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 		</div>
 
 		<form
+			data-dirty-guard
 			hx-post="/admin/services/save"
 			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
@@ -68,7 +69,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 						placeholder="от 2 500 ₽, 1 900 ₽/мес, Бесплатно..."
 						class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm"
 					/>
-					<p class="text-[11px] text-admin-content-subtle mt-1">Произвольный текстовый формат или точная сумма с валютой</p>
+					<p class="text-2xs text-admin-content-subtle mt-1">Произвольный текстовый формат или точная сумма с валютой</p>
 				</div>
 
 				<div>
@@ -84,7 +85,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 						placeholder="1"
 						class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums"
 					/>
-					<p class="text-[11px] text-admin-content-subtle mt-1">Меньшее число выводится выше в списке</p>
+					<p class="text-2xs text-admin-content-subtle mt-1">Меньшее число выводится выше в списке</p>
 				</div>
 			</div>
 
@@ -101,7 +102,7 @@ templ ClientServiceForm(service models.ServiceItem, isNew bool) {
 						placeholder="-1"
 						class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition text-sm tabular-nums"
 					/>
-					<p class="text-[11px] text-admin-content-subtle mt-1">-1 для неограниченного запаса, 0 при отсутствии</p>
+					<p class="text-2xs text-admin-content-subtle mt-1">-1 для неограниченного запаса, 0 при отсутствии</p>
 				</div>
 
 				<div class="flex flex-col justify-end space-y-2.5 pb-1">

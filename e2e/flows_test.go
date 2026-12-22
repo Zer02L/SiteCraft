@@ -469,6 +469,12 @@ func TestE2EFunctionalFlows(t *testing.T) {
 		if err != nil || !clickedTrash {
 			t.Fatalf("failed to click trash button (clicked=%v, err=%v)", clickedTrash, err)
 		}
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.WaitVisible(chromedp.CSS("#admin-confirm-dialog[open]")),
+			chromedp.Click(chromedp.CSS("#admin-confirm-dialog [data-confirm-ok]")),
+		); err != nil {
+			t.Fatalf("failed to confirm article trash in custom dialog: %v", err)
+		}
 
 		if err := evalBoolWithRetry(sess.Ctx, fmt.Sprintf(`!document.body.innerText.includes('/blog/%s')`, articleSlug), 6*time.Second); err != nil {
 			t.Fatalf("trashed article still listed in active articles: %v", err)
@@ -532,6 +538,12 @@ func TestE2EFunctionalFlows(t *testing.T) {
 		})()`))
 		if err != nil || !deleted {
 			t.Fatalf("failed to trigger delete block (deleted=%v, err=%v)", deleted, err)
+		}
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.WaitVisible(chromedp.CSS("#admin-confirm-dialog[open]")),
+			chromedp.Click(chromedp.CSS("#admin-confirm-dialog [data-confirm-ok]")),
+		); err != nil {
+			t.Fatalf("failed to confirm block delete in custom dialog: %v", err)
 		}
 
 		if err := evalBoolWithRetry(sess.Ctx, `document.getElementById('blocks-sortable-list') && !document.getElementById('blocks-sortable-list').innerText.includes('E2E Галерея Секция')`, 6*time.Second); err != nil {

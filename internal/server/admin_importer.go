@@ -109,6 +109,7 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 	}()
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Импорт запущен","tone":"info"}}`)
 	_ = pages.ImporterSSEContainer(jobID).Render(r.Context(), w)
 }
 
@@ -177,6 +178,9 @@ func (s *Server) HandleAdminCreateRedirect(w http.ResponseWriter, r *http.Reques
 		})
 		if err != nil {
 			slog.Error("failed to create redirect", "error", err)
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось создать редирект","tone":"error"}}`)
+		} else {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Редирект добавлен","tone":"success"}}`)
 		}
 	}
 
@@ -190,7 +194,12 @@ func (s *Server) HandleAdminDeleteRedirect(w http.ResponseWriter, r *http.Reques
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
 	if id != "" {
-		_ = s.Repo.DeleteRedirect(ctx, id)
+		if err := s.Repo.DeleteRedirect(ctx, id); err != nil {
+			slog.Error("failed to delete redirect", "id", id, "error", err)
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось удалить редирект","tone":"error"}}`)
+		} else {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Редирект удалён","tone":"success"}}`)
+		}
 	}
 	w.WriteHeader(http.StatusOK)
 }

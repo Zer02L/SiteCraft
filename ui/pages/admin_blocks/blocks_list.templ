@@ -110,7 +110,7 @@ templ BlocksList(blocks []models.PageBlock) {
 								</svg>
 							</button>
 
-							<div data-block-index class="w-5 h-5 shrink-0 rounded-md bg-admin-surface-muted text-admin-content-muted text-[11px] font-mono tabular-nums font-semibold flex items-center justify-center select-none border border-admin-border">
+							<div data-block-index class="w-5 h-5 shrink-0 rounded-md bg-admin-surface-muted text-admin-content-muted text-2xs font-mono tabular-nums font-semibold flex items-center justify-center select-none border border-admin-border">
 								{ fmt.Sprintf("%d", idx+1) }
 							</div>
 
@@ -121,7 +121,7 @@ templ BlocksList(blocks []models.PageBlock) {
 
 								<div class="flex items-center gap-1.5 mt-1 flex-wrap">
 									<span
-										class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] text-admin-content-muted bg-admin-surface-muted border border-admin-border"
+										class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs text-admin-content-muted bg-admin-surface-muted border border-admin-border"
 										title={ "Код блока: " + b.Type }
 									>
 										@BlockTypeIcon(b.Type)
@@ -129,7 +129,7 @@ templ BlocksList(blocks []models.PageBlock) {
 									</span>
 
 									if variantStr != "" {
-										<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono text-admin-content-subtle bg-admin-surface-muted border border-admin-border">
+										<span class="px-1.5 py-0.5 rounded-md text-2xs font-mono text-admin-content-subtle bg-admin-surface-muted border border-admin-border">
 											{ variantStr }
 										</span>
 									}

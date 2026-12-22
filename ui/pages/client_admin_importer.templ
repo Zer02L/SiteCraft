@@ -84,7 +84,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 							<div class="text-xs text-admin-content font-medium">
 								Нажмите для выбора файла или перетащите его сюда
 							</div>
-							<div class="text-[11px] text-admin-content-muted">
+							<div class="text-2xs text-admin-content-muted">
 								Поддерживаются файлы export.xml любого размера (потоковый парсер)
 							</div>
 						</div>
@@ -96,7 +96,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 						<input type="checkbox" name="create_redirects" value="1" checked class="mt-0.5 w-4 h-4 rounded text-admin-accent focus-visible:ring-admin-border-focus"/>
 						<div class="text-xs text-admin-content">
 							<span class="font-semibold block">301-редиректы</span>
-							<span class="text-admin-content-muted text-[11px]">Автоматически сохранить старые ссылки</span>
+							<span class="text-admin-content-muted text-2xs">Автоматически сохранить старые ссылки</span>
 						</div>
 					</label>
 
@@ -104,7 +104,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 						<input type="checkbox" name="import_posts" value="1" checked class="mt-0.5 w-4 h-4 rounded text-admin-accent focus-visible:ring-admin-border-focus"/>
 						<div class="text-xs text-admin-content">
 							<span class="font-semibold block">Статьи блога</span>
-							<span class="text-admin-content-muted text-[11px]">Импортировать записи в раздел Блог</span>
+							<span class="text-admin-content-muted text-2xs">Импортировать записи в раздел Блог</span>
 						</div>
 					</label>
 
@@ -112,7 +112,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 						<input type="checkbox" name="import_pages" value="1" checked class="mt-0.5 w-4 h-4 rounded text-admin-accent focus-visible:ring-admin-border-focus"/>
 						<div class="text-xs text-admin-content">
 							<span class="font-semibold block">Страницы</span>
-							<span class="text-admin-content-muted text-[11px]">Импортировать статичные страницы</span>
+							<span class="text-admin-content-muted text-2xs">Импортировать статичные страницы</span>
 						</div>
 					</label>
 
@@ -120,7 +120,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 						<input type="checkbox" name="clean_shortcodes" value="1" checked class="mt-0.5 w-4 h-4 rounded text-admin-accent focus-visible:ring-admin-border-focus"/>
 						<div class="text-xs text-admin-content">
 							<span class="font-semibold block">Очистка шорткодов</span>
-							<span class="text-admin-content-muted text-[11px]">Удалить [gallery], конвертировать [caption]</span>
+							<span class="text-admin-content-muted text-2xs">Удалить [gallery], конвертировать [caption]</span>
 						</div>
 					</label>
 
@@ -128,7 +128,7 @@ templ ClientImporterTab(redirects []models.RedirectRule, activeJobID string) {
 						<input type="checkbox" name="sanitize_html" value="1" checked class="mt-0.5 w-4 h-4 rounded text-admin-accent focus-visible:ring-admin-border-focus"/>
 						<div class="text-xs text-admin-content">
 							<span class="font-semibold block">Санитизация верстки</span>
-							<span class="text-admin-content-muted text-[11px]">Очистка мусорных тегов bluemonday</span>
+							<span class="text-admin-content-muted text-2xs">Очистка мусорных тегов bluemonday</span>
 						</div>
 					</label>
 				</div>
@@ -306,15 +306,15 @@ templ ImporterProgressFragment(p models.RedirectRule, currentItem string, percen
 
 		<div class="grid grid-cols-3 gap-2 pt-1 text-center font-mono text-xs tabular-nums">
 			<div class="p-2 rounded-lg bg-admin-surface border border-admin-border">
-				<div class="text-[11px] text-admin-content-subtle">Статей</div>
+				<div class="text-2xs text-admin-content-subtle">Статей</div>
 				<div class="font-semibold text-admin-content">{ fmt.Sprintf("%d", posts) }</div>
 			</div>
 			<div class="p-2 rounded-lg bg-admin-surface border border-admin-border">
-				<div class="text-[11px] text-admin-content-subtle">Страниц</div>
+				<div class="text-2xs text-admin-content-subtle">Страниц</div>
 				<div class="font-semibold text-admin-content">{ fmt.Sprintf("%d", pages) }</div>
 			</div>
 			<div class="p-2 rounded-lg bg-admin-surface border border-admin-border">
-				<div class="text-[11px] text-admin-content-subtle">301-Редиректов</div>
+				<div class="text-2xs text-admin-content-subtle">301-Редиректов</div>
 				<div class="font-semibold text-admin-accent">{ fmt.Sprintf("%d", redirects) }</div>
 			</div>
 		</div>
@@ -329,7 +329,7 @@ templ ImporterProgressFragment(p models.RedirectRule, currentItem string, percen
 			<div class="p-3 rounded-lg bg-admin-danger-muted border border-admin-danger-border text-admin-danger text-xs space-y-1">
 				<div class="font-semibold">Предупреждения:</div>
 				for _, errStr := range errors {
-					<div class="text-[11px] font-mono">{ errStr }</div>
+					<div class="text-2xs font-mono">{ errStr }</div>
 				}
 			</div>
 		}
@@ -422,7 +422,7 @@ templ RedirectRow(rule models.RedirectRule) {
 			</span>
 		</td>
 		<td class="px-4 py-3 whitespace-nowrap">
-			<span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium border bg-admin-success-muted text-admin-success border-admin-success-border">
+			<span class="px-2 py-0.5 rounded-full text-2xs font-mono font-medium border bg-admin-success-muted text-admin-success border-admin-success-border">
 				{ fmt.Sprintf("%d", rule.StatusCode) }
 			</span>
 		</td>

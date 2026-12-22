@@ -53,7 +53,7 @@ func ClientReviewsTab(reviews []models.ReviewItem) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"><div><label for=\"review-reply-textarea\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текст официального ответа</label> <textarea id=\"review-reply-textarea\" name=\"reply\" x-model=\"replyText\" rows=\"4\" required placeholder=\"Здравствуйте! Благодарим за ваш отзыв...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-sm text-admin-content placeholder:text-admin-content-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus resize-y\"></textarea><p class=\"text-[11px] text-admin-content-subtle mt-1\">Ответ отображается под отзывом клиента на сайте и в карточке заказа.</p></div><div class=\"flex items-center justify-end gap-2 pt-2 border-t border-admin-border\"><button type=\"button\" @click=\"closeReply()\" class=\"px-3.5 py-2 rounded-lg border border-admin-border text-xs font-medium text-admin-content-muted hover:bg-admin-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\">Отмена</button> <button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\">Сохранить и отправить</button></div></form></dialog></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"><div><label for=\"review-reply-textarea\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текст официального ответа</label> <textarea id=\"review-reply-textarea\" name=\"reply\" x-model=\"replyText\" rows=\"4\" required placeholder=\"Здравствуйте! Благодарим за ваш отзыв...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-sm text-admin-content placeholder:text-admin-content-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus resize-y\"></textarea><p class=\"text-2xs text-admin-content-subtle mt-1\">Ответ отображается под отзывом клиента на сайте и в карточке заказа.</p></div><div class=\"flex items-center justify-end gap-2 pt-2 border-t border-admin-border\"><button type=\"button\" @click=\"closeReply()\" class=\"px-3.5 py-2 rounded-lg border border-admin-border text-xs font-medium text-admin-content-muted hover:bg-admin-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\">Отмена</button> <button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\">Сохранить и отправить</button></div></form></dialog></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -251,7 +251,7 @@ func ReviewsTabContent(reviews []models.ReviewItem) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if rev.City != "" || dateLabel != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<div class=\"text-[11px] text-admin-content-muted mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<div class=\"text-2xs text-admin-content-muted mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -281,14 +281,14 @@ func ReviewsTabContent(reviews []models.ReviewItem) templ.Component {
 						}
 					}
 					if dateLabel != "" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<time class=\"font-mono text-[11px] text-admin-content-subtle tabular-nums\" title=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<time class=\"font-mono text-2xs text-admin-content-subtle tabular-nums\" title=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var15 string
 						templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(rev.CreatedAt).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_reviews.templ`, Line: 242, Col: 109}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_reviews.templ`, Line: 242, Col: 106}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 						if templ_7745c5c3_Err != nil {
@@ -301,7 +301,7 @@ func ReviewsTabContent(reviews []models.ReviewItem) templ.Component {
 						var templ_7745c5c3_Var16 string
 						templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dateLabel)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_reviews.templ`, Line: 242, Col: 123}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_reviews.templ`, Line: 242, Col: 120}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 						if templ_7745c5c3_Err != nil {
@@ -399,7 +399,7 @@ func ReviewsTabContent(reviews []models.ReviewItem) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					if rev.ServiceTitle != "" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-surface-muted text-admin-content border border-admin-border\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-surface-muted text-admin-content border border-admin-border\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -418,7 +418,7 @@ func ReviewsTabContent(reviews []models.ReviewItem) templ.Component {
 						}
 					}
 					if orderRef != "" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono bg-admin-surface-muted text-admin-content-muted border border-admin-border\">Заказ #")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-mono bg-admin-surface-muted text-admin-content-muted border border-admin-border\">Заказ #")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

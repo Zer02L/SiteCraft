@@ -12,6 +12,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 		</div>
 
 		<form
+			data-dirty-guard
 			x-data="{ dirty: false }"
 			@input="dirty = true"
 			@change="dirty = true"
@@ -45,7 +46,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="Моя Компания"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Обязательное поле (от 2 до 100 символов)</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Обязательное поле (от 2 до 100 символов)</p>
 						</div>
 
 						<div>
@@ -58,7 +59,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="Например: Надежная защита ваших интересов"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Краткое описание деятельности (до 150 символов)</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Краткое описание деятельности (до 150 символов)</p>
 						</div>
 
 						<div>
@@ -77,7 +78,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								title="Формат номера: +7 (999) 999-99-99"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Формат: +7 (XXX) XXX-XX-XX</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Формат: +7 (XXX) XXX-XX-XX</p>
 						</div>
 
 						<div>
@@ -93,7 +94,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								title="Формат номера: +7 (999) 999-99-99 или оставьте пустым"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Необязательно, формат +7 (XXX) XXX-XX-XX</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Необязательно, формат +7 (XXX) XXX-XX-XX</p>
 						</div>
 
 						<div>
@@ -109,7 +110,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								title="Формат номера WhatsApp: +7 (999) 999-99-99 или оставьте пустым"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Для прямой ссылки wa.me</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Для прямой ссылки wa.me</p>
 						</div>
 
 						<div>
@@ -124,7 +125,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								title="Юзернейм Telegram (@username или t.me/username)"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Формат: &#64;username или t.me/username</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Формат: &#64;username или t.me/username</p>
 						</div>
 					</div>
 				</div>
@@ -155,7 +156,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="г. Москва, ул. Ленина, д. 10"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Обязательное поле для отображения на сайте и картах</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Обязательное поле для отображения на сайте и картах</p>
 						</div>
 
 						<div class="sm:col-span-2">
@@ -168,7 +169,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="Офис 302, 3 этаж, БЦ Плаза"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Дополнительные ориентиры для клиентов</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Дополнительные ориентиры для клиентов</p>
 						</div>
 
 						<div>
@@ -181,7 +182,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="Пн-Пт: 09:00 - 18:00"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Рабочие часы в будние дни</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Рабочие часы в будние дни</p>
 						</div>
 
 						<div>
@@ -194,7 +195,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								placeholder="Сб, Вс"
 								class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm placeholder:text-admin-content-subtle transition-colors"
 							/>
-							<p class="text-[11px] text-admin-content-subtle mt-1">Дни отдыха или праздники</p>
+							<p class="text-2xs text-admin-content-subtle mt-1">Дни отдыха или праздники</p>
 						</div>
 					</div>
 				</div>
@@ -271,7 +272,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 								/>
 								<span>
 									<span class="block text-xs font-medium text-admin-content">Показывать баннер согласия с Cookies и 152-ФЗ</span>
-									<span class="block text-[11px] text-admin-content-subtle mt-0.5">Необходимо для соблюдения 152-ФЗ и закрытия пункта чек-листа готовности.</span>
+									<span class="block text-2xs text-admin-content-subtle mt-0.5">Необходимо для соблюдения 152-ФЗ и закрытия пункта чек-листа готовности.</span>
 								</span>
 							</label>
 						</div>
@@ -282,7 +283,7 @@ templ ClientContactsTab(content models.SiteContent, settings models.SiteSettings
 			<!-- Sticky Save Bar -->
 			<div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated">
 				<div class="flex items-center gap-3 min-h-6">
-					<span x-show="dirty" x-cloak class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border">
+					<span x-show="dirty" x-cloak class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border">
 						Есть несохранённые изменения
 					</span>
 				</div>
@@ -358,7 +359,7 @@ templ ClientSecurityTab(msg string, errMsg string) {
 						placeholder="Минимум 8 символов..."
 						class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle transition-colors text-sm"
 					/>
-					<p class="mt-1 text-[11px] text-admin-content-subtle">Пароль должен содержать не менее 8 знаков</p>
+					<p class="mt-1 text-2xs text-admin-content-subtle">Пароль должен содержать не менее 8 знаков</p>
 				</div>
 
 				<div>

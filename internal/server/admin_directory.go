@@ -122,6 +122,9 @@ func (s *Server) HandleAdminToggleVacancy(w http.ResponseWriter, r *http.Request
 	id := chi.URLParam(r, "id")
 	if err := s.Queries.ToggleVacancyActive(r.Context(), id); err != nil {
 		slog.Error("failed to toggle vacancy", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус вакансии","tone":"error"}}`)
+	} else {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус вакансии обновлён","tone":"success"}}`)
 	}
 	s.publishSiteMutated(r.Context(), "vacancies")
 	s.HandleAdminTabCareers(w, r)
@@ -214,6 +217,9 @@ func (s *Server) HandleAdminToggleResource(w http.ResponseWriter, r *http.Reques
 	id := chi.URLParam(r, "id")
 	if err := s.Queries.ToggleResourceActive(r.Context(), id); err != nil {
 		slog.Error("failed to toggle resource", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус специалиста","tone":"error"}}`)
+	} else {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус специалиста обновлён","tone":"success"}}`)
 	}
 	s.HandleAdminListResources(w, r)
 }
@@ -329,6 +335,9 @@ func (s *Server) HandleAdminToggleBranch(w http.ResponseWriter, r *http.Request)
 	id := chi.URLParam(r, "id")
 	if err := s.Queries.ToggleBranchActive(r.Context(), id); err != nil {
 		slog.Error("failed to toggle branch", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус филиала","tone":"error"}}`)
+	} else {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус филиала обновлён","tone":"success"}}`)
 	}
 	s.HandleAdminListBranches(w, r)
 }

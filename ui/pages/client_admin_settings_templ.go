@@ -53,14 +53,14 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form x-data=\"{ dirty: false }\" @input=\"dirty = true\" @change=\"dirty = true\" hx-post=\"/admin/settings\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-6\"><!-- 1. Бренд и визуальный стиль --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Бренд и визуальный стиль</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Название сайта, палитра темы, шрифтовая пара и характер скруглений витрины.</p></div><div class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Название сайта / Компании</label> <input type=\"text\" name=\"site_name\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form data-dirty-guard x-data=\"{ dirty: false }\" @input=\"dirty = true\" @change=\"dirty = true\" hx-post=\"/admin/settings\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML\" class=\"space-y-6\"><!-- 1. Бренд и визуальный стиль --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Бренд и визуальный стиль</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Название сайта, палитра темы, шрифтовая пара и характер скруглений витрины.</p></div><div class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Название сайта / Компании</label> <input type=\"text\" name=\"site_name\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.SiteName).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 46, Col: 69}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 47, Col: 69}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.Tagline).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 50, Col: 66}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 51, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -266,7 +266,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.PrimaryColor).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 93, Col: 78}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 94, Col: 78}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
@@ -279,7 +279,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.PrimaryColor).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 94, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 95, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.AccentColor).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 100, Col: 76}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 101, Col: 76}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
@@ -305,7 +305,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.AccentColor).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 101, Col: 57}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 102, Col: 57}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 		if templ_7745c5c3_Err != nil {
@@ -318,7 +318,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.YandexMetrikaID).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 132, Col: 83}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 133, Col: 83}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
@@ -331,7 +331,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.WebhookURL).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 136, Col: 72}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 137, Col: 72}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 		if templ_7745c5c3_Err != nil {
@@ -359,7 +359,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.TelegramChatID).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 148, Col: 81}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 149, Col: 81}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var11)
 		if templ_7745c5c3_Err != nil {
@@ -392,7 +392,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.PaymentShopID).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 182, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 183, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 		if templ_7745c5c3_Err != nil {
@@ -420,13 +420,13 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(settings.CommerceConfig)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 195, Col: 383}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 196, Col: 383}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</textarea><p class=\"text-[11px] text-admin-content-muted mt-1\">Оставьте пустым для стандартных тарифов (город 300 ₽ от 2500 ₽ бесплатно, пригород 650 ₽, регион 1200 ₽).</p></div></div></div></div><!-- 4. Антиспам (Cloudflare Turnstile) --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Антиспам (Turnstile)</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Защита публичных форм через Cloudflare Turnstile в дополнение к honeypot и rate limiting.</p></div><div class=\"space-y-4\"><div><input type=\"hidden\" name=\"enable_turnstile\" value=\"0\"> <label class=\"inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-admin-content\"><input type=\"checkbox\" name=\"enable_turnstile\" value=\"1\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</textarea><p class=\"text-2xs text-admin-content-muted mt-1\">Оставьте пустым для стандартных тарифов (город 300 ₽ от 2500 ₽ бесплатно, пригород 650 ₽, регион 1200 ₽).</p></div></div></div></div><!-- 4. Антиспам (Cloudflare Turnstile) --><div class=\"bg-admin-surface border border-admin-border rounded-xl p-5 sm:p-6\"><div class=\"grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6\"><div><h3 class=\"text-sm font-semibold text-admin-content\">Антиспам (Turnstile)</h3><p class=\"text-xs text-admin-content-muted mt-1 leading-relaxed\">Защита публичных форм через Cloudflare Turnstile в дополнение к honeypot и rate limiting.</p></div><div class=\"space-y-4\"><div><input type=\"hidden\" name=\"enable_turnstile\" value=\"0\"> <label class=\"inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-admin-content\"><input type=\"checkbox\" name=\"enable_turnstile\" value=\"1\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -443,7 +443,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.TurnstileSiteKey).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 221, Col: 86}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 222, Col: 86}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var14)
 		if templ_7745c5c3_Err != nil {
@@ -611,7 +611,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var15 string
 		templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(content.Phone1).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 349, Col: 62}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 350, Col: 62}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 		if templ_7745c5c3_Err != nil {
@@ -624,7 +624,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.ContactEmail).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 353, Col: 77}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 354, Col: 77}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var16)
 		if templ_7745c5c3_Err != nil {
@@ -637,7 +637,7 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.LegalEntity).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 357, Col: 74}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 358, Col: 74}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17)
 		if templ_7745c5c3_Err != nil {
@@ -650,13 +650,13 @@ func AdminSettingsTab(settings models.SiteSettings, content models.SiteContent, 
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.INN).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 361, Col: 57}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 362, Col: 57}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "\" placeholder=\"7701234567\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums\"></div></div></div></div><!-- Sticky Save Bar --><div class=\"sticky bottom-4 z-10 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated\"><div class=\"text-xs text-admin-content-muted\"><span x-show=\"dirty\" x-cloak class=\"inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Есть несохранённые изменения</span></div><button type=\"submit\" class=\"px-5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Сохранить настройки</span></button></div></form><div id=\"notification-logs-panel\" hx-get=\"/admin/notifications/logs\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-4 text-xs text-admin-content-muted\">Загрузка журнала доставки уведомлений...</div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "\" placeholder=\"7701234567\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono tabular-nums\"></div></div></div></div><!-- Sticky Save Bar --><div class=\"sticky bottom-4 z-10 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-admin-border bg-admin-surface-elevated\"><div class=\"text-xs text-admin-content-muted\"><span x-show=\"dirty\" x-cloak class=\"inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Есть несохранённые изменения</span></div><button type=\"submit\" class=\"px-5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition active:scale-[0.99] flex items-center gap-1.5 cursor-pointer\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> <span>Сохранить настройки</span></button></div></form><div id=\"notification-logs-panel\" hx-get=\"/admin/notifications/logs\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-4 text-xs text-admin-content-muted\">Загрузка журнала доставки уведомлений...</div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -703,7 +703,7 @@ func AdminNotificationLogsPanel(logs []models.NotificationLog) templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(entry.CreatedAt)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 427, Col: 102}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 428, Col: 102}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -716,7 +716,7 @@ func AdminNotificationLogsPanel(logs []models.NotificationLog) templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(entry.Channel)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 428, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 429, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -727,12 +727,12 @@ func AdminNotificationLogsPanel(logs []models.NotificationLog) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if entry.Status == "ok" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">OK</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">OK</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border\">Ошибка</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border\">Ошибка</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -745,7 +745,7 @@ func AdminNotificationLogsPanel(logs []models.NotificationLog) templ.Component {
 					var templ_7745c5c3_Var22 string
 					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(entry.ErrorMessage)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 438, Col: 30}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 439, Col: 30}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 					if templ_7745c5c3_Err != nil {
@@ -769,7 +769,7 @@ func AdminNotificationLogsPanel(logs []models.NotificationLog) templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/admin/notifications/" + entry.ID + "/retry").Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 447, Col: 66}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_settings.templ`, Line: 448, Col: 66}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var23)
 					if templ_7745c5c3_Err != nil {

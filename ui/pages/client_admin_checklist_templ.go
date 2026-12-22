@@ -173,12 +173,12 @@ func SetupChecklistWidget(result checker.ChecklistResult) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if result.IsReady {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<span class=\"px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">Готов к запуску</span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<span class=\"px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">Готов к запуску</span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<span class=\"px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Требуется настройка</span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<span class=\"px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Требуется настройка</span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -339,7 +339,7 @@ func SetupChecklistWidget(result checker.ChecklistResult) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				} else if item.IsCritical {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<span class=\"inline-flex items-center justify-center w-5 h-5 rounded-full bg-admin-warning-muted text-admin-warning border border-admin-warning-border shrink-0 text-[11px] font-mono font-bold mt-0.5\">!</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<span class=\"inline-flex items-center justify-center w-5 h-5 rounded-full bg-admin-warning-muted text-admin-warning border border-admin-warning-border shrink-0 text-2xs font-mono font-bold mt-0.5\">!</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -407,12 +407,12 @@ func SetupChecklistWidget(result checker.ChecklistResult) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if item.IsCritical && !item.IsCompleted {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<span class=\"px-1.5 py-0.5 rounded text-[10px] font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Важно</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<span class=\"px-1.5 py-0.5 rounded text-2xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border\">Важно</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><p class=\"text-[11px] text-admin-content-muted mt-0.5 leading-snug\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><p class=\"text-2xs text-admin-content-muted mt-0.5 leading-snug\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -461,7 +461,7 @@ func SetupChecklistWidget(result checker.ChecklistResult) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<span class=\"text-[11px] font-medium text-admin-success flex items-center gap-1\"><svg class=\"w-3 h-3\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> Готово</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<span class=\"text-2xs font-medium text-admin-success flex items-center gap-1\"><svg class=\"w-3 h-3\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 13l4 4L19 7\"></path></svg> Готово</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

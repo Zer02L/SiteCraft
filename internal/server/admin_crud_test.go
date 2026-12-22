@@ -325,3 +325,48 @@ func TestAdminBlocksReorder(t *testing.T) {
 		}
 	}
 }
+
+func TestAdminServicesAndArticlesEmitToast(t *testing.T) {
+	srv, sqlDB := setupTestServer(t)
+	defer func() { _ = sqlDB.Close() }()
+	settings, _ := srv.Repo.GetSiteSettings(context.Background())
+	settings.EnableBlog = true
+	if err := srv.Repo.UpsertSiteSettings(context.Background(), settings); err != nil {
+		t.Fatalf("UpsertSiteSettings: %v", err)
+	}
+	adminCtx, csrfCookie, csrfToken := newAdminSessionAndCSRF(t, srv)
+
+	svcForm := url.Values{
+		"title":  {"Тост-услуга"},
+		"price":  {"1000"},
+		"active": {"on"},
+	}
+	svcReq := httptest.NewRequest(http.MethodPost, "/admin/services/save", strings.NewReader(svcForm.Encode()))
+	svcReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(svcReq, csrfCookie, csrfToken)
+	svcRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(svcRR, svcReq.WithContext(adminCtx))
+	if svcRR.Code != http.StatusOK {
+		t.Fatalf("save service status = %d: %s", svcRR.Code, svcRR.Body.String())
+	}
+	if toast := svcRR.Header().Get("HX-Trigger-After-Settle"); !strings.Contains(toast, `"admin-toast"`) {
+		t.Errorf("expected admin-toast on service save, got %q", toast)
+	}
+
+	artForm := url.Values{
+		"title":   {"Тост-статья"},
+		"slug":    {"toast-article"},
+		"content": {"<p>Текст</p>"},
+	}
+	artReq := httptest.NewRequest(http.MethodPost, "/admin/articles/save", strings.NewReader(artForm.Encode()))
+	artReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	attachCSRF(artReq, csrfCookie, csrfToken)
+	artRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(artRR, artReq.WithContext(adminCtx))
+	if artRR.Code != http.StatusOK {
+		t.Fatalf("save article status = %d: %s", artRR.Code, artRR.Body.String())
+	}
+	if toast := artRR.Header().Get("HX-Trigger-After-Settle"); !strings.Contains(toast, `"admin-toast"`) {
+		t.Errorf("expected admin-toast on article save, got %q", toast)
+	}
+}

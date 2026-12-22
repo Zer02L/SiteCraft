@@ -551,14 +551,14 @@ func ClientServicesTab(services []models.ServiceItem, trashServices []models.Ser
 					}
 				}
 				if isTrashView && s.DeletedAt != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<div class=\"text-[11px] text-admin-danger mt-1 font-mono tabular-nums\" title=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<div class=\"text-2xs text-admin-danger mt-1 font-mono tabular-nums\" title=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var26 string
 					templ_7745c5c3_Var26, templ_7745c5c3_Err = templruntime.NewAttributeExpression(s.DeletedAt).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_services.templ`, Line: 231, Col: 100}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_services.templ`, Line: 231, Col: 97}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var26)
 					if templ_7745c5c3_Err != nil {
@@ -571,7 +571,7 @@ func ClientServicesTab(services []models.ServiceItem, trashServices []models.Ser
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(formatReviewDate(s.DeletedAt))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_services.templ`, Line: 231, Col: 150}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_services.templ`, Line: 231, Col: 147}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -653,7 +653,7 @@ func ClientServicesTab(services []models.ServiceItem, trashServices []models.Ser
 					}
 				}
 				if s.StockCount > 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border font-mono tabular-nums\">Остаток: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border font-mono tabular-nums\">Остаток: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -671,17 +671,17 @@ func ClientServicesTab(services []models.ServiceItem, trashServices []models.Ser
 						return templ_7745c5c3_Err
 					}
 				} else if s.StockCount == 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border font-mono tabular-nums\">Нет в наличии</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-danger-muted text-admin-danger border border-admin-danger-border font-mono tabular-nums\">Нет в наличии</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else if s.IsPreorder {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-accent-muted text-admin-accent border border-admin-accent-border font-mono tabular-nums\">Под заказ</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-accent-muted text-admin-accent border border-admin-accent-border font-mono tabular-nums\">Под заказ</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border font-mono tabular-nums\">Неограниченно</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<span class=\"inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border font-mono tabular-nums\">Неограниченно</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

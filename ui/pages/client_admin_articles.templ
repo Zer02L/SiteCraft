@@ -61,7 +61,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 					templ.KV("text-admin-content-muted hover:text-admin-content", showTrash) }
 			>
 				<span>Все публикации</span>
-				<span class="px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-[10px] font-mono tabular-nums border border-admin-border">
+				<span class="px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-2xs font-mono tabular-nums border border-admin-border">
 					{ fmt.Sprintf("%d", len(articles)) }
 				</span>
 			</button>
@@ -80,7 +80,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 				</svg>
 				<span>Корзина</span>
 				if len(trashArticles) > 0 {
-					<span class="px-1.5 py-0.5 rounded bg-admin-danger-muted text-admin-danger text-[10px] font-mono tabular-nums border border-admin-danger-border">
+					<span class="px-1.5 py-0.5 rounded bg-admin-danger-muted text-admin-danger text-2xs font-mono tabular-nums border border-admin-danger-border">
 						{ fmt.Sprintf("%d", len(trashArticles)) }
 					</span>
 				}
@@ -294,7 +294,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 			<div class="px-3.5 py-2.5 bg-admin-surface-muted border-b border-admin-border flex items-center justify-between shrink-0 select-none gap-2">
 				<div class="min-w-0">
 					<div class="text-xs font-semibold text-admin-content truncate" x-text="previewTitle || 'Превью публикации'"></div>
-					<div class="text-[11px] font-mono text-admin-accent truncate" x-text="previewUrlDisplay"></div>
+					<div class="text-2xs font-mono text-admin-accent truncate" x-text="previewUrlDisplay"></div>
 				</div>
 
 				<div class="flex items-center gap-1 shrink-0">
@@ -330,7 +330,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 					class="absolute inset-0 flex flex-col items-center justify-center bg-admin-surface/85 z-10"
 				>
 					<div class="w-6 h-6 border-2 border-admin-accent border-t-transparent rounded-full animate-spin mb-2"></div>
-					<p class="text-[11px] font-mono text-admin-content-muted">Загрузка превью...</p>
+					<p class="text-2xs font-mono text-admin-content-muted">Загрузка превью...</p>
 				</div>
 
 				<template x-if="previewUrl">

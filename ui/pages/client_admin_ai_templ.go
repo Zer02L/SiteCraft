@@ -97,7 +97,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"max-w-5xl space-y-6\"><!-- Заголовок страницы --><div class=\"pb-4 border-b border-admin-border\"><h2 class=\"text-lg font-semibold text-admin-content tracking-tight flex flex-wrap items-center gap-2.5\"><span>AI Engine &amp; Universal MCP Server</span> <span class=\"inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">152-ФЗ &amp; Draft-First</span></h2><p class=\"text-xs text-admin-content-muted mt-1\">Универсальный ИИ-шлюз (Claude, OpenAI, Gemini, DeepSeek, Яндекс GPT, GigaChat) и открытый протокол MCP для подключения агентов</p></div><!-- Компактная живая строка статуса AI & MCP --><div class=\"flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 rounded-xl bg-admin-surface border border-admin-border text-xs\"><div class=\"flex items-center gap-1.5 text-admin-content-muted\"><span>Провайдер:</span> <span class=\"font-semibold text-admin-content\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"max-w-5xl space-y-6\"><!-- Заголовок страницы --><div class=\"pb-4 border-b border-admin-border\"><h2 class=\"text-lg font-semibold text-admin-content tracking-tight flex flex-wrap items-center gap-2.5\"><span>AI Engine &amp; Universal MCP Server</span> <span class=\"inline-flex items-center px-2.5 py-0.5 rounded-full text-2xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border\">152-ФЗ &amp; Draft-First</span></h2><p class=\"text-xs text-admin-content-muted mt-1\">Универсальный ИИ-шлюз (Claude, OpenAI, Gemini, DeepSeek, Яндекс GPT, GigaChat) и открытый протокол MCP для подключения агентов</p></div><!-- Компактная живая строка статуса AI & MCP --><div class=\"flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 rounded-xl bg-admin-surface border border-admin-border text-xs\"><div class=\"flex items-center gap-1.5 text-admin-content-muted\"><span>Провайдер:</span> <span class=\"font-semibold text-admin-content\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -122,14 +122,14 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 			return templ_7745c5c3_Err
 		}
 		if settings.AIModelName != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<span class=\"font-mono text-[11px] text-admin-content-subtle\">(")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<span class=\"font-mono text-2xs text-admin-content-subtle\">(")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(settings.AIModelName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 59, Col: 90}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 59, Col: 87}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -155,7 +155,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div><span class=\"text-admin-border hidden sm:inline\">|</span><div class=\"flex items-center gap-1.5 text-admin-content-muted\"><span class=\"w-1.5 h-1.5 rounded-full bg-admin-success\"></span> <span>MCP:</span> <span class=\"font-mono text-[11px] text-admin-content\">/api/v1/mcp</span></div><span class=\"text-admin-border hidden sm:inline\">|</span><div class=\"text-admin-content-muted\">Режим: <span class=\"font-medium text-admin-content\">Draft-First · 152-ФЗ</span></div></div><!-- Карточка 1: Настройки AI-провайдера и ключей --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex items-center gap-3 border-b border-admin-border pb-4\"><div class=\"w-9 h-9 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M13 10V3L4 14h7v7l9-11h-7z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Конфигурация Direct LLM Backend</h3><p class=\"text-xs text-admin-content-muted\">Выберите пресет сервиса или настройте кастомный OpenAI-совместимый эндпоинт</p></div></div><form hx-post=\"/admin/ai/settings\" hx-target=\"#ai-settings-feedback\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Провайдер / Пресет сервиса</label> <select name=\"ai_provider\" x-model=\"currentProvider\" @change=\"onProviderChange($event.target.value)\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm transition-colors font-medium cursor-pointer\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div><span class=\"text-admin-border hidden sm:inline\">|</span><div class=\"flex items-center gap-1.5 text-admin-content-muted\"><span class=\"w-1.5 h-1.5 rounded-full bg-admin-success\"></span> <span>MCP:</span> <span class=\"font-mono text-2xs text-admin-content\">/api/v1/mcp</span></div><span class=\"text-admin-border hidden sm:inline\">|</span><div class=\"text-admin-content-muted\">Режим: <span class=\"font-medium text-admin-content\">Draft-First · 152-ФЗ</span></div></div><!-- Карточка 1: Настройки AI-провайдера и ключей --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex items-center gap-3 border-b border-admin-border pb-4\"><div class=\"w-9 h-9 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M13 10V3L4 14h7v7l9-11h-7z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Конфигурация Direct LLM Backend</h3><p class=\"text-xs text-admin-content-muted\">Выберите пресет сервиса или настройте кастомный OpenAI-совместимый эндпоинт</p></div></div><form data-dirty-guard hx-post=\"/admin/ai/settings\" hx-target=\"#ai-settings-feedback\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Провайдер / Пресет сервиса</label> <select name=\"ai_provider\" x-model=\"currentProvider\" @change=\"onProviderChange($event.target.value)\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm transition-colors font-medium cursor-pointer\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -167,7 +167,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(p.ID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 114, Col: 28}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 115, Col: 28}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 			if templ_7745c5c3_Err != nil {
@@ -190,7 +190,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 115, Col: 17}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 116, Col: 17}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -216,7 +216,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templruntime.NewAttributeExpression(keyPlaceholder).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 159, Col: 36}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 160, Col: 36}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var11)
 		if templ_7745c5c3_Err != nil {
@@ -229,7 +229,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(settings.AIProxyURL).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 183, Col: 34}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 184, Col: 34}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 		if templ_7745c5c3_Err != nil {
@@ -245,7 +245,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div><div class=\"flex items-center gap-2 ml-auto\"><button type=\"button\" hx-post=\"/admin/ai/test\" hx-target=\"#ai-settings-feedback\" hx-include=\"closest form\" class=\"px-3.5 py-2 rounded-lg border border-admin-border hover:bg-admin-surface-hover text-admin-content text-xs font-medium transition-colors cursor-pointer\">Проверить связь</button> <button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition cursor-pointer\">Сохранить настройки</button></div></div></form></div><!-- Карточка 2: Интерактивный AI Копирайтер & SEO Копилот --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex flex-wrap items-center justify-between gap-3 border-b border-admin-border pb-4\"><div class=\"flex items-center gap-3\"><div class=\"w-9 h-9 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Интерактивный AI Copilot</h3><p class=\"text-xs text-admin-content-muted\">Генерация черновиков статей в 1 клик и автоматическое составление SEO-тегов</p></div></div><div class=\"inline-flex items-center gap-1 p-1 bg-admin-surface-muted border border-admin-border rounded-lg\"><button type=\"button\" @click=\"copilotTab = 'generator'\" :class=\"copilotTab === 'generator' ? 'bg-admin-surface text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer\">Генератор статей</button> <button type=\"button\" @click=\"copilotTab = 'seo'\" :class=\"copilotTab === 'seo' ? 'bg-admin-surface text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer\">SEO Метатеги</button></div></div><!-- Подраздел: Генератор черновиков статей --><div x-show=\"copilotTab === 'generator'\" class=\"space-y-4\"><form hx-post=\"/admin/ai/generate-article\" hx-target=\"#copilot-result\" hx-swap=\"innerHTML\" hx-indicator=\"#ai-spinner\" class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-3 gap-4\"><div class=\"md:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Тема или заголовок статьи</label> <input type=\"text\" name=\"topic\" required placeholder=\"Например: Как подготовить автомобиль к зиме — чек-лист из 10 шагов\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Стиль изложения (Тон)</label> <select name=\"tone\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm transition-colors cursor-pointer\"><option value=\"expert\">Экспертный &amp; Практичный</option> <option value=\"sales\">Продающий &amp; Убедительный</option> <option value=\"friendly\">Дружелюбный &amp; Простой</option> <option value=\"corporate\">Строгий деловой</option></select></div></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Ключевые фразы через запятую (для SEO)</label> <input type=\"text\" name=\"keywords\" placeholder=\"замена масла, зимняя резина, тормозная жидкость, Москва\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></div><div class=\"flex flex-wrap items-center justify-between gap-3 pt-1\"><div class=\"text-xs text-admin-content-muted flex items-center gap-1.5\"><svg class=\"w-4 h-4 text-admin-success shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z\"></path></svg> <span>Статья сохраняется как <strong>Черновик</strong> (Draft-First) без публикации</span></div><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition flex items-center gap-2 cursor-pointer\"><span>Сгенерировать черновик</span> <svg id=\"ai-spinner\" class=\"w-4 h-4 animate-spin htmx-indicator\" fill=\"none\" viewBox=\"0 0 24 24\"><circle class=\"opacity-25\" cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"4\"></circle> <path class=\"opacity-75\" fill=\"currentColor\" d=\"M4 12a8 8 0 018-8v8H4z\"></path></svg></button></div></form></div><!-- Подраздел: Генератор SEO-метатегов --><div x-show=\"copilotTab === 'seo'\" class=\"space-y-4\"><form hx-post=\"/admin/ai/generate-seo\" hx-target=\"#copilot-result\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текст статьи или описание услуги</label> <textarea name=\"text\" rows=\"4\" required placeholder=\"Вставьте фрагмент текста для автоматического извлечения Title, Description и Keywords...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></textarea></div><div class=\"flex justify-end\"><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition cursor-pointer\">Извлечь SEO-метатеги</button></div></form></div><!-- Результат работы копилота --><div id=\"copilot-result\" class=\"empty:hidden\"></div></div><!-- Карточка 3: Universal MCP Server & Custom GPTs Интеграция --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex items-center gap-3 border-b border-admin-border pb-4\"><div class=\"w-9 h-9 rounded-lg bg-admin-success-muted border border-admin-success-border text-admin-success flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Подключение внешних ИИ-агентов (MCP &amp; OpenAPI)</h3><p class=\"text-xs text-admin-content-muted\">Подключайте Claude Desktop, Cursor, Zed или OpenAI Custom GPTs напрямую к сайту</p></div></div><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><!-- MCP Server Endpoint --><div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-semibold text-admin-content\">Model Context Protocol (SSE)</span> <span class=\"px-2 py-0.5 rounded-full text-[11px] font-mono bg-admin-success-muted text-admin-success border border-admin-success-border\">Claude / Cursor / Zed</span></div><input type=\"text\" readonly value=\"/api/v1/mcp\" class=\"admin-input w-full px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-mono text-admin-content select-all\"><p class=\"text-xs text-admin-content-muted leading-relaxed\">Эндпоинт для прямого управления сайтом через MCP-клиенты: создание черновиков статей, чтение каталога, генерация SEO.</p></div><!-- OpenAPI 3.1 Endpoint --><div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-semibold text-admin-content\">OpenAPI 3.1 Schema</span> <span class=\"px-2 py-0.5 rounded-full text-[11px] font-mono bg-admin-accent-muted text-admin-accent border border-admin-accent-border\">Custom GPTs / Gemini</span></div><input type=\"text\" readonly value=\"/api/v1/agent/openapi.json\" class=\"admin-input w-full px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-mono text-admin-content select-all\"><p class=\"text-xs text-admin-content-muted leading-relaxed\">Укажите эту ссылку в настройках Actions в OpenAI GPTs Builder или Google Gemini Extensions.</p></div></div><!-- Конфиг для Claude Desktop --><div x-data=\"{\n\t\t\t\t\tcopied: false,\n\t\t\t\t\tcopyMcpConfig() {\n\t\t\t\t\t\tconst cfg = JSON.stringify({ mcpServers: { sitecraft: { url: window.location.origin + '/api/v1/mcp', headers: { Authorization: 'Bearer YOUR_SITECRAFT_MCP_TOKEN' } } } }, null, 2);\n\t\t\t\t\t\tnavigator.clipboard.writeText(cfg);\n\t\t\t\t\t\tthis.copied = true;\n\t\t\t\t\t\t$dispatch('admin-toast', { message: 'Конфиг MCP скопирован', tone: 'success' });\n\t\t\t\t\t\tsetTimeout(() => this.copied = false, 2000);\n\t\t\t\t\t}\n\t\t\t\t}\" class=\"space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-medium text-admin-content\">Конфигурация для Claude Desktop (<code class=\"font-mono text-admin-content-muted\">claude_desktop_config.json</code>)</span> <button type=\"button\" @click=\"copyMcpConfig()\" class=\"px-2.5 py-1 rounded-md border border-admin-border bg-admin-surface hover:bg-admin-surface-hover text-xs font-medium text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\"><span x-text=\"copied ? 'Скопировано' : 'Копировать JSON'\">Копировать JSON</span></button></div><pre class=\"p-3.5 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono overflow-x-auto leading-relaxed\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div><div class=\"flex items-center gap-2 ml-auto\"><button type=\"button\" hx-post=\"/admin/ai/test\" hx-target=\"#ai-settings-feedback\" hx-include=\"closest form\" class=\"px-3.5 py-2 rounded-lg border border-admin-border hover:bg-admin-surface-hover text-admin-content text-xs font-medium transition-colors cursor-pointer\">Проверить связь</button> <button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition cursor-pointer\">Сохранить настройки</button></div></div></form></div><!-- Карточка 2: Интерактивный AI Копирайтер & SEO Копилот --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex flex-wrap items-center justify-between gap-3 border-b border-admin-border pb-4\"><div class=\"flex items-center gap-3\"><div class=\"w-9 h-9 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Интерактивный AI Copilot</h3><p class=\"text-xs text-admin-content-muted\">Генерация черновиков статей в 1 клик и автоматическое составление SEO-тегов</p></div></div><div class=\"inline-flex items-center gap-1 p-1 bg-admin-surface-muted border border-admin-border rounded-lg\"><button type=\"button\" @click=\"copilotTab = 'generator'\" :class=\"copilotTab === 'generator' ? 'bg-admin-surface text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer\">Генератор статей</button> <button type=\"button\" @click=\"copilotTab = 'seo'\" :class=\"copilotTab === 'seo' ? 'bg-admin-surface text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content'\" class=\"px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer\">SEO Метатеги</button></div></div><!-- Подраздел: Генератор черновиков статей --><div x-show=\"copilotTab === 'generator'\" class=\"space-y-4\"><form hx-post=\"/admin/ai/generate-article\" hx-target=\"#copilot-result\" hx-swap=\"innerHTML\" hx-indicator=\"#ai-spinner\" class=\"space-y-4\"><div class=\"grid grid-cols-1 md:grid-cols-3 gap-4\"><div class=\"md:col-span-2\"><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Тема или заголовок статьи</label> <input type=\"text\" name=\"topic\" required placeholder=\"Например: Как подготовить автомобиль к зиме — чек-лист из 10 шагов\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Стиль изложения (Тон)</label> <select name=\"tone\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm transition-colors cursor-pointer\"><option value=\"expert\">Экспертный &amp; Практичный</option> <option value=\"sales\">Продающий &amp; Убедительный</option> <option value=\"friendly\">Дружелюбный &amp; Простой</option> <option value=\"corporate\">Строгий деловой</option></select></div></div><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Ключевые фразы через запятую (для SEO)</label> <input type=\"text\" name=\"keywords\" placeholder=\"замена масла, зимняя резина, тормозная жидкость, Москва\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></div><div class=\"flex flex-wrap items-center justify-between gap-3 pt-1\"><div class=\"text-xs text-admin-content-muted flex items-center gap-1.5\"><svg class=\"w-4 h-4 text-admin-success shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z\"></path></svg> <span>Статья сохраняется как <strong>Черновик</strong> (Draft-First) без публикации</span></div><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition flex items-center gap-2 cursor-pointer\"><span>Сгенерировать черновик</span> <svg id=\"ai-spinner\" class=\"w-4 h-4 animate-spin htmx-indicator\" fill=\"none\" viewBox=\"0 0 24 24\"><circle class=\"opacity-25\" cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"4\"></circle> <path class=\"opacity-75\" fill=\"currentColor\" d=\"M4 12a8 8 0 018-8v8H4z\"></path></svg></button></div></form></div><!-- Подраздел: Генератор SEO-метатегов --><div x-show=\"copilotTab === 'seo'\" class=\"space-y-4\"><form hx-post=\"/admin/ai/generate-seo\" hx-target=\"#copilot-result\" hx-swap=\"innerHTML\" class=\"space-y-4\"><div><label class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Текст статьи или описание услуги</label> <textarea name=\"text\" rows=\"4\" required placeholder=\"Вставьте фрагмент текста для автоматического извлечения Title, Description и Keywords...\" class=\"admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm transition-colors\"></textarea></div><div class=\"flex justify-end\"><button type=\"submit\" class=\"px-4 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent text-xs font-semibold transition cursor-pointer\">Извлечь SEO-метатеги</button></div></form></div><!-- Результат работы копилота --><div id=\"copilot-result\" class=\"empty:hidden\"></div></div><!-- Карточка 3: Universal MCP Server & Custom GPTs Интеграция --><div class=\"p-5 sm:p-6 bg-admin-surface border border-admin-border rounded-xl space-y-5\"><div class=\"flex items-center gap-3 border-b border-admin-border pb-4\"><div class=\"w-9 h-9 rounded-lg bg-admin-success-muted border border-admin-success-border text-admin-success flex items-center justify-center shrink-0\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z\"></path></svg></div><div><h3 class=\"font-semibold text-admin-content text-sm\">Подключение внешних ИИ-агентов (MCP &amp; OpenAPI)</h3><p class=\"text-xs text-admin-content-muted\">Подключайте Claude Desktop, Cursor, Zed или OpenAI Custom GPTs напрямую к сайту</p></div></div><div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><!-- MCP Server Endpoint --><div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-semibold text-admin-content\">Model Context Protocol (SSE)</span> <span class=\"px-2 py-0.5 rounded-full text-2xs font-mono bg-admin-success-muted text-admin-success border border-admin-success-border\">Claude / Cursor / Zed</span></div><input type=\"text\" readonly value=\"/api/v1/mcp\" class=\"admin-input w-full px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-mono text-admin-content select-all\"><p class=\"text-xs text-admin-content-muted leading-relaxed\">Эндпоинт для прямого управления сайтом через MCP-клиенты: создание черновиков статей, чтение каталога, генерация SEO.</p></div><!-- OpenAPI 3.1 Endpoint --><div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-semibold text-admin-content\">OpenAPI 3.1 Schema</span> <span class=\"px-2 py-0.5 rounded-full text-2xs font-mono bg-admin-accent-muted text-admin-accent border border-admin-accent-border\">Custom GPTs / Gemini</span></div><input type=\"text\" readonly value=\"/api/v1/agent/openapi.json\" class=\"admin-input w-full px-3 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-mono text-admin-content select-all\"><p class=\"text-xs text-admin-content-muted leading-relaxed\">Укажите эту ссылку в настройках Actions в OpenAI GPTs Builder или Google Gemini Extensions.</p></div></div><!-- Конфиг для Claude Desktop --><div x-data=\"{\n\t\t\t\t\tcopied: false,\n\t\t\t\t\tcopyMcpConfig() {\n\t\t\t\t\t\tconst cfg = JSON.stringify({ mcpServers: { sitecraft: { url: window.location.origin + '/api/v1/mcp', headers: { Authorization: 'Bearer YOUR_SITECRAFT_MCP_TOKEN' } } } }, null, 2);\n\t\t\t\t\t\tnavigator.clipboard.writeText(cfg);\n\t\t\t\t\t\tthis.copied = true;\n\t\t\t\t\t\t$dispatch('admin-toast', { message: 'Конфиг MCP скопирован', tone: 'success' });\n\t\t\t\t\t\tsetTimeout(() => this.copied = false, 2000);\n\t\t\t\t\t}\n\t\t\t\t}\" class=\"space-y-2\"><div class=\"flex items-center justify-between gap-2\"><span class=\"text-xs font-medium text-admin-content\">Конфигурация для Claude Desktop (<code class=\"font-mono text-admin-content-muted\">claude_desktop_config.json</code>)</span> <button type=\"button\" @click=\"copyMcpConfig()\" class=\"px-2.5 py-1 rounded-md border border-admin-border bg-admin-surface hover:bg-admin-surface-hover text-xs font-medium text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\"><span x-text=\"copied ? 'Скопировано' : 'Копировать JSON'\">Копировать JSON</span></button></div><pre class=\"p-3.5 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content text-xs font-mono overflow-x-auto leading-relaxed\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -261,7 +261,7 @@ func ClientAITab(settings models.SiteSettings, presets []ai.ProviderPreset, test
   }
 }`)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 448, Col: 2}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 449, Col: 2}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
@@ -300,7 +300,7 @@ func AIAlert(msg string, success bool) templ.Component {
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(msg)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 460, Col: 14}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 461, Col: 14}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
@@ -318,7 +318,7 @@ func AIAlert(msg string, success bool) templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(msg)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 467, Col: 14}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 468, Col: 14}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -350,14 +350,14 @@ func AICopilotArticleResult(title string, slug string, preview string) templ.Com
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2.5\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><div class=\"flex items-center gap-2\"><span class=\"w-2 h-2 rounded-full bg-admin-accent\"></span> <span class=\"text-xs font-semibold text-admin-content\">Черновик успешно создан</span> <span class=\"px-2 py-0.5 rounded-full text-[11px] font-mono bg-admin-accent-muted text-admin-accent border border-admin-accent-border\">Draft-First</span></div><a href=\"/client?tab=articles\" class=\"text-xs text-admin-accent hover:underline font-medium inline-flex items-center gap-1\"><span>Открыть в блоге</span> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 5l7 7-7 7\"></path></svg></a></div><div class=\"text-sm font-semibold text-admin-content\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-2.5\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><div class=\"flex items-center gap-2\"><span class=\"w-2 h-2 rounded-full bg-admin-accent\"></span> <span class=\"text-xs font-semibold text-admin-content\">Черновик успешно создан</span> <span class=\"px-2 py-0.5 rounded-full text-2xs font-mono bg-admin-accent-muted text-admin-accent border border-admin-accent-border\">Draft-First</span></div><a href=\"/client?tab=articles\" class=\"text-xs text-admin-accent hover:underline font-medium inline-flex items-center gap-1\"><span>Открыть в блоге</span> <svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 5l7 7-7 7\"></path></svg></a></div><div class=\"text-sm font-semibold text-admin-content\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 491, Col: 63}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 492, Col: 63}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 		if templ_7745c5c3_Err != nil {
@@ -370,20 +370,20 @@ func AICopilotArticleResult(title string, slug string, preview string) templ.Com
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(preview)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 493, Col: 12}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 494, Col: 12}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</div><div class=\"text-[11px] font-mono text-admin-content-subtle\">URL slug: /blog/")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</div><div class=\"text-2xs font-mono text-admin-content-subtle\">URL slug: /blog/")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(slug)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 496, Col: 25}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 497, Col: 25}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 		if templ_7745c5c3_Err != nil {
@@ -414,14 +414,14 @@ func AICopilotSEOResult(meta ai.SEOMeta) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-3\"><div class=\"text-xs font-semibold text-admin-content flex items-center justify-between\"><span>Сгенерированные метатеги</span> <span class=\"text-[11px] text-admin-content-muted\">Готово к использованию</span></div><div class=\"space-y-2.5\"><div><div class=\"text-[11px] font-medium text-admin-content-subtle flex justify-between mb-1\"><span>Title:</span> <span class=\"font-mono tabular-nums\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"p-4 rounded-xl bg-admin-surface-muted border border-admin-border space-y-3\"><div class=\"text-xs font-semibold text-admin-content flex items-center justify-between\"><span>Сгенерированные метатеги</span> <span class=\"text-2xs text-admin-content-muted\">Готово к использованию</span></div><div class=\"space-y-2.5\"><div><div class=\"text-2xs font-medium text-admin-content-subtle flex justify-between mb-1\"><span>Title:</span> <span class=\"font-mono tabular-nums\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var22 string
 		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d симв.", len([]rune(meta.Title))))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 512, Col: 96}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 513, Col: 96}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 		if templ_7745c5c3_Err != nil {
@@ -434,20 +434,20 @@ func AICopilotSEOResult(meta ai.SEOMeta) templ.Component {
 		var templ_7745c5c3_Var23 string
 		templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(meta.Title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 515, Col: 17}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 516, Col: 17}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "</div></div><div><div class=\"text-[11px] font-medium text-admin-content-subtle flex justify-between mb-1\"><span>Description:</span> <span class=\"font-mono tabular-nums\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "</div></div><div><div class=\"text-2xs font-medium text-admin-content-subtle flex justify-between mb-1\"><span>Description:</span> <span class=\"font-mono tabular-nums\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var24 string
 		templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d симв.", len([]rune(meta.Description))))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 522, Col: 102}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 523, Col: 102}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 		if templ_7745c5c3_Err != nil {
@@ -460,7 +460,7 @@ func AICopilotSEOResult(meta ai.SEOMeta) templ.Component {
 		var templ_7745c5c3_Var25 string
 		templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(meta.Description)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 525, Col: 23}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 526, Col: 23}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 		if templ_7745c5c3_Err != nil {
@@ -471,19 +471,19 @@ func AICopilotSEOResult(meta ai.SEOMeta) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(meta.Keywords) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<div><div class=\"text-[11px] font-medium text-admin-content-subtle mb-1\">Keywords:</div><div class=\"flex flex-wrap gap-1.5\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<div><div class=\"text-2xs font-medium text-admin-content-subtle mb-1\">Keywords:</div><div class=\"flex flex-wrap gap-1.5\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, kw := range meta.Keywords {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<span class=\"px-2 py-0.5 rounded-full text-[11px] bg-admin-surface border border-admin-border text-admin-content font-mono\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<span class=\"px-2 py-0.5 rounded-full text-2xs bg-admin-surface border border-admin-border text-admin-content font-mono\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(kw)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 535, Col: 12}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_ai.templ`, Line: 536, Col: 12}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {

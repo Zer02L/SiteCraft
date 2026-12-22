@@ -78,10 +78,11 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 		</div>
 
 		<form
+			data-dirty-guard
 			hx-post="/admin/articles/save"
 			hx-target="#admin-tab-content"
 			hx-swap="innerHTML"
-			@htmx:after-request="$dispatch('exit-focus-mode')"
+			@htmx:after:request="$dispatch('exit-focus-mode')"
 			hx-encoding="multipart/form-data"
 			enctype="multipart/form-data"
 			class="grid gap-6 items-start"
@@ -99,7 +100,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 						<label for="article-title-input" class="block text-xs font-medium text-admin-content-muted">
 							Заголовок статьи <span class="text-admin-accent">*</span>
 						</label>
-						<span class="text-[11px] text-admin-content-subtle">Автоматически формирует URL</span>
+						<span class="text-2xs text-admin-content-subtle">Автоматически формирует URL</span>
 					</div>
 					<input
 						id="article-title-input"
@@ -135,7 +136,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 				<div class="space-y-1.5">
 					<div class="flex items-center justify-between">
 						<span class="block text-xs font-medium text-admin-content-muted">Текст статьи</span>
-						<span x-show="focusMode" x-cloak class="text-[11px] font-mono text-admin-content-subtle">Режим фокуса</span>
+						<span x-show="focusMode" x-cloak class="text-2xs font-mono text-admin-content-subtle">Режим фокуса</span>
 					</div>
 
 					<textarea
@@ -187,7 +188,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 						/>
 						<span class="text-xs text-admin-content leading-snug">
 							Опубликовать на сайте
-							<span class="block text-[11px] text-admin-content-muted mt-0.5">При дате в будущем запланирует выход</span>
+							<span class="block text-2xs text-admin-content-muted mt-0.5">При дате в будущем запланирует выход</span>
 						</span>
 					</label>
 
@@ -206,28 +207,28 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 							<button
 								type="button"
 								onclick="const now = new Date(); const offset = now.getTimezoneOffset() * 60000; document.getElementById('published_at_input').value = new Date(now - offset).toISOString().slice(0, 16);"
-								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-[11px] text-admin-content border border-admin-border transition-colors cursor-pointer"
+								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-2xs text-admin-content border border-admin-border transition-colors cursor-pointer"
 							>
 								Сейчас
 							</button>
 							<button
 								type="button"
 								onclick="const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); const offset = d.getTimezoneOffset() * 60000; document.getElementById('published_at_input').value = new Date(d - offset).toISOString().slice(0, 16);"
-								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-[11px] text-admin-accent border border-admin-border transition-colors cursor-pointer"
+								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-2xs text-admin-accent border border-admin-border transition-colors cursor-pointer"
 							>
 								Завтра 09:00
 							</button>
 							<button
 								type="button"
 								onclick="const d = new Date(); d.setDate(d.getDate() + 3); d.setHours(10, 0, 0, 0); const offset = d.getTimezoneOffset() * 60000; document.getElementById('published_at_input').value = new Date(d - offset).toISOString().slice(0, 16);"
-								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-[11px] text-admin-accent border border-admin-border transition-colors cursor-pointer"
+								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-2xs text-admin-accent border border-admin-border transition-colors cursor-pointer"
 							>
 								+3 дня
 							</button>
 							<button
 								type="button"
 								onclick="const d = new Date(); d.setDate(d.getDate() + 7); d.setHours(12, 0, 0, 0); const offset = d.getTimezoneOffset() * 60000; document.getElementById('published_at_input').value = new Date(d - offset).toISOString().slice(0, 16);"
-								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-[11px] text-admin-accent border border-admin-border transition-colors cursor-pointer"
+								class="px-2 py-1 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-2xs text-admin-accent border border-admin-border transition-colors cursor-pointer"
 							>
 								+7 дней
 							</button>
@@ -246,7 +247,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 								type="button"
 								x-on:click="regenerateSlug()"
 								title="Обновить ссылку по названию"
-								class="text-[11px] text-admin-accent hover:underline flex items-center gap-1 cursor-pointer"
+								class="text-2xs text-admin-accent hover:underline flex items-center gap-1 cursor-pointer"
 							>
 								<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -349,7 +350,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
 						</svg>
 						<p class="text-xs font-medium text-admin-content">Выбрать или перетащить фото</p>
-						<p class="text-[11px] text-admin-content-subtle mt-0.5">WebP, PNG, JPG до 5 МБ (16:9)</p>
+						<p class="text-2xs text-admin-content-subtle mt-0.5">WebP, PNG, JPG до 5 МБ (16:9)</p>
 					</div>
 				</div>
 
@@ -391,7 +392,7 @@ templ ClientArticleForm(article models.ArticleItem, isNew bool) {
 							<button
 								type="button"
 								x-on:click={ fmt.Sprintf("suggestTag('%s')", suggested) }
-								class="px-2 py-0.5 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-admin-content-muted hover:text-admin-accent text-[11px] transition-colors cursor-pointer border border-admin-border"
+								class="px-2 py-0.5 rounded-md bg-admin-surface-muted hover:bg-admin-surface-hover text-admin-content-muted hover:text-admin-accent text-2xs transition-colors cursor-pointer border border-admin-border"
 							>
 								{ "+" + suggested }
 							</button>

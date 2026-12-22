@@ -283,7 +283,7 @@ func ClientInitialSetup(settings models.SiteSettings, errMsg string) templ.Compo
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\"><div><label for=\"setup-password\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Мастер-пароль</label> <input id=\"setup-password\" type=\"password\" name=\"password\" required autofocus minlength=\"8\" placeholder=\"Не менее 8 символов...\" class=\"admin-input w-full px-3.5 py-2.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus focus:border-transparent transition-colors\"><p class=\"mt-1 text-[11px] text-admin-content-subtle\">Минимум 8 знаков</p></div><div><label for=\"setup-password-confirm\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Подтверждение пароля</label> <input id=\"setup-password-confirm\" type=\"password\" name=\"password_confirm\" required minlength=\"8\" placeholder=\"Повторите ввод пароля...\" class=\"admin-input w-full px-3.5 py-2.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus focus:border-transparent transition-colors\"></div><button type=\"submit\" class=\"w-full py-2.5 px-4 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-sm transition-colors active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Сохранить и войти</span> <svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M14 5l7 7m0 0l-7 7m7-7H3\"></path></svg></button></form><div class=\"mt-7 pt-5 border-t border-admin-border text-center\"><a href=\"/\" class=\"text-xs text-admin-content-muted hover:text-admin-content transition-colors inline-flex items-center gap-1.5 font-medium\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 19l-7-7m0 0l7-7m-7 7h18\"></path></svg> Вернуться на сайт</a></div></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\"><div><label for=\"setup-password\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Мастер-пароль</label> <input id=\"setup-password\" type=\"password\" name=\"password\" required autofocus minlength=\"8\" placeholder=\"Не менее 8 символов...\" class=\"admin-input w-full px-3.5 py-2.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus focus:border-transparent transition-colors\"><p class=\"mt-1 text-2xs text-admin-content-subtle\">Минимум 8 знаков</p></div><div><label for=\"setup-password-confirm\" class=\"block text-xs font-medium text-admin-content-muted mb-1.5\">Подтверждение пароля</label> <input id=\"setup-password-confirm\" type=\"password\" name=\"password_confirm\" required minlength=\"8\" placeholder=\"Повторите ввод пароля...\" class=\"admin-input w-full px-3.5 py-2.5 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content placeholder:text-admin-content-subtle text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus focus:border-transparent transition-colors\"></div><button type=\"submit\" class=\"w-full py-2.5 px-4 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-sm transition-colors active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><span>Сохранить и войти</span> <svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M14 5l7 7m0 0l-7 7m7-7H3\"></path></svg></button></form><div class=\"mt-7 pt-5 border-t border-admin-border text-center\"><a href=\"/\" class=\"text-xs text-admin-content-muted hover:text-admin-content transition-colors inline-flex items-center gap-1.5 font-medium\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 19l-7-7m0 0l7-7m-7 7h18\"></path></svg> Вернуться на сайт</a></div></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -608,7 +608,20 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "\"></script> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "\"></script> <script defer src=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var25 string
+			templ_7745c5c3_Var25, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ui.AssetURL("js/admin-ux.js")).ResolveURL(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 391, Col: 51}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var25)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "\"></script> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -620,133 +633,133 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 			}
 			newLeads, inProgressLeads := countLeadsByStatus(leads)
 			tabTitlesJSON := adminModulesLookupJSON(modules)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<div x-data=\"")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var25 string
-			templ_7745c5c3_Var25, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("{ currentTab: '%s', focusMode: false, sidebarCompact: false, htmxError: '', toasts: [], cmdQuery: '', tabTitles: %s, activeTitle() { return this.tabTitles[this.currentTab] || 'Обзор'; }, initSidebar() { try { const saved = localStorage.getItem('sitecraft_admin_sidebar_compact'); if (saved !== null) { this.sidebarCompact = (saved === 'true'); } else if (this.currentTab === 'blocks' || this.currentTab === 'editor') { this.sidebarCompact = true; } } catch(e) {} }, toggleSidebar() { this.sidebarCompact = !this.sidebarCompact; try { localStorage.setItem('sitecraft_admin_sidebar_compact', this.sidebarCompact); } catch(e) {} }, openTab(id, route) { this.currentTab = id; this.htmxError = ''; htmx.ajax('GET', route, { target: '#admin-tab-content', swap: 'innerHTML transition:true' }); history.pushState(null, '', '/admin?tab=' + id); }, openCommandPalette() { this.cmdQuery = ''; const dlg = document.getElementById('admin-command-palette'); if (dlg && !dlg.open) { dlg.showModal(); this.$nextTick(() => this.$refs.cmdSearchInput?.focus()); } }, closeCommandPalette() { const dlg = document.getElementById('admin-command-palette'); if (dlg && dlg.open) dlg.close(); }, cmdHasMatches() { const dlg = document.getElementById('admin-command-palette'); if (!dlg) return true; const q = this.cmdQuery.trim().toLowerCase(); if (!q) return true; return Array.from(dlg.querySelectorAll('[data-cmd-title]')).some(el => (el.dataset.cmdTitle || '').toLowerCase().includes(q)); }, addToast(message, tone) { const id = Date.now() + Math.random(); this.toasts.push({ id, message, tone: tone || 'info' }); setTimeout(() => this.dismissToast(id), 3500); }, dismissToast(id) { this.toasts = this.toasts.filter(t => t.id !== id); } }", initialTab, tabTitlesJSON)).Resolve(ctx)
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 402, Col: 1776}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var25)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "\" x-init=\"initSidebar()\" @toggle-sidebar.window=\"toggleSidebar()\" @popstate.window=\"currentTab = (new URLSearchParams(window.location.search)).get('tab') || 'leads'\" @toggle-focus-mode.window=\"focusMode = !focusMode\" @exit-focus-mode.window=\"focusMode = false\" @admin-toast.window=\"if ($event.detail && $event.detail.message) addToast($event.detail.message, $event.detail.tone)\" @htmx:before-request.window=\"htmxError = ''\" @htmx:response-error.window=\"htmxError = 'Не удалось загрузить раздел. Проверьте соединение и повторите попытку.'\" @keydown.window=\"if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); openCommandPalette(); return; } if (['INPUT','TEXTAREA','SELECT'].includes($event.target.tagName) || $event.target.isContentEditable) return; if ($event.key === '[') { $event.preventDefault(); toggleSidebar(); }\" @keydown.escape.window=\"if (focusMode) { focusMode = false; }\" class=\"min-h-screen bg-admin-bg text-admin-content antialiased flex font-sans\" :class=\"{ 'admin-focus-mode': focusMode }\"><!-- Левая фиксированная навигационная рельса (Desktop / Tablet >= md) --><aside x-show=\"!focusMode\" :class=\"sidebarCompact ? 'w-[60px]' : 'w-[240px]'\" class=\"hidden md:flex flex-col sticky top-0 h-screen shrink-0 border-r border-admin-border bg-admin-sidebar z-30\"><!-- Бренд / Сайт --><div class=\"h-13 px-3 border-b border-admin-border flex items-center gap-2.5 shrink-0\" :class=\"sidebarCompact ? 'justify-center px-0' : ''\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent text-admin-on-accent flex items-center justify-center font-bold text-xs font-mono shrink-0\">SC</div><div x-show=\"!sidebarCompact\" class=\"min-w-0\"><div class=\"font-semibold text-admin-content text-xs leading-tight tracking-tight truncate\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<div x-data=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var26 string
-			templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
+			templ_7745c5c3_Var26, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("{ currentTab: '%s', homeTab: '%s', focusMode: false, sidebarCompact: false, htmxError: '', toasts: [], cmdQuery: '', tabTitles: %s, activeTitle() { return this.tabTitles[this.currentTab] || 'Обзор'; }, initSidebar() { try { const saved = localStorage.getItem('sitecraft_admin_sidebar_compact'); if (saved !== null) { this.sidebarCompact = (saved === 'true'); } else if (this.currentTab === 'blocks' || this.currentTab === 'editor') { this.sidebarCompact = true; } } catch(e) {} }, toggleSidebar() { this.sidebarCompact = !this.sidebarCompact; try { localStorage.setItem('sitecraft_admin_sidebar_compact', this.sidebarCompact); } catch(e) {} }, openTab(id, route) { this.currentTab = id; this.htmxError = ''; htmx.ajax('GET', route, { target: '#admin-tab-content', swap: 'innerHTML transition:true', push: '/admin?tab=' + id }); }, onNavError(e) { const c = e.detail && e.detail.ctx; if (c && c.request && c.request.method === 'GET' && document.getElementById('admin-tab-content')?.contains(c.target)) { this.htmxError = 'Не удалось загрузить раздел. Проверьте соединение и повторите попытку.'; } }, openCommandPalette() { this.cmdQuery = ''; const dlg = document.getElementById('admin-command-palette'); if (dlg && !dlg.open) { dlg.showModal(); this.$nextTick(() => this.$refs.cmdSearchInput?.focus()); } }, closeCommandPalette() { const dlg = document.getElementById('admin-command-palette'); if (dlg && dlg.open) dlg.close(); }, cmdHasMatches() { const dlg = document.getElementById('admin-command-palette'); if (!dlg) return true; const q = this.cmdQuery.trim().toLowerCase(); if (!q) return true; return Array.from(dlg.querySelectorAll('[data-cmd-title]')).some(el => (el.dataset.cmdTitle || '').toLowerCase().includes(q)); }, addToast(message, tone) { const id = Date.now() + Math.random(); this.toasts.push({ id, message, tone: tone || 'info' }); setTimeout(() => this.dismissToast(id), 3500); }, dismissToast(id) { this.toasts = this.toasts.filter(t => t.id !== id); } }", initialTab, initialTab, tabTitlesJSON)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 431, Col: 117}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 403, Col: 2108}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var26)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</div><div class=\"text-[11px] text-admin-content-subtle truncate\">Клиентская панель</div></div></div><!-- Сгруппированная навигация --><nav class=\"flex-1 overflow-y-auto px-2 py-3 space-y-4\" aria-label=\"Вкладки кабинета\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "\" x-init=\"initSidebar()\" @toggle-sidebar.window=\"toggleSidebar()\" @popstate.window=\"currentTab = (new URLSearchParams(window.location.search)).get('tab') || homeTab\" @admin-nav-cancelled.window=\"currentTab = (new URLSearchParams(window.location.search)).get('tab') || homeTab\" @toggle-focus-mode.window=\"focusMode = !focusMode\" @exit-focus-mode.window=\"focusMode = false\" @admin-toast.window=\"if ($event.detail && $event.detail.message) addToast($event.detail.message, $event.detail.tone)\" @htmx:before:request.window=\"htmxError = ''\" @htmx:response:error.window=\"onNavError($event)\" @htmx:error.window=\"onNavError($event)\" @keydown.window=\"if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); openCommandPalette(); return; } if (['INPUT','TEXTAREA','SELECT'].includes($event.target.tagName) || $event.target.isContentEditable) return; if ($event.key === '[') { $event.preventDefault(); toggleSidebar(); }\" @keydown.escape.window=\"if (focusMode) { focusMode = false; }\" class=\"min-h-screen bg-admin-bg text-admin-content antialiased flex font-sans\" :class=\"{ 'admin-focus-mode': focusMode }\"><!-- Левая фиксированная навигационная рельса (Desktop / Tablet >= md) --><aside x-show=\"!focusMode\" :class=\"sidebarCompact ? 'w-[60px]' : 'w-[240px]'\" class=\"hidden md:flex flex-col sticky top-0 h-screen shrink-0 border-r border-admin-border bg-admin-sidebar z-30\"><!-- Бренд / Сайт --><div class=\"h-13 px-3 border-b border-admin-border flex items-center gap-2.5 shrink-0\" :class=\"sidebarCompact ? 'justify-center px-0' : ''\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent text-admin-on-accent flex items-center justify-center font-bold text-xs font-mono shrink-0\">SC</div><div x-show=\"!sidebarCompact\" class=\"min-w-0\"><div class=\"font-semibold text-admin-content text-xs leading-tight tracking-tight truncate\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var27 string
+			templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 434, Col: 117}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</div><div class=\"text-2xs text-admin-content-subtle truncate\">Клиентская панель</div></div></div><!-- Сгруппированная навигация --><nav class=\"flex-1 overflow-y-auto px-2 py-3 space-y-4\" aria-label=\"Вкладки кабинета\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for grpIdx, grp := range adminModuleGroups() {
 				grpModules := filterModulesByGroup(modules, grp.Key)
 				if len(grpModules) > 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<div class=\"space-y-0.5\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<div class=\"space-y-0.5\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					if grpIdx > 0 {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<div x-show=\"sidebarCompact\" class=\"my-2 mx-2 border-t border-admin-border\"></div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<div x-show=\"sidebarCompact\" class=\"my-2 mx-2 border-t border-admin-border\"></div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<div x-show=\"!sidebarCompact\" class=\"px-2.5 pb-1 text-[11px] font-medium text-admin-content-subtle select-none truncate\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<div x-show=\"!sidebarCompact\" class=\"px-2.5 pb-1 text-2xs font-medium text-admin-content-subtle select-none truncate\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(grp.Label)
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(grp.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 449, Col: 20}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 452, Col: 20}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					for _, mod := range grpModules {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<button type=\"button\" hx-get=\"")
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
-						var templ_7745c5c3_Var28 string
-						templ_7745c5c3_Var28, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Route).Resolve(ctx)
-						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 454, Col: 28}
-						}
-						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var28)
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML transition:true\" hx-push-url=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<button type=\"button\" hx-get=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var29 string
-						templ_7745c5c3_Var29, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/admin?tab=" + mod.ID).ResolveURL(ctx)
+						templ_7745c5c3_Var29, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Route).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 457, Col: 46}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 457, Col: 28}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var29)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "\" hx-indicator=\"#admin-htmx-indicator\" @click=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "\" hx-target=\"#admin-tab-content\" hx-swap=\"innerHTML transition:true\" hx-push-url=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var30 string
-						templ_7745c5c3_Var30, templ_7745c5c3_Err = templruntime.NewAttributeExpression("currentTab = '" + mod.ID + "'").Resolve(ctx)
+						templ_7745c5c3_Var30, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/admin?tab=" + mod.ID).ResolveURL(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 459, Col: 50}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 460, Col: 46}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var30)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "\" title=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "\" hx-indicator=\"#admin-htmx-indicator\" @click=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var31 string
-						templ_7745c5c3_Var31, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Title).Resolve(ctx)
+						templ_7745c5c3_Var31, templ_7745c5c3_Err = templruntime.NewAttributeExpression("currentTab = '" + mod.ID + "'").Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 460, Col: 27}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 462, Col: 50}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var31)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "\" :class=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "\" title=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var32 string
-						templ_7745c5c3_Var32, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("{ 'bg-admin-surface-active text-admin-content font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-admin-accent before:rounded-r-full': currentTab === '%s', 'text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted/70': currentTab !== '%s', 'justify-center px-0': sidebarCompact, 'justify-between px-2.5 gap-2': !sidebarCompact }", mod.ID, mod.ID)).Resolve(ctx)
+						templ_7745c5c3_Var32, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Title).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 461, Col: 448}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 463, Col: 27}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var32)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "\" class=\"w-full relative py-2 rounded-lg text-[13px] flex items-center transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><div class=\"flex items-center gap-2.5 min-w-0\" :class=\"{ 'justify-center': sidebarCompact }\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "\" :class=\"")
+						if templ_7745c5c3_Err != nil {
+							return templ_7745c5c3_Err
+						}
+						var templ_7745c5c3_Var33 string
+						templ_7745c5c3_Var33, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("{ 'bg-admin-surface-active text-admin-content font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-admin-accent before:rounded-r-full': currentTab === '%s', 'text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted/70': currentTab !== '%s', 'justify-center px-0': sidebarCompact, 'justify-between px-2.5 gap-2': !sidebarCompact }", mod.ID, mod.ID)).Resolve(ctx)
+						if templ_7745c5c3_Err != nil {
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 464, Col: 448}
+						}
+						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var33)
+						if templ_7745c5c3_Err != nil {
+							return templ_7745c5c3_Err
+						}
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "\" class=\"w-full relative py-2 rounded-lg text-[13px] flex items-center transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><div class=\"flex items-center gap-2.5 min-w-0\" :class=\"{ 'justify-center': sidebarCompact }\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -754,25 +767,25 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<span class=\"truncate\" x-show=\"!sidebarCompact\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<span class=\"truncate\" x-show=\"!sidebarCompact\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						var templ_7745c5c3_Var33 string
-						templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
+						var templ_7745c5c3_Var34 string
+						templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 466, Col: 70}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 469, Col: 70}
 						}
-						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
+						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</span></div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</span></div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						if mod.ID == "leads" {
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<div x-show=\"!sidebarCompact\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<div x-show=\"!sidebarCompact\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -780,12 +793,12 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</div>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</div>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							if newLeads > 0 || mod.BadgeCount > 0 {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<span x-show=\"sidebarCompact\" class=\"absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-admin-danger\"></span>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<span x-show=\"sidebarCompact\" class=\"absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-admin-danger\"></span>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -795,25 +808,25 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 								templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 								templ_7745c5c3_Buffer := templ.GetBuffer()
 								var templ_7745c5c3_ElementScripts []templ.ComponentScript
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<span x-show=\"!sidebarCompact\" class=\"")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<span x-show=\"!sidebarCompact\" class=\"")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								var templ_7745c5c3_Var34 = []any{"px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-medium border " + mod.BadgeClass}
-								templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var34...)
+								var templ_7745c5c3_Var35 = []any{"px-1.5 py-0.5 rounded-md text-2xs font-mono tabular-nums font-medium border " + mod.BadgeClass}
+								templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var35...)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								var templ_7745c5c3_Var35 string
-								templ_7745c5c3_Var35, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var34).String()).Resolve(ctx)
+								var templ_7745c5c3_Var36 string
+								templ_7745c5c3_Var36, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var35).String()).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
 									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 1, Col: 0}
 								}
-								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var35)
+								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var36)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "\"")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "\"")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -827,62 +840,62 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 								}
 								templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, ">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, ">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							var templ_7745c5c3_Var36 string
-							templ_7745c5c3_Var36, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
+							var templ_7745c5c3_Var37 string
+							templ_7745c5c3_Var37, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 477, Col: 47}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 480, Col: 47}
 							}
-							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var36))
+							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var37))
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "</span> <span x-show=\"sidebarCompact\" class=\"absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-admin-accent\"></span>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "</span> <span x-show=\"sidebarCompact\" class=\"absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-admin-accent\"></span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "</button>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</button>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</nav><!-- Одна кнопка сворачивания в футере рельсы --><div class=\"p-2 border-t border-admin-border shrink-0\"><button type=\"button\" @click=\"toggleSidebar()\" :title=\"sidebarCompact ? 'Развернуть меню ([)' : 'Свернуть меню ([)'\" :aria-label=\"sidebarCompact ? 'Развернуть меню' : 'Свернуть меню'\" class=\"w-full py-1.5 rounded-lg text-xs text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"sidebarCompact ? 'justify-center px-0' : 'justify-between px-2.5'\"><span class=\"inline-flex items-center gap-2 min-w-0\"><svg class=\"w-4 h-4 shrink-0 transition-transform duration-200\" :class=\"{ 'rotate-180': sidebarCompact }\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" stroke-width=\"1.8\"></rect> <path stroke-width=\"1.8\" d=\"M9 3v18\"></path> <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" d=\"M16 15l-3-3 3-3\"></path></svg> <span x-show=\"!sidebarCompact\" class=\"truncate font-medium\">Свернуть</span></span> <kbd x-show=\"!sidebarCompact\" class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-[10px] font-mono text-admin-content-subtle\">[</kbd></button></div></aside><!-- Правая рабочая область --><div class=\"flex-1 min-w-0 flex flex-col min-h-screen\"><!-- Верхняя контекстная панель (52px) --><header x-show=\"!focusMode\" class=\"h-13 px-4 sm:px-6 border-b border-admin-border bg-admin-header backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 shrink-0\"><!-- Левая группа: мобильное меню + хлебные крошки --><div class=\"flex items-center gap-2.5 min-w-0\"><button type=\"button\" onclick=\"document.getElementById('admin-mobile-nav-dialog').showModal()\" class=\"md:hidden p-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-admin-content-muted hover:text-admin-content cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" aria-label=\"Открыть навигацию\" title=\"Меню разделов\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button><div class=\"flex items-center gap-1.5 text-xs min-w-0\"><span class=\"hidden sm:inline text-admin-content-subtle truncate max-w-[160px]\">")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var37 string
-			templ_7745c5c3_Var37, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 532, Col: 106}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var37))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</span> <span class=\"hidden sm:inline text-admin-content-subtle\">/</span> <span class=\"font-semibold text-admin-content truncate\" x-text=\"activeTitle()\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</nav><!-- Одна кнопка сворачивания в футере рельсы --><div class=\"p-2 border-t border-admin-border shrink-0\"><button type=\"button\" @click=\"toggleSidebar()\" :title=\"sidebarCompact ? 'Развернуть меню ([)' : 'Свернуть меню ([)'\" :aria-label=\"sidebarCompact ? 'Развернуть меню' : 'Свернуть меню'\" class=\"w-full py-1.5 rounded-lg text-xs text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" :class=\"sidebarCompact ? 'justify-center px-0' : 'justify-between px-2.5'\"><span class=\"inline-flex items-center gap-2 min-w-0\"><svg class=\"w-4 h-4 shrink-0 transition-transform duration-200\" :class=\"{ 'rotate-180': sidebarCompact }\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" stroke-width=\"1.8\"></rect> <path stroke-width=\"1.8\" d=\"M9 3v18\"></path> <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" d=\"M16 15l-3-3 3-3\"></path></svg> <span x-show=\"!sidebarCompact\" class=\"truncate font-medium\">Свернуть</span></span> <kbd x-show=\"!sidebarCompact\" class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-2xs font-mono text-admin-content-subtle\">[</kbd></button></div></aside><!-- Правая рабочая область --><div class=\"flex-1 min-w-0 flex flex-col min-h-screen\"><!-- Верхняя контекстная панель (52px) --><header x-show=\"!focusMode\" class=\"h-13 px-4 sm:px-6 border-b border-admin-border bg-admin-header backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 shrink-0\"><!-- Левая группа: мобильное меню + хлебные крошки --><div class=\"flex items-center gap-2.5 min-w-0\"><button type=\"button\" onclick=\"document.getElementById('admin-mobile-nav-dialog').showModal()\" class=\"md:hidden p-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-admin-content-muted hover:text-admin-content cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\" aria-label=\"Открыть навигацию\" title=\"Меню разделов\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button><div class=\"flex items-center gap-1.5 text-xs min-w-0\"><span class=\"hidden sm:inline text-admin-content-subtle truncate max-w-[160px]\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var38 string
-			templ_7745c5c3_Var38, templ_7745c5c3_Err = templ.JoinStringErrs(activeModuleTitle(initialTab, modules))
+			templ_7745c5c3_Var38, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 534, Col: 126}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 535, Col: 106}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var38))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</span></div></div><!-- Правая группа: Поиск (⌘K), Чеклист готовности, Тема, Сайт, Выход --><div class=\"flex items-center gap-2 shrink-0\"><button type=\"button\" @click=\"openCommandPalette()\" class=\"inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\" title=\"Быстрый переход (⌘K / Ctrl+K)\" aria-label=\"Открыть быстрый переход\"><svg class=\"w-3.5 h-3.5 text-admin-content-subtle shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <span class=\"hidden lg:inline\">Перейти...</span> <kbd class=\"hidden sm:inline px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-[10px] font-mono text-admin-content-subtle\">⌘K</kbd></button>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</span> <span class=\"hidden sm:inline text-admin-content-subtle\">/</span> <span class=\"font-semibold text-admin-content truncate\" x-text=\"activeTitle()\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var39 string
+			templ_7745c5c3_Var39, templ_7745c5c3_Err = templ.JoinStringErrs(activeModuleTitle(initialTab, modules))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 537, Col: 126}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var39))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "</span></div></div><!-- Правая группа: Поиск (⌘K), Чеклист готовности, Тема, Сайт, Выход --><div class=\"flex items-center gap-2 shrink-0\"><button type=\"button\" @click=\"openCommandPalette()\" class=\"inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs text-admin-content-muted hover:text-admin-content transition-colors cursor-pointer\" title=\"Быстрый переход (⌘K / Ctrl+K)\" aria-label=\"Открыть быстрый переход\"><svg class=\"w-3.5 h-3.5 text-admin-content-subtle shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <span class=\"hidden lg:inline\">Перейти...</span> <kbd class=\"hidden sm:inline px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-2xs font-mono text-admin-content-subtle\">⌘K</kbd></button>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -894,20 +907,20 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<a href=\"/\" target=\"_blank\" class=\"px-2.5 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs text-admin-content-muted hover:text-admin-content transition-colors flex items-center gap-1.5 font-medium\" title=\"Открыть сайт в новой вкладке\"><span class=\"hidden sm:inline\">Открыть сайт</span> <svg class=\"w-3.5 h-3.5 text-admin-content-muted\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14\"></path></svg></a><form method=\"POST\" action=\"/admin/logout\" class=\"inline\"><input type=\"hidden\" name=\"csrf_token\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<a href=\"/\" target=\"_blank\" class=\"px-2.5 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs text-admin-content-muted hover:text-admin-content transition-colors flex items-center gap-1.5 font-medium\" title=\"Открыть сайт в новой вкладке\"><span class=\"hidden sm:inline\">Открыть сайт</span> <svg class=\"w-3.5 h-3.5 text-admin-content-muted\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14\"></path></svg></a><form method=\"POST\" action=\"/admin/logout\" class=\"inline\"><input type=\"hidden\" name=\"csrf_token\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var39 string
-			templ_7745c5c3_Var39, templ_7745c5c3_Err = templruntime.NewAttributeExpression(auth.CSRFTokenFromContext(ctx)).Resolve(ctx)
+			var templ_7745c5c3_Var40 string
+			templ_7745c5c3_Var40, templ_7745c5c3_Err = templruntime.NewAttributeExpression(auth.CSRFTokenFromContext(ctx)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 567, Col: 84}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 570, Col: 84}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var39)
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var40)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "\"> <button type=\"submit\" class=\"px-2.5 py-1.5 rounded-lg border border-admin-border text-admin-content-muted hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border text-xs transition-colors flex items-center gap-1.5 font-medium cursor-pointer\" title=\"Выйти из панели\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v2\"></path></svg> <span class=\"hidden sm:inline\">Выход</span></button></form></div></header><!-- Тонкая линия прогресса HTMX --><div id=\"admin-htmx-indicator\" class=\"h-0.5 w-full bg-admin-border-subtle overflow-hidden sticky top-13 z-30\" aria-hidden=\"true\"><div class=\"admin-progress-bar h-full w-1/2 bg-admin-accent\"></div></div><!-- Focus Mode Minimalist Top Bar (Фича 5: UX-фокус UltimaPress) --><div x-show=\"focusMode\" x-cloak class=\"sticky top-0 z-40 h-13 bg-admin-header backdrop-blur-md border-b border-admin-border px-4 sm:px-8 flex items-center justify-between\"><div class=\"flex items-center gap-2.5\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center font-bold text-xs font-mono\">FM</div><div class=\"flex items-center gap-2 text-xs\"><span class=\"font-semibold text-admin-content\">Режим Focus Mode</span> <span class=\"hidden sm:inline text-admin-content-muted\">Чистый редактор без отвлекающих элементов</span></div></div><div class=\"flex items-center gap-2.5\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "\"> <button type=\"submit\" class=\"px-2.5 py-1.5 rounded-lg border border-admin-border text-admin-content-muted hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border text-xs transition-colors flex items-center gap-1.5 font-medium cursor-pointer\" title=\"Выйти из панели\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v2\"></path></svg> <span class=\"hidden sm:inline\">Выход</span></button></form></div></header><!-- Тонкая линия прогресса HTMX --><div id=\"admin-htmx-indicator\" class=\"h-0.5 w-full bg-admin-border-subtle overflow-hidden sticky top-13 z-30\" aria-hidden=\"true\"><div class=\"admin-progress-bar h-full w-1/2 bg-admin-accent\"></div></div><!-- Focus Mode Minimalist Top Bar (Фича 5: UX-фокус UltimaPress) --><div x-show=\"focusMode\" x-cloak class=\"sticky top-0 z-40 h-13 bg-admin-header backdrop-blur-md border-b border-admin-border px-4 sm:px-8 flex items-center justify-between\"><div class=\"flex items-center gap-2.5\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent-muted border border-admin-accent-border text-admin-accent flex items-center justify-center font-bold text-xs font-mono\">FM</div><div class=\"flex items-center gap-2 text-xs\"><span class=\"font-semibold text-admin-content\">Режим Focus Mode</span> <span class=\"hidden sm:inline text-admin-content-muted\">Чистый редактор без отвлекающих элементов</span></div></div><div class=\"flex items-center gap-2.5\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -915,7 +928,7 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<span class=\"text-[11px] font-mono text-admin-content-subtle hidden md:inline\">Esc для выхода</span> <button type=\"button\" @click=\"focusMode = false\" class=\"px-3 py-1.5 rounded-lg bg-admin-surface hover:bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg> <span>Выйти из фокуса</span></button></div></div><!-- Глобальный баннер сетевой ошибки HTMX --><div x-show=\"htmxError\" x-cloak class=\"mx-4 sm:mx-6 mt-4 p-3 rounded-lg bg-admin-danger-muted border border-admin-danger-border text-admin-danger text-xs flex items-center justify-between gap-3\" role=\"alert\"><span x-text=\"htmxError\"></span><div class=\"flex items-center gap-2 shrink-0\"><button type=\"button\" @click=\"openTab(currentTab, '/admin/tab/' + currentTab)\" class=\"px-2.5 py-1 rounded-md bg-admin-surface border border-admin-danger-border text-admin-danger font-medium hover:bg-admin-surface-muted cursor-pointer\">Повторить</button> <button type=\"button\" @click=\"htmxError = ''\" class=\"p-1 text-admin-danger hover:opacity-75 cursor-pointer\" aria-label=\"Скрыть уведомление об ошибке\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div></div><!-- Основная контентная область с HTMX-свопом --><main id=\"admin-tab-content\" class=\"@container flex-1 w-full min-w-0\" :class=\"focusMode ? 'max-w-4xl mx-auto px-4 sm:px-6 py-6' : ((currentTab === 'blocks' || currentTab === 'editor') ? 'p-0' : 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6')\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<span class=\"text-2xs font-mono text-admin-content-subtle hidden md:inline\">Esc для выхода</span> <button type=\"button\" @click=\"focusMode = false\" class=\"px-3 py-1.5 rounded-lg bg-admin-surface hover:bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg> <span>Выйти из фокуса</span></button></div></div><!-- Глобальный баннер сетевой ошибки HTMX --><div x-show=\"htmxError\" x-cloak class=\"mx-4 sm:mx-6 mt-4 p-3 rounded-lg bg-admin-danger-muted border border-admin-danger-border text-admin-danger text-xs flex items-center justify-between gap-3\" role=\"alert\"><span x-text=\"htmxError\"></span><div class=\"flex items-center gap-2 shrink-0\"><button type=\"button\" @click=\"openTab(currentTab, '/admin/tab/' + currentTab)\" class=\"px-2.5 py-1 rounded-md bg-admin-surface border border-admin-danger-border text-admin-danger font-medium hover:bg-admin-surface-muted cursor-pointer\">Повторить</button> <button type=\"button\" @click=\"htmxError = ''\" class=\"p-1 text-admin-danger hover:opacity-75 cursor-pointer\" aria-label=\"Скрыть уведомление об ошибке\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div></div><!-- Основная контентная область с HTMX-свопом --><main id=\"admin-tab-content\" class=\"@container flex-1 w-full min-w-0\" :class=\"focusMode ? 'max-w-4xl mx-auto px-4 sm:px-6 py-6' : ((currentTab === 'blocks' || currentTab === 'editor') ? 'p-0' : 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6')\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -940,22 +953,22 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 					return templ_7745c5c3_Err
 				}
 			} else if activeTab == "media" && isTabActive("media", modules) {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<div hx-get=\"/admin/tab/media\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка медиатеки...</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<div hx-get=\"/admin/tab/media\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка медиатеки...</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			} else if activeTab == "orders" && isTabActive("orders", modules) {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<div hx-get=\"/admin/tab/orders\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка заказов...</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<div hx-get=\"/admin/tab/orders\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка заказов...</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			} else if activeTab == "coupons" && isTabActive("coupons", modules) {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<div hx-get=\"/admin/tab/coupons\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка промокодов...</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<div hx-get=\"/admin/tab/coupons\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка промокодов...</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			} else if activeTab == "careers" && isTabActive("careers", modules) {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<div hx-get=\"/admin/tab/careers\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка вакансий...</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<div hx-get=\"/admin/tab/careers\" hx-trigger=\"load\" hx-swap=\"outerHTML\" class=\"p-8 text-center text-xs text-admin-content-muted\">Загрузка вакансий...</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1000,71 +1013,71 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "</main></div><!-- Мобильная шторка навигации (< md) на нативном <dialog> --><dialog id=\"admin-mobile-nav-dialog\" onclick=\"if (event.target === this) this.close()\" class=\"admin-drawer-left fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-admin-sidebar border-r border-admin-border p-0 text-admin-content shadow-xl z-50 md:hidden\"><div class=\"h-13 px-4 border-b border-admin-border flex items-center justify-between\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent text-admin-on-accent flex items-center justify-center font-bold text-xs font-mono shrink-0\">SC</div><span class=\"font-semibold text-xs text-admin-content truncate\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "</main></div><!-- Мобильная шторка навигации (< md) на нативном <dialog> --><dialog id=\"admin-mobile-nav-dialog\" onclick=\"if (event.target === this) this.close()\" class=\"admin-drawer-left fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-admin-sidebar border-r border-admin-border p-0 text-admin-content shadow-xl z-50 md:hidden\"><div class=\"h-13 px-4 border-b border-admin-border flex items-center justify-between\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"w-7 h-7 rounded-lg bg-admin-accent text-admin-on-accent flex items-center justify-center font-bold text-xs font-mono shrink-0\">SC</div><span class=\"font-semibold text-xs text-admin-content truncate\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var40 string
-			templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
+			var templ_7745c5c3_Var41 string
+			templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs(settings.SiteName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 708, Col: 89}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 711, Col: 89}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var40))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var41))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "</span></div><button type=\"button\" onclick=\"document.getElementById('admin-mobile-nav-dialog').close()\" class=\"p-1.5 rounded-lg text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted cursor-pointer\" aria-label=\"Закрыть меню\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><nav class=\"p-3 space-y-4 overflow-y-auto max-h-[calc(100dvh-52px)]\" aria-label=\"Мобильная навигация\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "</span></div><button type=\"button\" onclick=\"document.getElementById('admin-mobile-nav-dialog').close()\" class=\"p-1.5 rounded-lg text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted cursor-pointer\" aria-label=\"Закрыть меню\"><svg class=\"w-4 h-4\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><nav class=\"p-3 space-y-4 overflow-y-auto max-h-[calc(100dvh-52px)]\" aria-label=\"Мобильная навигация\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, grp := range adminModuleGroups() {
 				grpModules := filterModulesByGroup(modules, grp.Key)
 				if len(grpModules) > 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<div class=\"space-y-0.5\"><div class=\"px-2.5 pb-1 text-[11px] font-medium text-admin-content-subtle\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 82, "<div class=\"space-y-0.5\"><div class=\"px-2.5 pb-1 text-2xs font-medium text-admin-content-subtle\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var41 string
-					templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs(grp.Label)
+					var templ_7745c5c3_Var42 string
+					templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs(grp.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 728, Col: 20}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 731, Col: 20}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var41))
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 82, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 83, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					for _, mod := range grpModules {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 83, "<button type=\"button\" @click=\"")
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
-						var templ_7745c5c3_Var42 string
-						templ_7745c5c3_Var42, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("document.getElementById('admin-mobile-nav-dialog').close(); openTab('%s', '%s')", mod.ID, mod.Route)).Resolve(ctx)
-						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 733, Col: 132}
-						}
-						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var42)
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "\" :class=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "<button type=\"button\" @click=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var43 string
-						templ_7745c5c3_Var43, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("currentTab === '%s' ? 'bg-admin-surface-active text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted/70'", mod.ID)).Resolve(ctx)
+						templ_7745c5c3_Var43, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("document.getElementById('admin-mobile-nav-dialog').close(); openTab('%s', '%s')", mod.ID, mod.Route)).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 734, Col: 208}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 736, Col: 132}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var43)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 85, "\" class=\"w-full px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span class=\"flex items-center gap-2.5 min-w-0\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 85, "\" :class=\"")
+						if templ_7745c5c3_Err != nil {
+							return templ_7745c5c3_Err
+						}
+						var templ_7745c5c3_Var44 string
+						templ_7745c5c3_Var44, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("currentTab === '%s' ? 'bg-admin-surface-active text-admin-content font-semibold' : 'text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted/70'", mod.ID)).Resolve(ctx)
+						if templ_7745c5c3_Err != nil {
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 737, Col: 208}
+						}
+						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var44)
+						if templ_7745c5c3_Err != nil {
+							return templ_7745c5c3_Err
+						}
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 86, "\" class=\"w-full px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span class=\"flex items-center gap-2.5 min-w-0\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1072,20 +1085,20 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 86, "<span class=\"truncate\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 87, "<span class=\"truncate\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						var templ_7745c5c3_Var44 string
-						templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
+						var templ_7745c5c3_Var45 string
+						templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 739, Col: 45}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 742, Col: 45}
 						}
-						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
+						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 87, "</span></span> ")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 88, "</span></span> ")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1094,25 +1107,25 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 								templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 								templ_7745c5c3_Buffer := templ.GetBuffer()
 								var templ_7745c5c3_ElementScripts []templ.ComponentScript
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 88, "<span class=\"")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "<span class=\"")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								var templ_7745c5c3_Var45 = []any{"px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-medium border " + mod.BadgeClass}
-								templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var45...)
+								var templ_7745c5c3_Var46 = []any{"px-1.5 py-0.5 rounded-md text-2xs font-mono tabular-nums font-medium border " + mod.BadgeClass}
+								templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var46...)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								var templ_7745c5c3_Var46 string
-								templ_7745c5c3_Var46, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var45).String()).Resolve(ctx)
+								var templ_7745c5c3_Var47 string
+								templ_7745c5c3_Var47, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var46).String()).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
 									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 1, Col: 0}
 								}
-								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var46)
+								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var47)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "\"")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 90, "\"")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -1126,80 +1139,80 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 								}
 								templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 90, ">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, ">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							var templ_7745c5c3_Var47 string
-							templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
+							var templ_7745c5c3_Var48 string
+							templ_7745c5c3_Var48, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 743, Col: 47}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 746, Col: 47}
 							}
-							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
+							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var48))
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "</span>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 92, "</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 92, "</button>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 93, "</button>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 93, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 94, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 94, "</nav></dialog><!-- Командная палитра быстрого перехода (⌘K / Ctrl+K) --><dialog id=\"admin-command-palette\" onclick=\"if (event.target === this) this.close()\" class=\"admin-dialog fixed top-[12vh] mx-auto w-[92vw] max-w-lg rounded-xl bg-admin-surface-elevated border border-admin-border p-0 text-admin-content shadow-xl\"><div class=\"flex items-center gap-2.5 px-4 py-3 border-b border-admin-border\"><svg class=\"w-4 h-4 text-admin-content-subtle shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <input type=\"search\" x-ref=\"cmdSearchInput\" x-model=\"cmdQuery\" placeholder=\"Перейти в раздел или выполнить действие...\" class=\"w-full bg-transparent rounded-md px-1.5 py-0.5 text-sm text-admin-content placeholder:text-admin-content-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"> <button type=\"button\" @click=\"closeCommandPalette()\" class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-[10px] font-mono text-admin-content-subtle hover:text-admin-content cursor-pointer shrink-0\">ESC</button></div><div class=\"max-h-80 overflow-y-auto p-2 space-y-1\"><div class=\"px-2.5 pt-1 pb-1 text-[11px] font-medium text-admin-content-subtle\">Разделы</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "</nav></dialog><!-- Командная палитра быстрого перехода (⌘K / Ctrl+K) --><dialog id=\"admin-command-palette\" onclick=\"if (event.target === this) this.close()\" class=\"admin-dialog fixed top-[12vh] mx-auto w-[92vw] max-w-lg rounded-xl bg-admin-surface-elevated border border-admin-border p-0 text-admin-content shadow-xl\"><div class=\"flex items-center gap-2.5 px-4 py-3 border-b border-admin-border\"><svg class=\"w-4 h-4 text-admin-content-subtle shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"></path></svg> <input type=\"search\" x-ref=\"cmdSearchInput\" x-model=\"cmdQuery\" placeholder=\"Перейти в раздел или выполнить действие...\" class=\"w-full bg-transparent rounded-md px-1.5 py-0.5 text-sm text-admin-content placeholder:text-admin-content-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\"> <button type=\"button\" @click=\"closeCommandPalette()\" class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-2xs font-mono text-admin-content-subtle hover:text-admin-content cursor-pointer shrink-0\">ESC</button></div><div class=\"max-h-80 overflow-y-auto p-2 space-y-1\"><div class=\"px-2.5 pt-1 pb-1 text-2xs font-medium text-admin-content-subtle\">Разделы</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, mod := range modules {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "<button type=\"button\" data-cmd-title=\"")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var48 string
-				templ_7745c5c3_Var48, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Title + " " + mod.ID).Resolve(ctx)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 785, Col: 48}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var48)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 96, "\" x-show=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 96, "<button type=\"button\" data-cmd-title=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var49 string
-				templ_7745c5c3_Var49, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())")).Resolve(ctx)
+				templ_7745c5c3_Var49, templ_7745c5c3_Err = templruntime.NewAttributeExpression(mod.Title + " " + mod.ID).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 786, Col: 125}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 788, Col: 48}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var49)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 97, "\" @click=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 97, "\" x-show=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var50 string
-				templ_7745c5c3_Var50, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("closeCommandPalette(); openTab('%s', '%s')", mod.ID, mod.Route)).Resolve(ctx)
+				templ_7745c5c3_Var50, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())")).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 787, Col: 92}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 789, Col: 125}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var50)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 98, "\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span class=\"flex items-center gap-2.5 min-w-0\"><span class=\"text-admin-content-muted\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 98, "\" @click=\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var51 string
+				templ_7745c5c3_Var51, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("closeCommandPalette(); openTab('%s', '%s')", mod.ID, mod.Route)).Resolve(ctx)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 790, Col: 92}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var51)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span class=\"flex items-center gap-2.5 min-w-0\"><span class=\"text-admin-content-muted\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1207,20 +1220,20 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 99, "</span> <span class=\"font-medium truncate\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 100, "</span> <span class=\"font-medium truncate\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var51 string
-				templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
+				var templ_7745c5c3_Var52 string
+				templ_7745c5c3_Var52, templ_7745c5c3_Err = templ.JoinStringErrs(mod.Title)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 792, Col: 54}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 795, Col: 54}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var52))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 100, "</span></span> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 101, "</span></span> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1229,25 +1242,25 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 						templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 						templ_7745c5c3_Buffer := templ.GetBuffer()
 						var templ_7745c5c3_ElementScripts []templ.ComponentScript
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 101, "<span class=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "<span class=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						var templ_7745c5c3_Var52 = []any{"px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-medium border " + mod.BadgeClass}
-						templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var52...)
+						var templ_7745c5c3_Var53 = []any{"px-1.5 py-0.5 rounded-md text-2xs font-mono tabular-nums font-medium border " + mod.BadgeClass}
+						templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var53...)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						var templ_7745c5c3_Var53 string
-						templ_7745c5c3_Var53, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var52).String()).Resolve(ctx)
+						var templ_7745c5c3_Var54 string
+						templ_7745c5c3_Var54, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var53).String()).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
 							return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 1, Col: 0}
 						}
-						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var53)
+						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var54)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1261,30 +1274,30 @@ func ClientDashboard(settings models.SiteSettings, content models.SiteContent, l
 						}
 						templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, ">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, ">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var54 string
-					templ_7745c5c3_Var54, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
+					var templ_7745c5c3_Var55 string
+					templ_7745c5c3_Var55, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", mod.BadgeCount))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 796, Col: 44}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin.templ`, Line: 799, Col: 44}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var54))
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var55))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, "</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 105, "</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 105, "</button>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "</button>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<div class=\"px-2.5 pt-2 pb-1 text-[11px] font-medium text-admin-content-subtle border-t border-admin-border-subtle mt-1\">Действия</div><button type=\"button\" data-cmd-title=\"свернуть развернуть боковую панель сайдбар меню\" x-show=\"!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())\" @click=\"closeCommandPalette(); toggleSidebar()\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span>Переключить компактность меню</span> <kbd class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-[10px] font-mono text-admin-content-subtle\">[</kbd></button> <a href=\"/\" target=\"_blank\" data-cmd-title=\"открыть сайт витрина предпросмотр\" x-show=\"!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())\" @click=\"closeCommandPalette()\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors text-left\"><span>Открыть сайт в новой вкладке</span> <span class=\"text-[11px] font-mono text-admin-content-subtle\">↗</span></a><div x-show=\"!cmdHasMatches()\" x-cloak class=\"p-6 text-center text-xs text-admin-content-muted\">Раздел или действие не найдены</div></div></dialog><!-- Глобальная лента Toast-уведомлений --><div class=\"fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none\" aria-live=\"polite\"><template x-for=\"toast in toasts\" :key=\"toast.id\"><div class=\"pointer-events-auto p-3 rounded-lg border shadow-lg bg-admin-surface-elevated text-xs flex items-center justify-between gap-2.5\" :class=\"toast.tone === 'success' ? 'border-admin-success-border text-admin-success' : (toast.tone === 'error' ? 'border-admin-danger-border text-admin-danger' : 'border-admin-border text-admin-content')\"><span class=\"font-medium\" x-text=\"toast.message\"></span> <button type=\"button\" @click=\"dismissToast(toast.id)\" class=\"p-0.5 text-admin-content-subtle hover:text-admin-content cursor-pointer shrink-0\" aria-label=\"Скрыть уведомление\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div></template></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "<div class=\"px-2.5 pt-2 pb-1 text-2xs font-medium text-admin-content-subtle border-t border-admin-border-subtle mt-1\">Действия</div><button type=\"button\" data-cmd-title=\"свернуть развернуть боковую панель сайдбар меню\" x-show=\"!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())\" @click=\"closeCommandPalette(); toggleSidebar()\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors cursor-pointer text-left\"><span>Переключить компактность меню</span> <kbd class=\"px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-2xs font-mono text-admin-content-subtle\">[</kbd></button> <a href=\"/\" target=\"_blank\" data-cmd-title=\"открыть сайт витрина предпросмотр\" x-show=\"!cmdQuery.trim() || $el.dataset.cmdTitle.toLowerCase().includes(cmdQuery.trim().toLowerCase())\" @click=\"closeCommandPalette()\" class=\"w-full px-3 py-2 rounded-lg text-xs text-admin-content hover:bg-admin-surface-hover flex items-center justify-between gap-2 transition-colors text-left\"><span>Открыть сайт в новой вкладке</span> <span class=\"text-2xs font-mono text-admin-content-subtle\">↗</span></a><div x-show=\"!cmdHasMatches()\" x-cloak class=\"p-6 text-center text-xs text-admin-content-muted\">Раздел или действие не найдены</div></div></dialog><!-- Диалог подтверждения действий (замена window.confirm) --><dialog id=\"admin-confirm-dialog\" aria-labelledby=\"admin-confirm-title\" onclick=\"if (event.target === this) this.close()\" class=\"admin-dialog fixed mx-auto w-[92vw] max-w-sm rounded-xl bg-admin-surface-elevated border border-admin-border p-0 text-admin-content shadow-xl\"><form method=\"dialog\" class=\"p-5\"><h2 id=\"admin-confirm-title\" class=\"text-sm font-semibold text-admin-content mb-1.5\">Подтвердите действие</h2><p data-confirm-message class=\"text-xs text-admin-content-muted leading-relaxed mb-5\"></p><div class=\"flex justify-end gap-2\"><button value=\"cancel\" autofocus class=\"px-3 py-1.5 rounded-lg border border-admin-border bg-admin-surface hover:bg-admin-surface-muted text-xs font-medium text-admin-content cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus\">Отмена</button> <button value=\"ok\" data-confirm-ok class=\"px-3 py-1.5 rounded-lg bg-admin-accent text-admin-on-accent text-xs font-semibold cursor-pointer\">Подтвердить</button></div></form></dialog><!-- Глобальная лента Toast-уведомлений --><div class=\"fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none\" aria-live=\"polite\"><template x-for=\"toast in toasts\" :key=\"toast.id\"><div class=\"pointer-events-auto p-3 rounded-lg border shadow-lg bg-admin-surface-elevated text-xs flex items-center justify-between gap-2.5\" :class=\"toast.tone === 'success' ? 'border-admin-success-border text-admin-success' : (toast.tone === 'error' ? 'border-admin-danger-border text-admin-danger' : (toast.tone === 'warning' ? 'border-admin-warning-border text-admin-warning' : 'border-admin-border text-admin-content'))\"><span class=\"font-medium\" x-text=\"toast.message\"></span> <button type=\"button\" @click=\"dismissToast(toast.id)\" class=\"p-0.5 text-admin-content-subtle hover:text-admin-content cursor-pointer shrink-0\" aria-label=\"Скрыть уведомление\"><svg class=\"w-3.5 h-3.5\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div></template></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

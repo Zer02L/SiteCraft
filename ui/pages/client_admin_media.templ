@@ -101,7 +101,7 @@ templ AdminMediaTab(files []MediaFileItem) {
 									<div class="truncate text-xs font-medium text-admin-content" title={ f.Filename }>
 										{ f.Filename }
 									</div>
-									<div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-mono text-admin-content-subtle">
+									<div class="flex items-center gap-1.5 flex-wrap mt-1 text-2xs font-mono text-admin-content-subtle">
 										if f.SizeStr != "" {
 											<span>{ f.SizeStr }</span>
 										}
@@ -128,12 +128,12 @@ templ AdminMediaTab(files []MediaFileItem) {
 										value={ f.AltText }
 										placeholder="alt-текст"
 										aria-label={ "Alt-текст для " + f.Filename }
-										class="admin-input min-w-0 flex-1 px-2 py-1 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-[11px]"
+										class="admin-input min-w-0 flex-1 px-2 py-1 rounded bg-admin-surface-muted border border-admin-border text-admin-content text-2xs"
 									/>
-									<button type="submit" class="px-2 py-1 rounded bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-[10px] text-admin-content cursor-pointer shrink-0">OK</button>
+									<button type="submit" class="px-2 py-1 rounded bg-admin-surface-muted hover:bg-admin-surface-hover border border-admin-border text-2xs text-admin-content cursor-pointer shrink-0">OK</button>
 								</form>
 
-								<div class="flex items-center gap-1 flex-wrap text-[10px] font-mono">
+								<div class="flex items-center gap-1 flex-wrap text-2xs font-mono">
 									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/thumb/%s'); $dispatch('admin-toast', { message: 'URL thumb скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">thumb</button>
 									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/md/%s'); $dispatch('admin-toast', { message: 'URL md скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">md</button>
 									<button type="button" @click={ fmt.Sprintf("navigator.clipboard.writeText('/media/lg/%s'); $dispatch('admin-toast', { message: 'URL lg скопирован', tone: 'success' });", f.Filename) } class="px-1.5 py-0.5 rounded bg-admin-surface-muted border border-admin-border text-admin-content-muted hover:text-admin-content cursor-pointer">lg</button>
@@ -145,7 +145,7 @@ templ AdminMediaTab(files []MediaFileItem) {
 										href={ f.URL }
 										target="_blank"
 										rel="noopener noreferrer"
-										class="text-[11px] text-admin-accent hover:underline"
+										class="text-2xs text-admin-accent hover:underline"
 									>
 										Открыть
 									</a>
@@ -160,7 +160,7 @@ templ AdminMediaTab(files []MediaFileItem) {
 										}() }
 										hx-target="#admin-tab-content"
 										hx-swap="innerHTML"
-										class="text-[11px] text-admin-danger hover:underline cursor-pointer"
+										class="text-2xs text-admin-danger hover:underline cursor-pointer"
 									>
 										Удалить
 									</button>

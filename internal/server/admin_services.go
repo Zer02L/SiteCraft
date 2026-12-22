@@ -88,8 +88,10 @@ func (s *Server) HandleAdminSaveService(w http.ResponseWriter, r *http.Request) 
 
 	if err := s.Repo.SaveService(ctx, item); err != nil {
 		slog.Error("failed to save service", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось сохранить услугу","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Услуга сохранена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, r.URL.Query().Get("filter"))
@@ -100,8 +102,10 @@ func (s *Server) HandleAdminToggleService(w http.ResponseWriter, r *http.Request
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.ToggleService(ctx, id); err != nil {
 		slog.Error("failed to toggle service", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус услуги","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус услуги обновлён","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, r.URL.Query().Get("filter"))
@@ -112,8 +116,10 @@ func (s *Server) HandleAdminTrashService(w http.ResponseWriter, r *http.Request)
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.SoftDeleteService(ctx, id); err != nil {
 		slog.Error("failed to trash service", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось переместить услугу в корзину","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Услуга перемещена в корзину","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, r.URL.Query().Get("filter"))
@@ -124,8 +130,10 @@ func (s *Server) HandleAdminRestoreService(w http.ResponseWriter, r *http.Reques
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.RestoreService(ctx, id); err != nil {
 		slog.Error("failed to restore service", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось восстановить услугу","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Услуга восстановлена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, "trash")
@@ -136,8 +144,10 @@ func (s *Server) HandleAdminPermanentDeleteService(w http.ResponseWriter, r *htt
 	id := chi.URLParam(r, "id")
 	if err := s.Repo.DeleteServicePermanent(ctx, id); err != nil {
 		slog.Error("failed to permanently delete service", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось удалить услугу","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Услуга удалена навсегда","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, "trash")
@@ -147,8 +157,10 @@ func (s *Server) HandleAdminEmptyServicesTrash(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 	if err := s.Repo.EmptyServicesTrash(ctx); err != nil {
 		slog.Error("failed to empty services trash", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось очистить корзину","tone":"error"}}`)
 	} else {
 		s.publishSiteMutated(ctx, "services")
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Корзина очищена","tone":"success"}}`)
 	}
 	w.Header().Set("HX-Trigger", "refreshChecklist")
 	s.renderServicesTab(w, r, "trash")
@@ -181,8 +193,10 @@ func (s *Server) HandleAdminReorderService(w http.ResponseWriter, r *http.Reques
 				}
 				if err := s.Repo.SwapServiceOrder(ctx, svc.ID, orderCur, other.ID, orderOther); err != nil {
 					slog.Error("failed to reorder service", "id", id, "dir", dir, "error", err)
+					w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось изменить порядок услуг","tone":"error"}}`)
 				} else {
 					s.publishSiteMutated(ctx, "services")
+					w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Порядок услуг обновлён","tone":"success"}}`)
 				}
 			}
 			break

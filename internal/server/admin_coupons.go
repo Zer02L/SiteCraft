@@ -104,6 +104,9 @@ func (s *Server) HandleAdminToggleCoupon(w http.ResponseWriter, r *http.Request)
 	id := chi.URLParam(r, "id")
 	if err := s.Queries.ToggleCouponActive(r.Context(), id); err != nil {
 		slog.Error("failed to toggle coupon", "id", id, "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось обновить статус промокода","tone":"error"}}`)
+	} else {
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Статус промокода обновлён","tone":"success"}}`)
 	}
 	s.HandleAdminTabCoupons(w, r)
 }

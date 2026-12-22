@@ -37,6 +37,11 @@
   --color-admin-warning: var(--admin-warning);
   --color-admin-warning-muted: var(--admin-warning-muted);
   --color-admin-warning-border: var(--admin-warning-border);
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.25 / 0.8125);
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: calc(1 / 0.75);
 }
 
 /* Admin workbench body backdrop (scoped strictly to admin_input.css, not storefront styles.css) */
@@ -198,11 +203,20 @@ html[data-admin-theme="light"] body {
   pointer-events: none;
   transition: opacity 150ms ease;
 }
-#admin-htmx-indicator.htmx-request {
+#admin-htmx-indicator.htmx-request,
+#admin-htmx-indicator.is-loading {
   opacity: 1;
 }
-#admin-htmx-indicator.htmx-request .admin-progress-bar {
+#admin-htmx-indicator.htmx-request .admin-progress-bar,
+#admin-htmx-indicator.is-loading .admin-progress-bar {
   animation: admin-htmx-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+form.htmx-request :is(button[type="submit"], button:not([type])),
+button.htmx-request {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: progress;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -214,7 +228,8 @@ html[data-admin-theme="light"] body {
   .admin-drawer-left::backdrop,
   .admin-popover,
   #admin-htmx-indicator,
-  #admin-htmx-indicator.htmx-request .admin-progress-bar {
+  #admin-htmx-indicator.htmx-request .admin-progress-bar,
+  #admin-htmx-indicator.is-loading .admin-progress-bar {
     transition: none !important;
     animation: none !important;
   }

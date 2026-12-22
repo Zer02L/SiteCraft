@@ -64,8 +64,10 @@ func TestClientDashboardWorkbenchContracts(t *testing.T) {
 		`id="admin-checklist-dialog"`,
 		`id="admin-mobile-nav-dialog"`,
 		`id="admin-command-palette"`,
+		`id="admin-confirm-dialog"`,
 		`id="admin-htmx-indicator"`,
 		`id="lead-detail-dialog"`,
+		`js/admin-ux.js`,
 		"toggleSidebar()",
 	} {
 		if !strings.Contains(out, want) {
@@ -88,6 +90,14 @@ func TestClientDashboardWorkbenchContracts(t *testing.T) {
 		if strings.Contains(aiOut, forbidden) {
 			t.Errorf("ClientAITab still contains forbidden raw color class %q", forbidden)
 		}
+	}
+
+	var settingsBuf bytes.Buffer
+	if err := AdminSettingsTab(settings, content, "").Render(context.Background(), &settingsBuf); err != nil {
+		t.Fatalf("render AdminSettingsTab: %v", err)
+	}
+	if !strings.Contains(settingsBuf.String(), "data-dirty-guard") {
+		t.Errorf("AdminSettingsTab missing data-dirty-guard attribute")
 	}
 }
 

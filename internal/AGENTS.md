@@ -42,7 +42,7 @@ Owns all server-side application logic, data persistence, HTTP routing, real-tim
   - `SITECRAFT_SECRET_KEY` (or `ADMIN_SECRET_KEY`) is required in production for encrypting secrets at rest (`internal/secrets/secrets.go`: `ai_api_key_encrypted`, `telegram_bot_token`, `payment_secret`, `turnstile_secret_key`) and HMAC booking action tokens; non-production uses a `0600` `.sitecraft_master.key` in the data dir (or ephemeral key under `go test`).
   - Public forms (`HandleCreateLead`, `HandleApplyVacancy`, `HandleSubmitReview`, `HandleCheckout`, `HandleCreatePayment`) enforce honeypots, rune-length bounds, and `HTTPMaxBodySizeMiddleware` (`http.MaxBytesReader`). `HandleSubmitReview` validates `rating` (1–5) and queues new reviews as `is_published = 0` for moderation. `HandleSetLang` validates local `Referer` targets; `HandleAdminExportLeadsCSV` uses `encoding/csv` with formula escaping; `NewHTTPServer` sets `ReadHeaderTimeout` and `IdleTimeout` with zero `WriteTimeout` for SSE.
 - Granular Cache-Control: adhere to caching policies (`public, max-age=...` for static/public cacheable routes; `private, no-cache, no-store` for authenticated `/admin` routes).
-- HTMX Responses: handlers return partial Templ components or OOB swaps for dynamic interactions.
+- HTMX Responses: handlers return partial Templ components or OOB swaps for dynamic interactions. Admin mutation handlers emit `HX-Trigger-After-Settle` JSON `{"admin-toast":{"message":"...","tone":"success|error|warning|info"}}` (decoded on the client by `ui/assets/js/admin-ux.js` because htmx 4 ignores `HX-Trigger-After-Settle` and Fetch decodes headers as Latin-1); keep `HX-Trigger: refreshChecklist` separate.
 
 ## Work Guidance
 

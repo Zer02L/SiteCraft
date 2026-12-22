@@ -415,7 +415,7 @@ func LeadRowSingle(lead models.Lead) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if lead.Email != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<div class=\"text-[11px] text-admin-content-muted font-normal break-all\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<div class=\"text-2xs text-admin-content-muted font-normal break-all\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -544,14 +544,14 @@ func LeadRowSingle(lead models.Lead) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if lead.BookingTime != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<div class=\"text-[11px] text-admin-content-subtle font-mono mt-0.5 ml-5 tabular-nums\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<div class=\"text-2xs text-admin-content-subtle font-mono mt-0.5 ml-5 tabular-nums\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(lead.BookingTime)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_leads.templ`, Line: 283, Col: 110}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/client_admin_leads.templ`, Line: 283, Col: 107}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -752,7 +752,7 @@ func LeadDetailsCell(lead models.Lead) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if lead.Source != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-[10px] font-mono border border-admin-border\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-2xs font-mono border border-admin-border\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -772,7 +772,7 @@ func LeadDetailsCell(lead models.Lead) templ.Component {
 			}
 			if lead.Payload != nil {
 				if utmSource, ok := lead.Payload["utm_source"].(string); ok && utmSource != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-accent-muted text-admin-accent text-[10px] font-mono border border-admin-accent-border\" title=\"UTM Source\">utm: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-accent-muted text-admin-accent text-2xs font-mono border border-admin-accent-border\" title=\"UTM Source\">utm: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -795,7 +795,7 @@ func LeadDetailsCell(lead models.Lead) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if utmCampaign, ok := lead.Payload["utm_campaign"].(string); ok && utmCampaign != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-[10px] font-mono border border-admin-border\" title=\"UTM Campaign\">cmp: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<span class=\"inline-block px-1.5 py-0.5 rounded bg-admin-surface-muted text-admin-content-muted text-2xs font-mono border border-admin-border\" title=\"UTM Campaign\">cmp: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -820,7 +820,7 @@ func LeadDetailsCell(lead models.Lead) templ.Component {
 			}
 			if lead.Payload != nil {
 				if qMap, ok := lead.Payload["quiz_summary"].(map[string]interface{}); ok {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<div class=\"text-[11px] text-admin-warning font-medium font-mono\">Квиз-смета: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<div class=\"text-2xs text-admin-warning font-medium font-mono\">Квиз-смета: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -893,7 +893,7 @@ func LeadsBadges(newCount int, inProgressCount int, totalCount int) templ.Compon
 			return templ_7745c5c3_Err
 		}
 		if newCount > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-admin-danger-muted text-admin-danger border border-admin-danger-border\" title=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-semibold bg-admin-danger-muted text-admin-danger border border-admin-danger-border\" title=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -925,7 +925,7 @@ func LeadsBadges(newCount int, inProgressCount int, totalCount int) templ.Compon
 			}
 		}
 		if inProgressCount > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border\" title=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border\" title=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -990,7 +990,7 @@ func LeadRowWithOOBBadges(lead models.Lead, newCount int, inProgressCount int, t
 			return templ_7745c5c3_Err
 		}
 		if newCount > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 86, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-admin-danger-muted text-admin-danger border border-admin-danger-border\" title=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 86, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-semibold bg-admin-danger-muted text-admin-danger border border-admin-danger-border\" title=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1022,7 +1022,7 @@ func LeadRowWithOOBBadges(lead models.Lead, newCount int, inProgressCount int, t
 			}
 		}
 		if inProgressCount > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border\" title=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "<span class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border\" title=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
