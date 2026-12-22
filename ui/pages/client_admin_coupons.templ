@@ -6,7 +6,11 @@ import (
 )
 
 templ ClientCouponsTab(coupons []models.Coupon) {
-	<div class="space-y-6 max-w-5xl">
+	<div
+		data-component="ClientCouponsTab"
+		data-source="ui/pages/client_admin_coupons.templ"
+		class="space-y-6 max-w-5xl"
+	>
 		<div class="pb-4 border-b border-admin-border">
 			<h2 class="text-lg font-semibold text-admin-content tracking-tight">Промокоды</h2>
 			<p class="text-xs text-admin-content-muted mt-0.5">Скидки в процентах или рублях, лимиты использований и сроки действия</p>
@@ -45,7 +49,7 @@ templ ClientCouponsTab(coupons []models.Coupon) {
 				<label class="block text-xs font-medium text-admin-content-muted mb-1">Лимит (0 — без лимита)</label>
 				<input type="number" min="0" name="usage_limit" value="0" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-sm font-mono"/>
 			</div>
-			<div class="sm:col-span-2 lg:col-span-3 flex items-center justify-between pt-2 border-t border-admin-border">
+			<div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-admin-border">
 				<input type="hidden" name="active" value="0"/>
 				<label class="inline-flex items-center gap-2 text-xs text-admin-content cursor-pointer">
 					<input type="checkbox" name="active" value="1" checked class="rounded border-admin-border accent-admin-accent"/>
@@ -58,84 +62,92 @@ templ ClientCouponsTab(coupons []models.Coupon) {
 		</form>
 
 		if len(coupons) == 0 {
-			<div class="p-8 text-center bg-admin-surface border border-admin-border rounded-xl text-xs text-admin-content-muted">
-				Промокоды ещё не созданы.
-			</div>
+			@AdminEmptyState("Промокодов пока нет", "Промокоды ещё не созданы. Заполните форму выше, чтобы добавить первый.") {
+				<div class="order-1 w-11 h-11 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content-muted flex items-center justify-center mb-3">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
+					</svg>
+				</div>
+			}
 		} else {
-			<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
-				<div class="overflow-x-auto">
-					<table class="tabular-nums w-full text-left text-xs">
-						<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted font-medium">
-							<tr>
-								<th class="py-2.5 px-4">Код</th>
-								<th class="py-2.5 px-4">Скидка</th>
-								<th class="py-2.5 px-4">Мин. заказ</th>
-								<th class="py-2.5 px-4">Использовано</th>
-								<th class="py-2.5 px-4">Срок</th>
-								<th class="py-2.5 px-4">Статус</th>
-								<th class="py-2.5 px-4 text-right">Действия</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-admin-border text-admin-content">
-							for _, c := range coupons {
-								<tr>
-									<td class="py-3 px-4 font-mono font-semibold">{ c.Code }</td>
-									<td class="py-3 px-4 font-mono">
+			<div
+				class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden"
+				style="--admin-cols-sm: minmax(0, 1fr); --admin-cols-lg: minmax(0, 1fr) 130px 130px 130px 160px;"
+			>
+				<div class="hidden @4xl:grid admin-list-grid px-5 py-2.5 bg-admin-surface-muted/60 border-b border-admin-border text-xs font-medium text-admin-content-muted">
+					<div>Промокод и скидка</div>
+					<div>Мин. заказ</div>
+					<div>Использовано</div>
+					<div>Срок</div>
+					<div class="text-right">Статус и действия</div>
+				</div>
+				<ul class="divide-y divide-admin-border text-admin-content tabular-nums" role="list">
+					for _, c := range coupons {
+						<li
+							id={ "coupon-row-" + c.ID }
+							data-coupon-row="1"
+							class="admin-list-row p-4 @xl:px-5 hover:bg-admin-surface-muted/40 transition-colors"
+						>
+							<div class="admin-list-grid">
+								<div class="flex flex-wrap items-center justify-between gap-2 @4xl:flex-col @4xl:items-start @4xl:gap-1 min-w-0">
+									<div class="font-mono font-semibold text-sm text-admin-content break-all">{ c.Code }</div>
+									<div class="font-mono font-semibold text-xs text-admin-accent tabular-nums">
 										if c.DiscountType == "fixed" {
 											{ fmt.Sprintf("%.0f ₽", c.DiscountValue) }
 										} else {
 											{ fmt.Sprintf("%.0f%%", c.DiscountValue) }
 										}
-									</td>
-									<td class="py-3 px-4 font-mono">{ fmt.Sprintf("%.0f ₽", c.MinOrderAmount) }</td>
-									<td class="py-3 px-4 font-mono">
-										if c.UsageLimit > 0 {
-											{ fmt.Sprintf("%d / %d", c.UsedCount, c.UsageLimit) }
+									</div>
+								</div>
+
+								<div class="text-xs font-mono tabular-nums min-w-0">
+									<span class="@4xl:hidden text-admin-content-muted font-sans mr-1">Мин. заказ:</span>
+									<span>{ fmt.Sprintf("%.0f ₽", c.MinOrderAmount) }</span>
+								</div>
+
+								<div class="text-xs font-mono tabular-nums min-w-0">
+									<span class="@4xl:hidden text-admin-content-muted font-sans mr-1">Использовано:</span>
+									if c.UsageLimit > 0 {
+										<span>{ fmt.Sprintf("%d / %d", c.UsedCount, c.UsageLimit) }</span>
+									} else {
+										<span>{ fmt.Sprintf("%d / ∞", c.UsedCount) }</span>
+									}
+								</div>
+
+								<div class="text-xs font-mono tabular-nums text-admin-content-muted min-w-0">
+									<span class="@4xl:hidden font-sans mr-1">Срок:</span>
+									if c.ValidUntil != "" {
+										<span>{ c.ValidUntil }</span>
+									} else {
+										<span>—</span>
+									}
+								</div>
+
+								<div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-admin-border-subtle @4xl:border-t-0 @4xl:pt-0 @4xl:justify-end min-w-0">
+									<button
+										type="button"
+										hx-post={ "/admin/coupons/" + c.ID + "/toggle" }
+										hx-target="#admin-tab-content"
+										hx-swap="innerHTML"
+										class="cursor-pointer rounded-md hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+									>
+										if c.Active {
+											@AdminStatusBadge("success", "Активен", true)
 										} else {
-											{ fmt.Sprintf("%d / ∞", c.UsedCount) }
+											@AdminStatusBadge("neutral", "Выключен", true)
 										}
-									</td>
-									<td class="py-3 px-4 font-mono text-admin-content-muted">
-										if c.ValidUntil != "" {
-											{ c.ValidUntil }
-										} else {
-											—
-										}
-									</td>
-									<td class="py-3 px-4">
-										<button
-											type="button"
-											hx-post={ "/admin/coupons/" + c.ID + "/toggle" }
-											hx-target="#admin-tab-content"
-											hx-swap="innerHTML"
-											class={ "px-2 py-0.5 rounded-md text-[11px] font-medium border cursor-pointer",
-												templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", c.Active),
-												templ.KV("bg-admin-surface-muted text-admin-content-muted border-admin-border", !c.Active) }
-										>
-											if c.Active {
-												Активен
-											} else {
-												Выключен
-											}
-										</button>
-									</td>
-									<td class="py-3 px-4 text-right">
-										<button
-											type="button"
-											hx-post={ "/admin/coupons/" + c.ID + "/delete" }
-											hx-confirm="Удалить промокод?"
-											hx-target="#admin-tab-content"
-											hx-swap="innerHTML"
-											class="text-admin-danger hover:underline cursor-pointer"
-										>
-											Удалить
-										</button>
-									</td>
-								</tr>
-							}
-						</tbody>
-					</table>
-				</div>
+									</button>
+									@AdminDeleteIconBtn(templ.Attributes{
+										"hx-post":    "/admin/coupons/" + c.ID + "/delete",
+										"hx-confirm": "Удалить промокод?",
+										"hx-target":  "#admin-tab-content",
+										"hx-swap":    "innerHTML",
+									}, "Удалить промокод")
+								</div>
+							</div>
+						</li>
+					}
+				</ul>
 			</div>
 		}
 	</div>

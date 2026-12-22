@@ -3,6 +3,7 @@
 package e2e_test
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -11,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chromedp/cdproto/cdp"
+	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/chromedp"
 )
 
@@ -31,6 +34,82 @@ func httpGetStatusAndBody(t *testing.T, targetURL string) (int, string) {
 		t.Fatalf("read body %s: %v", targetURL, err)
 	}
 	return resp.StatusCode, string(body)
+}
+
+func assertAdminListResponsive(t *testing.T, sess *browserSession, label string, rowSelector string) {
+	t.Helper()
+	defer func() {
+		_ = chromedp.Do(sess.Ctx, chromedp.Func(func(ctx context.Context, target *chromedp.Target) error {
+			_, err := cdp.Call(ctx, target, emulation.ClearDeviceMetricsOverride, cdp.Empty{})
+			return err
+		}))
+	}()
+
+	type layoutRes struct {
+		ScrollWidth int      `json:"scrollWidth"`
+		InnerWidth  int      `json:"innerWidth"`
+		Clipped     []string `json:"clipped"`
+		BadHeaders  []string `json:"badHeaders"`
+	}
+
+	for _, vp := range []struct {
+		w int64
+		h int64
+	}{
+		{w: 390, h: 844},
+		{w: 900, h: 900},
+		{w: 1440, h: 900},
+	} {
+		if err := chromedp.Do(sess.Ctx, chromedp.Func(func(ctx context.Context, target *chromedp.Target) error {
+			_, err := cdp.Call(ctx, target, emulation.SetDeviceMetricsOverride, emulation.SetDeviceMetricsOverrideParams{
+				Width:  vp.w,
+				Height: vp.h,
+				Mobile: vp.w < 768,
+			})
+			return err
+		})); err != nil {
+			t.Fatalf("%s set viewport %dx%d: %v", label, vp.w, vp.h, err)
+		}
+		time.Sleep(100 * time.Millisecond)
+
+		res, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[layoutRes](fmt.Sprintf(`(() => {
+			const w = window.innerWidth;
+			const sw = document.documentElement.scrollWidth;
+			const clipped = [];
+			for (const row of document.querySelectorAll(%q)) {
+				if (getComputedStyle(row).display === 'none') continue;
+				for (const el of row.querySelectorAll('button, a, select')) {
+					const r = el.getBoundingClientRect();
+					if (r.width === 0 && r.height === 0) continue;
+					if (r.right > w + 1) {
+						clipped.push((el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText.trim()) + ' right=' + Math.round(r.right) + ' w=' + w);
+					}
+				}
+			}
+			const badHeaders = [];
+			for (const h of document.querySelectorAll('div.hidden.admin-list-grid')) {
+				const disp = getComputedStyle(h).display;
+				if (w >= 1440 && disp !== 'grid') {
+					badHeaders.push('expected grid at ' + w + ', got ' + disp);
+				} else if (w <= 900 && disp !== 'none') {
+					badHeaders.push('expected none at ' + w + ', got ' + disp);
+				}
+			}
+			return { scrollWidth: sw, innerWidth: w, clipped, badHeaders };
+		})()`, rowSelector)))
+		if err != nil {
+			t.Fatalf("%s responsive eval at %dx%d: %v", label, vp.w, vp.h, err)
+		}
+		if res.ScrollWidth > res.InnerWidth {
+			t.Fatalf("horizontal overflow on %s at %dx%d: scrollWidth=%d > innerWidth=%d", label, vp.w, vp.h, res.ScrollWidth, res.InnerWidth)
+		}
+		if len(res.Clipped) > 0 {
+			t.Fatalf("controls clipped on %s at %dx%d: %v", label, vp.w, vp.h, res.Clipped)
+		}
+		if len(res.BadHeaders) > 0 {
+			t.Fatalf("grid header visibility mismatch on %s at %dx%d: %v", label, vp.w, vp.h, res.BadHeaders)
+		}
+	}
 }
 
 func TestE2EFunctionalFlows(t *testing.T) {
@@ -215,6 +294,76 @@ func TestE2EFunctionalFlows(t *testing.T) {
 		}
 	})
 
+	t.Run("Admin_Leads_StatusFilter_And_Responsive", func(t *testing.T) {
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#leads-tab-body button')).find(b => b.innerText.includes('Новые'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to click Новые KPI filter: %v", err)
+		}
+
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const row = Array.from(document.querySelectorAll('li[data-lead-row]')).find(r => r.dataset.name === 'E2E Тест Лид');
+			return Boolean(row && getComputedStyle(row).display !== 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("E2E Тест Лид not visible under Новые filter: %v", err)
+		}
+
+		// Update status while filtered to "Новые" to verify no HTMX 4 settle + Alpine x-show race.
+		changed, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const row = Array.from(document.querySelectorAll('li[data-lead-row]')).find(r => r.dataset.name === 'E2E Тест Лид');
+			const sel = row && row.querySelector('select[name="status"]');
+			if (!sel) return false;
+			sel.value = 'в обработке';
+			sel.dispatchEvent(new Event('change', { bubbles: true }));
+			return true;
+		})()`))
+		if err != nil || !changed {
+			t.Fatalf("failed to change lead status select (ok=%v, err=%v)", changed, err)
+		}
+
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const row = Array.from(document.querySelectorAll('li[data-lead-row]')).find(r => r.dataset.name === 'E2E Тест Лид');
+			return Boolean(row && row.dataset.status === 'в обработке' && getComputedStyle(row).display === 'none');
+		})()`, 5*time.Second); err != nil {
+			t.Fatalf("lead row did not update/hide under Новые filter after status change: %v", err)
+		}
+
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#leads-tab-body button')).find(b => b.innerText.includes('В обработке'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to click В обработке KPI filter: %v", err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const row = Array.from(document.querySelectorAll('li[data-lead-row]')).find(r => r.dataset.name === 'E2E Тест Лид');
+			return Boolean(row && getComputedStyle(row).display !== 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("lead row not visible under В обработке filter: %v", err)
+		}
+
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#leads-tab-body button')).find(b => b.innerText.includes('Всего заявок'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to reset filter to Всего заявок: %v", err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const row = Array.from(document.querySelectorAll('li[data-lead-row]')).find(r => r.dataset.name === 'E2E Тест Лид');
+			return Boolean(row && getComputedStyle(row).display !== 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("lead row not visible after resetting to Всего заявок: %v", err)
+		}
+
+		assertAdminListResponsive(t, sess, "/admin?tab=leads", "li[data-lead-row]")
+	})
+
 	t.Run("Admin_Article_CRUD", func(t *testing.T) {
 		const articleSlug = "e2e-test-article"
 
@@ -278,7 +427,7 @@ func TestE2EFunctionalFlows(t *testing.T) {
 
 		// Edit article
 		clickedEdit, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](fmt.Sprintf(`(() => {
-			const rows = Array.from(document.querySelectorAll('tbody tr'));
+			const rows = Array.from(document.querySelectorAll('[data-article-row]'));
 			const row = rows.find(r => r.innerText.includes('/blog/%s'));
 			const btn = row && row.querySelector('button[hx-get^="/admin/articles/edit/"]');
 			if (!btn) return false;
@@ -306,9 +455,11 @@ func TestE2EFunctionalFlows(t *testing.T) {
 			t.Fatalf("public blog post did not reflect edit (status=%d)", status)
 		}
 
+		assertAdminListResponsive(t, sess, "/admin?tab=articles", "li[data-article-row]")
+
 		// Move article to trash -> public URL must return 404
 		clickedTrash, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](fmt.Sprintf(`(() => {
-			const rows = Array.from(document.querySelectorAll('tbody tr'));
+			const rows = Array.from(document.querySelectorAll('[data-article-row]'));
 			const row = rows.find(r => r.innerText.includes('/blog/%s'));
 			const btn = row && row.querySelector('button[hx-post^="/admin/articles/trash/"]');
 			if (!btn) return false;
@@ -427,6 +578,193 @@ func TestE2EFunctionalFlows(t *testing.T) {
 		if err != nil || appliedTheme != "main-night" {
 			t.Fatalf("expected persisted data-theme=main-night, got %q (err=%v)", appliedTheme, err)
 		}
+	})
+
+	t.Run("Admin_Reviews_Moderation_And_Responsive", func(t *testing.T) {
+		client := &http.Client{Timeout: 5 * time.Second}
+		for _, rev := range []struct {
+			author string
+			code   string
+		}{
+			{author: "E2E Ревьюер Один", code: "ORD-E2E-1"},
+			{author: "E2E Ревьюер Два", code: "ORD-E2E-2"},
+		} {
+			form := url.Values{
+				"author_name": {rev.author},
+				"comment":     {"Подробный отзыв о работе сервиса без замечаний по срокам."},
+				"rating":      {"5"},
+				"order_code":  {rev.code},
+			}
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.BaseURL+"/api/reviews", strings.NewReader(form.Encode()))
+			if err != nil {
+				t.Fatalf("build review POST for %s: %v", rev.code, err)
+			}
+			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			resp, err := client.Do(req)
+			if err != nil {
+				t.Fatalf("POST /api/reviews for %s: %v", rev.code, err)
+			}
+			_ = resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Fatalf("expected 200 seeding review %s, got %d", rev.code, resp.StatusCode)
+			}
+		}
+
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.Navigate(srv.BaseURL+"/admin?tab=reviews"),
+			chromedp.WaitVisible(chromedp.CSS("#reviews-tab-root")),
+		); err != nil {
+			t.Fatalf("failed to open reviews tab: %v", err)
+		}
+
+		if err := evalBoolWithRetry(sess.Ctx, `document.body.innerText.includes('Заказ #ORD-E2E-1') && document.body.innerText.includes('Заказ #ORD-E2E-2')`, 5*time.Second); err != nil {
+			t.Fatalf("seeded reviews missing in admin reviews tab: %v", err)
+		}
+
+		// Publish ORD-E2E-1 while viewing "Всего отзывов".
+		clickedPub1, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const rows = Array.from(document.querySelectorAll('li[data-review-row]'));
+			const row = rows.find(r => r.innerText.includes('ORD-E2E-1'));
+			const btn = row && row.querySelector('button[title="Опубликовать отзыв на сайте"]');
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`))
+		if err != nil || !clickedPub1 {
+			t.Fatalf("failed to click publish on ORD-E2E-1 (ok=%v, err=%v)", clickedPub1, err)
+		}
+
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const row = Array.from(document.querySelectorAll('li[data-review-row]')).find(r => r.innerText.includes('ORD-E2E-1'));
+			return Boolean(row && row.dataset.published === 'true' && getComputedStyle(row).display !== 'none' && row.innerText.includes('Опубликован') && row.innerText.includes('Скрыть') && row.innerText.includes('Заказ #ORD-E2E-1'));
+		})()`, 5*time.Second); err != nil {
+			t.Fatalf("published ORD-E2E-1 row disappeared or did not update: %v", err)
+		}
+		if jsErrs := sess.JSErrors(); len(jsErrs) > 0 {
+			t.Fatalf("JS exceptions after publishing ORD-E2E-1:\n%s", strings.Join(jsErrs, "\n"))
+		}
+
+		// Switch to "Опубликовано": ORD-E2E-1 visible, ORD-E2E-2 hidden.
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#reviews-tab-body button')).find(b => b.innerText.includes('Опубликовано'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to click Опубликовано filter: %v", err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const rows = Array.from(document.querySelectorAll('li[data-review-row]'));
+			const r1 = rows.find(r => r.innerText.includes('ORD-E2E-1'));
+			const r2 = rows.find(r => r.innerText.includes('ORD-E2E-2'));
+			return Boolean(r1 && r2 && getComputedStyle(r1).display !== 'none' && getComputedStyle(r2).display === 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("Опубликовано filter state mismatch: %v", err)
+		}
+
+		// Switch to "На проверке": ORD-E2E-2 visible, ORD-E2E-1 hidden.
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#reviews-tab-body button')).find(b => b.innerText.includes('На проверке'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to click На проверке filter: %v", err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const rows = Array.from(document.querySelectorAll('li[data-review-row]'));
+			const r1 = rows.find(r => r.innerText.includes('ORD-E2E-1'));
+			const r2 = rows.find(r => r.innerText.includes('ORD-E2E-2'));
+			return Boolean(r1 && r2 && getComputedStyle(r1).display === 'none' && getComputedStyle(r2).display !== 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("На проверке filter state mismatch: %v", err)
+		}
+
+		// Publish ORD-E2E-2 while still on "На проверке".
+		clickedPub2, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const row = Array.from(document.querySelectorAll('li[data-review-row]')).find(r => r.innerText.includes('ORD-E2E-2'));
+			const btn = row && row.querySelector('button[title="Опубликовать отзыв на сайте"]');
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`))
+		if err != nil || !clickedPub2 {
+			t.Fatalf("failed to click publish on ORD-E2E-2 (ok=%v, err=%v)", clickedPub2, err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const r2 = Array.from(document.querySelectorAll('li[data-review-row]')).find(r => r.innerText.includes('ORD-E2E-2'));
+			const pendingBtn = Array.from(document.querySelectorAll('#reviews-tab-body button')).find(b => b.innerText.includes('На проверке'));
+			const emptyMsg = Array.from(document.querySelectorAll('#reviews-tab-body p')).find(p => p.innerText.includes('В выбранной категории отзывов нет.'));
+			return Boolean(r2 && r2.dataset.published === 'true' && pendingBtn && pendingBtn.getAttribute('aria-pressed') === 'true' && emptyMsg && getComputedStyle(emptyMsg.parentElement).display !== 'none');
+		})()`, 5*time.Second); err != nil {
+			t.Fatalf("pending filter empty state did not appear after publishing last pending review: %v", err)
+		}
+
+		// Reset filter via "Показать все отзывы" -> both reviews visible.
+		if _, err := chromedp.Run(sess.Ctx, chromedp.Evaluate[bool](`(() => {
+			const btn = Array.from(document.querySelectorAll('#reviews-tab-body button')).find(b => b.innerText.includes('Показать все отзывы'));
+			if (!btn) return false;
+			btn.click();
+			return true;
+		})()`)); err != nil {
+			t.Fatalf("failed to click Показать все отзывы: %v", err)
+		}
+		if err := evalBoolWithRetry(sess.Ctx, `(() => {
+			const rows = Array.from(document.querySelectorAll('li[data-review-row]'));
+			const r1 = rows.find(r => r.innerText.includes('ORD-E2E-1'));
+			const r2 = rows.find(r => r.innerText.includes('ORD-E2E-2'));
+			return Boolean(r1 && r2 && getComputedStyle(r1).display !== 'none' && getComputedStyle(r2).display !== 'none');
+		})()`, 3*time.Second); err != nil {
+			t.Fatalf("both reviews should be visible after resetting filter: %v", err)
+		}
+
+		assertAdminListResponsive(t, sess, "/admin?tab=reviews", "li[data-review-row]")
+	})
+
+	t.Run("Admin_Services_Responsive", func(t *testing.T) {
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.Navigate(srv.BaseURL+"/admin?tab=services"),
+			chromedp.WaitVisible(chromedp.CSS(`[data-component="ClientServicesTab"]`)),
+			chromedp.WaitVisible(chromedp.CSS(`li[data-service-row]`)),
+		); err != nil {
+			t.Fatalf("failed to open services tab: %v", err)
+		}
+
+		assertAdminListResponsive(t, sess, "/admin?tab=services", "li[data-service-row]")
+	})
+
+	t.Run("Admin_Orders_Coupons_Directory_Responsive", func(t *testing.T) {
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.Navigate(srv.BaseURL+"/admin?tab=orders"),
+			chromedp.WaitVisible(chromedp.CSS(`[data-component="ClientOrdersTab"]`)),
+			chromedp.WaitVisible(chromedp.CSS(`li[data-order-row]`)),
+		); err != nil {
+			t.Fatalf("failed to open orders tab: %v", err)
+		}
+		assertAdminListResponsive(t, sess, "/admin?tab=orders", "li[data-order-row]")
+
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.Navigate(srv.BaseURL+"/admin?tab=coupons"),
+			chromedp.WaitVisible(chromedp.CSS(`form[hx-post="/admin/coupons/save"]`)),
+			chromedp.SendKeys(chromedp.CSS(`form[hx-post="/admin/coupons/save"] input[name="code"]`), "E2E15"),
+			chromedp.SendKeys(chromedp.CSS(`form[hx-post="/admin/coupons/save"] input[name="discount_value"]`), "15"),
+			chromedp.Click(chromedp.CSS(`form[hx-post="/admin/coupons/save"] button[type="submit"]`)),
+			chromedp.WaitVisible(chromedp.CSS(`li[data-coupon-row]`)),
+		); err != nil {
+			t.Fatalf("failed to create/view coupon row: %v", err)
+		}
+		assertAdminListResponsive(t, sess, "/admin?tab=coupons", "li[data-coupon-row]")
+
+		if err := chromedp.Do(sess.Ctx,
+			chromedp.Navigate(srv.BaseURL+"/admin?tab=careers"),
+			chromedp.WaitVisible(chromedp.CSS(`form[hx-post="/admin/careers/save"]`)),
+			chromedp.SendKeys(chromedp.CSS(`form[hx-post="/admin/careers/save"] input[name="title"]`), "E2E Инженер"),
+			chromedp.Click(chromedp.CSS(`form[hx-post="/admin/careers/save"] button[type="submit"]`)),
+			chromedp.WaitVisible(chromedp.CSS(`li[data-vacancy-row]`)),
+		); err != nil {
+			t.Fatalf("failed to create/view vacancy row: %v", err)
+		}
+		assertAdminListResponsive(t, sess, "/admin?tab=careers", "li[data-vacancy-row]")
 	})
 
 	if jsErrs := sess.JSErrors(); len(jsErrs) > 0 {

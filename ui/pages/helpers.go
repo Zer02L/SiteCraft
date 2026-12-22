@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"sitecraft/internal/models"
 )
@@ -204,4 +206,40 @@ func computeLeadsAnalytics(leads []models.Lead) models.LeadsAnalytics {
 		stats.TopUTM = list
 	}
 	return stats
+}
+
+func formatReviewDate(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	for _, layout := range []string{"2006-01-02 15:04:05", time.RFC3339, "2006-01-02T15:04:05", "2006-01-02"} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t.Format("02.01.2006")
+		}
+	}
+	return s
+}
+
+func isLongReview(comment string) bool {
+	return utf8.RuneCountInString(strings.TrimSpace(comment)) > 200
+}
+
+func reviewOrderRef(rev models.ReviewItem) string {
+	if code := strings.TrimSpace(rev.OrderCode); code != "" {
+		return code
+	}
+	return strings.TrimSpace(rev.OrderID)
+}
+
+func serviceActionURL(id, action, filter string) string {
+	url := "/admin/services/" + id + "/" + action
+	if filter == "active" || filter == "hidden" {
+		sep := "?"
+		if strings.Contains(action, "?") {
+			sep = "&"
+		}
+		url += sep + "filter=" + filter
+	}
+	return url
 }

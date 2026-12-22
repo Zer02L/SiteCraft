@@ -1,0 +1,51 @@
+package pages
+
+func adminBadgeClasses(tone string) (badgeClass string, dotClass string) {
+	const base = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border "
+	switch tone {
+	case "success":
+		return base + "bg-admin-success-muted text-admin-success border-admin-success-border", "w-1.5 h-1.5 rounded-full bg-admin-success shrink-0"
+	case "warning":
+		return base + "bg-admin-warning-muted text-admin-warning border-admin-warning-border", "w-1.5 h-1.5 rounded-full bg-admin-warning shrink-0"
+	case "danger":
+		return base + "bg-admin-danger-muted text-admin-danger border-admin-danger-border", "w-1.5 h-1.5 rounded-full bg-admin-danger shrink-0"
+	case "accent":
+		return base + "bg-admin-accent-muted text-admin-accent border-admin-accent-border", "w-1.5 h-1.5 rounded-full bg-admin-accent shrink-0"
+	default:
+		return base + "bg-admin-surface-muted text-admin-content-muted border-admin-border", "w-1.5 h-1.5 rounded-full bg-admin-content-subtle shrink-0"
+	}
+}
+
+templ AdminStatusBadge(tone string, label string, withDot bool) {
+	{{ badgeClass, dotClass := adminBadgeClasses(tone) }}
+	<span class={ badgeClass }>
+		if withDot {
+			<span class={ dotClass } aria-hidden="true"></span>
+		}
+		<span>{ label }</span>
+	</span>
+}
+
+templ AdminEmptyState(title string, description string) {
+	<div class="bg-admin-surface border border-admin-border rounded-xl p-10 text-center flex flex-col items-center">
+		<h3 class="order-2 text-admin-content font-semibold text-sm mb-1">{ title }</h3>
+		if description != "" {
+			<p class="order-3 text-xs text-admin-content-muted max-w-md mx-auto leading-relaxed">{ description }</p>
+		}
+		{ children... }
+	</div>
+}
+
+templ AdminDeleteIconBtn(attrs templ.Attributes, title string) {
+	<button
+		type="button"
+		title={ title }
+		aria-label={ title }
+		class="p-1.5 rounded-md border border-admin-border text-admin-content-subtle hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus shrink-0"
+		{ attrs... }
+	>
+		<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+		</svg>
+	</button>
+}

@@ -38,9 +38,9 @@ templ LeadDetailDialog() {
 						<span class="text-xs font-medium text-admin-content-muted">Статус заявки</span>
 						<select
 							x-model="activeLead.status"
-							@change="htmx.ajax('POST', '/admin/leads/' + activeLead.id + '/status', { target: '#leads-tab-body', swap: 'innerHTML', values: { status: $event.target.value } })"
+							@change="htmx.ajax('POST', '/admin/leads/' + activeLead.id + '/status', { target: '#leads-tab-body', swap: 'innerHTML settle:0', values: { status: $event.target.value } })"
 							aria-label="Статус заявки"
-							class="px-2.5 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-medium text-admin-content cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+							class="max-w-full px-2.5 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-xs font-medium text-admin-content cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 						>
 							<option value="новая">Новая</option>
 							<option value="в обработке">В обработке</option>

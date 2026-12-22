@@ -69,7 +69,7 @@ func TestP3_AdminReviewsModerationAndDelete(t *testing.T) {
 		t.Fatalf("create review: %v", err)
 	}
 
-	// Toggle publish
+	// Toggle publish (0 -> 1)
 	toggleReq := httptest.NewRequest(http.MethodPost, "/admin/reviews/"+created.ID+"/toggle", nil)
 	attachCSRF(toggleReq, csrfCookie, csrfToken)
 	toggleRR := httptest.NewRecorder()
@@ -77,10 +77,40 @@ func TestP3_AdminReviewsModerationAndDelete(t *testing.T) {
 	if toggleRR.Code != http.StatusOK {
 		t.Fatalf("expected 200 on review toggle, got %d: %s", toggleRR.Code, toggleRR.Body.String())
 	}
+	if trig := toggleRR.Header().Get("HX-Trigger"); trig != "refreshChecklist" {
+		t.Errorf("expected HX-Trigger refreshChecklist on toggle, got %q", trig)
+	}
+	if toast := toggleRR.Header().Get("HX-Trigger-After-Settle"); !strings.Contains(toast, "admin-toast") {
+		t.Errorf("expected admin-toast in HX-Trigger-After-Settle on toggle, got %q", toast)
+	}
+	toggleBody := toggleRR.Body.String()
+	if strings.Contains(toggleBody, `id="reviews-tab-root"`) {
+		t.Errorf("toggle response must render ReviewsTabContent partial without #reviews-tab-root")
+	}
+	for _, want := range []string{`data-published="true"`, "Опубликован", "Скрыть", "Заказ #ORD-100"} {
+		if !strings.Contains(toggleBody, want) {
+			t.Errorf("toggle publish response missing %q", want)
+		}
+	}
 
 	revs, err := srv.Queries.ListReviews(context.Background())
 	if err != nil || len(revs) == 0 {
 		t.Fatalf("expected published review in ListReviews, err=%v len=%d", err, len(revs))
+	}
+
+	// Toggle back to pending (1 -> 0)
+	toggleReq2 := httptest.NewRequest(http.MethodPost, "/admin/reviews/"+created.ID+"/toggle", nil)
+	attachCSRF(toggleReq2, csrfCookie, csrfToken)
+	toggleRR2 := httptest.NewRecorder()
+	srv.Router.ServeHTTP(toggleRR2, toggleReq2.WithContext(adminCtx))
+	if toggleRR2.Code != http.StatusOK {
+		t.Fatalf("expected 200 on second review toggle, got %d: %s", toggleRR2.Code, toggleRR2.Body.String())
+	}
+	toggleBody2 := toggleRR2.Body.String()
+	for _, want := range []string{`data-published="false"`, "На проверке", "Опубликовать"} {
+		if !strings.Contains(toggleBody2, want) {
+			t.Errorf("second toggle response missing %q", want)
+		}
 	}
 
 	// Reply
@@ -93,6 +123,12 @@ func TestP3_AdminReviewsModerationAndDelete(t *testing.T) {
 	if replyRR.Code != http.StatusOK {
 		t.Fatalf("expected 200 on review reply, got %d: %s", replyRR.Code, replyRR.Body.String())
 	}
+	if strings.Contains(replyRR.Body.String(), `id="reviews-tab-root"`) {
+		t.Errorf("reply response must render ReviewsTabContent partial without #reviews-tab-root")
+	}
+	if toast := replyRR.Header().Get("HX-Trigger-After-Settle"); !strings.Contains(toast, "admin-toast") {
+		t.Errorf("expected admin-toast in HX-Trigger-After-Settle on reply, got %q", toast)
+	}
 
 	// Delete
 	delReq := httptest.NewRequest(http.MethodDelete, "/admin/reviews/"+created.ID, nil)
@@ -101,6 +137,12 @@ func TestP3_AdminReviewsModerationAndDelete(t *testing.T) {
 	srv.Router.ServeHTTP(delRR, delReq.WithContext(adminCtx))
 	if delRR.Code != http.StatusOK {
 		t.Fatalf("expected 200 on review delete, got %d: %s", delRR.Code, delRR.Body.String())
+	}
+	if strings.Contains(delRR.Body.String(), `id="reviews-tab-root"`) {
+		t.Errorf("delete response must render ReviewsTabContent partial without #reviews-tab-root")
+	}
+	if toast := delRR.Header().Get("HX-Trigger-After-Settle"); !strings.Contains(toast, "admin-toast") {
+		t.Errorf("expected admin-toast in HX-Trigger-After-Settle on delete, got %q", toast)
 	}
 }
 

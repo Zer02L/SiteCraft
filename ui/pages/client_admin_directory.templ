@@ -3,7 +3,11 @@ package pages
 import "sitecraft/internal/models"
 
 templ ClientCareersAdminTab(vacancies []models.VacancyItem) {
-	<div class="space-y-6 max-w-5xl">
+	<div
+		data-component="ClientCareersAdminTab"
+		data-source="ui/pages/client_admin_directory.templ"
+		class="space-y-6 max-w-5xl"
+	>
 		<div class="pb-4 border-b border-admin-border">
 			<h2 class="text-lg font-semibold text-admin-content tracking-tight">Вакансии</h2>
 			<p class="text-xs text-admin-content-muted mt-0.5">Управление разделом /careers и блоком вакансий на сайте</p>
@@ -55,7 +59,7 @@ templ ClientCareersAdminTab(vacancies []models.VacancyItem) {
 					<textarea name="benefits" rows="3" class="admin-input w-full px-3 py-2 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"></textarea>
 				</div>
 			</div>
-			<div class="flex items-center justify-between pt-2 border-t border-admin-border">
+			<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-admin-border">
 				<input type="hidden" name="active" value="0"/>
 				<label class="inline-flex items-center gap-2 text-xs text-admin-content cursor-pointer">
 					<input type="checkbox" name="active" value="1" checked class="rounded border-admin-border accent-admin-accent"/>
@@ -68,16 +72,18 @@ templ ClientCareersAdminTab(vacancies []models.VacancyItem) {
 		</form>
 
 		if len(vacancies) == 0 {
-			<div class="p-8 text-center bg-admin-surface border border-admin-border rounded-xl text-xs text-admin-content-muted">
-				Вакансии ещё не добавлены.
-			</div>
+			@AdminEmptyState("Вакансии ещё не добавлены", "Добавьте первую вакансию через форму выше.")
 		} else {
-			<div class="bg-admin-surface border border-admin-border rounded-xl divide-y divide-admin-border">
+			<ul class="bg-admin-surface border border-admin-border rounded-xl divide-y divide-admin-border overflow-hidden" role="list">
 				for _, v := range vacancies {
-					<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+					<li
+						id={ "vacancy-row-" + v.ID }
+						data-vacancy-row="1"
+						class="admin-list-row p-4 flex flex-col @md:flex-row @md:items-center justify-between gap-3 hover:bg-admin-surface-muted/40 transition-colors"
+					>
 						<div class="min-w-0">
-							<div class="text-sm font-semibold text-admin-content">{ v.Title }</div>
-							<div class="text-xs text-admin-content-muted mt-0.5">{ v.Department } · { v.Salary } · { v.Schedule }</div>
+							<div class="text-sm font-semibold text-admin-content break-words">{ v.Title }</div>
+							<div class="text-xs text-admin-content-muted mt-0.5 break-words">{ v.Department } · { v.Salary } · { v.Schedule }</div>
 						</div>
 						<div class="flex items-center gap-2 shrink-0">
 							<button
@@ -85,36 +91,35 @@ templ ClientCareersAdminTab(vacancies []models.VacancyItem) {
 								hx-post={ "/admin/careers/" + v.ID + "/toggle" }
 								hx-target="#admin-tab-content"
 								hx-swap="innerHTML"
-								class={ "px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer",
-									templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", v.Active),
-									templ.KV("bg-admin-surface-muted text-admin-content-muted border-admin-border", !v.Active) }
+								class="cursor-pointer rounded-md hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 							>
 								if v.Active {
-									Активна
+									@AdminStatusBadge("success", "Активна", true)
 								} else {
-									Скрыта
+									@AdminStatusBadge("neutral", "Скрыта", true)
 								}
 							</button>
-							<button
-								type="button"
-								hx-post={ "/admin/careers/" + v.ID + "/delete" }
-								hx-confirm="Удалить вакансию?"
-								hx-target="#admin-tab-content"
-								hx-swap="innerHTML"
-								class="px-2.5 py-1 rounded-md border border-admin-danger-border bg-admin-danger-muted text-admin-danger text-[11px] cursor-pointer"
-							>
-								Удалить
-							</button>
+							@AdminDeleteIconBtn(templ.Attributes{
+								"hx-post":    "/admin/careers/" + v.ID + "/delete",
+								"hx-confirm": "Удалить вакансию?",
+								"hx-target":  "#admin-tab-content",
+								"hx-swap":    "innerHTML",
+							}, "Удалить вакансию")
 						</div>
-					</div>
+					</li>
 				}
-			</div>
+			</ul>
 		}
 	</div>
 }
 
 templ AdminResourcesPanel(items []models.ResourceItem) {
-	<div id="resources-panel" class="bg-admin-surface border border-admin-border rounded-xl p-5 space-y-4">
+	<div
+		id="resources-panel"
+		data-component="AdminResourcesPanel"
+		data-source="ui/pages/client_admin_directory.templ"
+		class="bg-admin-surface border border-admin-border rounded-xl p-5 space-y-4"
+	>
 		<div class="flex items-center justify-between gap-2 pb-3 border-b border-admin-border">
 			<div>
 				<h3 class="text-sm font-semibold text-admin-content">Специалисты и посты</h3>
@@ -139,12 +144,12 @@ templ AdminResourcesPanel(items []models.ResourceItem) {
 		if len(items) == 0 {
 			<p class="text-xs text-admin-content-muted">Специалисты пока не добавлены.</p>
 		} else {
-			<div class="divide-y divide-admin-border border-t border-admin-border">
+			<ul class="divide-y divide-admin-border border-t border-admin-border" role="list">
 				for _, r := range items {
-					<div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+					<li data-resource-row="1" class="admin-list-row py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
 						<div class="min-w-0">
-							<span class="font-medium text-admin-content">{ r.Name }</span>
-							<span class="text-admin-content-muted ml-2">{ r.Role }</span>
+							<span class="font-medium text-admin-content break-words">{ r.Name }</span>
+							<span class="text-admin-content-muted ml-2 break-words">{ r.Role }</span>
 						</div>
 						<div class="flex items-center gap-2 shrink-0">
 							<button
@@ -152,36 +157,35 @@ templ AdminResourcesPanel(items []models.ResourceItem) {
 								hx-post={ "/admin/resources/" + r.ID + "/toggle" }
 								hx-target="#resources-panel"
 								hx-swap="outerHTML"
-								class={ "px-2 py-0.5 rounded border text-[11px] cursor-pointer",
-									templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", r.Active),
-									templ.KV("bg-admin-surface-muted text-admin-content-muted border-admin-border", !r.Active) }
+								class="cursor-pointer rounded-md hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 							>
 								if r.Active {
-									Активен
+									@AdminStatusBadge("success", "Активен", true)
 								} else {
-									Скрыт
+									@AdminStatusBadge("neutral", "Скрыт", true)
 								}
 							</button>
-							<button
-								type="button"
-								hx-post={ "/admin/resources/" + r.ID + "/delete" }
-								hx-confirm="Удалить специалиста?"
-								hx-target="#resources-panel"
-								hx-swap="outerHTML"
-								class="text-admin-danger hover:underline cursor-pointer"
-							>
-								Удалить
-							</button>
+							@AdminDeleteIconBtn(templ.Attributes{
+								"hx-post":    "/admin/resources/" + r.ID + "/delete",
+								"hx-confirm": "Удалить специалиста?",
+								"hx-target":  "#resources-panel",
+								"hx-swap":    "outerHTML",
+							}, "Удалить специалиста")
 						</div>
-					</div>
+					</li>
 				}
-			</div>
+			</ul>
 		}
 	</div>
 }
 
 templ AdminBranchesPanel(items []models.BranchItem) {
-	<div id="branches-panel" class="bg-admin-surface border border-admin-border rounded-xl p-5 space-y-4">
+	<div
+		id="branches-panel"
+		data-component="AdminBranchesPanel"
+		data-source="ui/pages/client_admin_directory.templ"
+		class="bg-admin-surface border border-admin-border rounded-xl p-5 space-y-4"
+	>
 		<div class="pb-3 border-b border-admin-border">
 			<h3 class="text-sm font-semibold text-admin-content">Филиалы и офисы</h3>
 			<p class="text-xs text-admin-content-muted mt-0.5">Список точек на карте и в блоке филиалов</p>
@@ -205,14 +209,14 @@ templ AdminBranchesPanel(items []models.BranchItem) {
 		if len(items) == 0 {
 			<p class="text-xs text-admin-content-muted">Филиалы пока не добавлены.</p>
 		} else {
-			<div class="divide-y divide-admin-border border-t border-admin-border">
+			<ul class="divide-y divide-admin-border border-t border-admin-border" role="list">
 				for _, b := range items {
-					<div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+					<li data-branch-row="1" class="admin-list-row py-2.5 flex flex-col @md:flex-row @md:items-center justify-between gap-2 text-xs">
 						<div class="min-w-0">
-							<span class="font-medium text-admin-content">{ b.Name }</span>
-							<span class="text-admin-content-muted ml-2">{ b.City }, { b.Address }</span>
+							<span class="font-medium text-admin-content break-words">{ b.Name }</span>
+							<span class="text-admin-content-muted ml-2 break-words">{ b.City }, { b.Address }</span>
 							if b.Phone != "" {
-								<span class="text-admin-content-subtle font-mono ml-2">{ b.Phone }</span>
+								<span class="text-admin-content-subtle font-mono ml-2 tabular-nums">{ b.Phone }</span>
 							}
 						</div>
 						<div class="flex items-center gap-2 shrink-0">
@@ -221,30 +225,24 @@ templ AdminBranchesPanel(items []models.BranchItem) {
 								hx-post={ "/admin/branches/" + b.ID + "/toggle" }
 								hx-target="#branches-panel"
 								hx-swap="outerHTML"
-								class={ "px-2 py-0.5 rounded border text-[11px] cursor-pointer",
-									templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", b.Active),
-									templ.KV("bg-admin-surface-muted text-admin-content-muted border-admin-border", !b.Active) }
+								class="cursor-pointer rounded-md hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 							>
 								if b.Active {
-									Активен
+									@AdminStatusBadge("success", "Активен", true)
 								} else {
-									Скрыт
+									@AdminStatusBadge("neutral", "Скрыт", true)
 								}
 							</button>
-							<button
-								type="button"
-								hx-post={ "/admin/branches/" + b.ID + "/delete" }
-								hx-confirm="Удалить филиал?"
-								hx-target="#branches-panel"
-								hx-swap="outerHTML"
-								class="text-admin-danger hover:underline cursor-pointer"
-							>
-								Удалить
-							</button>
+							@AdminDeleteIconBtn(templ.Attributes{
+								"hx-post":    "/admin/branches/" + b.ID + "/delete",
+								"hx-confirm": "Удалить филиал?",
+								"hx-target":  "#branches-panel",
+								"hx-swap":    "outerHTML",
+							}, "Удалить филиал")
 						</div>
-					</div>
+					</li>
 				}
-			</div>
+			</ul>
 		}
 	</div>
 }

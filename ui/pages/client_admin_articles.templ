@@ -6,13 +6,19 @@ import (
 )
 
 templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.ArticleItem, showTrash bool) {
-	<div x-data="articleHoverPreview()" @keydown.escape.window="closePreview()" class="space-y-5">
-		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-			<div>
+	<div
+		data-component="ClientArticlesTab"
+		data-source="ui/pages/client_admin_articles.templ"
+		x-data="articleHoverPreview()"
+		@keydown.escape.window="closePreview()"
+		class="space-y-5"
+	>
+		<div class="flex flex-col @md:flex-row @md:items-center justify-between gap-3">
+			<div class="min-w-0">
 				<h2 class="text-xl font-bold text-admin-content tracking-tight">Статьи и Новости блога</h2>
 				<p class="text-xs text-admin-content-muted mt-0.5">Публикация экспертных материалов, отложенный постинг и управление контентом</p>
 			</div>
-			<div class="flex items-center gap-2 shrink-0">
+			<div class="flex flex-wrap items-center gap-2 shrink-0">
 				if showTrash && len(trashArticles) > 0 {
 					<button
 						type="button"
@@ -44,7 +50,7 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 		</div>
 
 		<!-- Сегментированный переключатель: Публикации / Корзина -->
-		<div class="inline-flex items-center p-1 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium">
+		<div class="inline-flex items-center p-1 rounded-lg bg-admin-surface-muted border border-admin-border text-xs font-medium flex-wrap gap-1 max-w-full">
 			<button
 				type="button"
 				hx-get="/admin/tab/articles?view=all"
@@ -83,227 +89,195 @@ templ ClientArticlesTab(articles []models.ArticleItem, trashArticles []models.Ar
 
 		if showTrash {
 			if len(trashArticles) == 0 {
-				<div class="bg-admin-surface border border-admin-border rounded-xl p-10 text-center">
-					<div class="w-11 h-11 mx-auto rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content-muted flex items-center justify-center mb-3">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				@AdminEmptyState("Корзина пуста", "Удалённые материалы временно хранятся здесь и могут быть восстановлены.") {
+					<div class="order-1 w-11 h-11 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content-muted flex items-center justify-center mb-3">
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
 						</svg>
 					</div>
-					<h3 class="text-sm font-semibold text-admin-content mb-1">Корзина пуста</h3>
-					<p class="text-xs text-admin-content-muted max-w-sm mx-auto">Удалённые материалы временно хранятся здесь и могут быть восстановлены.</p>
-				</div>
+				}
 			} else {
-				<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
-					<div class="overflow-x-auto">
-						<table class="tabular-nums w-full text-left text-xs sm:text-sm">
-							<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted text-xs font-medium">
-								<tr>
-									<th class="py-2.5 px-4 font-medium">Заголовок</th>
-									<th class="py-2.5 px-4 font-medium">URL (Slug)</th>
-									<th class="py-2.5 px-4 font-medium">Удалено</th>
-									<th class="py-2.5 px-4 font-medium text-right">Действия</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-admin-border text-admin-content">
-								for _, a := range trashArticles {
-									<tr class="hover:bg-admin-surface-muted/50 transition-colors">
-										<td class="py-3 px-4 font-medium max-w-sm truncate text-admin-content-muted line-through">
-											{ a.Title }
-										</td>
-										<td class="py-3 px-4 font-mono text-xs text-admin-content-subtle">
-											/blog/{ a.Slug }
-										</td>
-										<td class="py-3 px-4 text-admin-content-muted text-xs font-mono">
-											if a.DeletedAt != "" {
-												{ a.DeletedAt }
-											} else {
-												{ a.FormatPublishedAt() }
-											}
-										</td>
-										<td class="py-3 px-4 text-right whitespace-nowrap">
-											<div class="inline-flex items-center gap-1.5">
-												<button
-													type="button"
-													hx-post={ "/admin/articles/restore/" + a.ID }
-													hx-target="#admin-tab-content"
-													hx-swap="innerHTML"
-													class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-success bg-admin-success-muted border border-admin-success-border hover:bg-admin-success/20 transition-colors cursor-pointer"
-												>
-													Восстановить
-												</button>
-												<button
-													type="button"
-													hx-delete={ "/admin/articles/permanent/" + a.ID }
-													hx-target="#admin-tab-content"
-													hx-swap="innerHTML"
-													hx-confirm={ "Окончательно удалить «" + a.Title + "»? Это действие нельзя отменить." }
-													class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-danger border border-admin-danger-border hover:bg-admin-danger-muted transition-colors cursor-pointer"
-												>
-													Удалить навсегда
-												</button>
-											</div>
-										</td>
-									</tr>
-								}
-							</tbody>
-						</table>
+				<div
+					class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden"
+					style="--admin-cols-sm: minmax(0, 1fr); --admin-cols-lg: minmax(0, 1fr) 150px 260px;"
+				>
+					<div class="hidden @4xl:grid admin-list-grid px-5 py-2.5 bg-admin-surface-muted/60 border-b border-admin-border text-xs font-medium text-admin-content-muted">
+						<div>Статья и URL</div>
+						<div>Удалено</div>
+						<div class="text-right">Действия</div>
 					</div>
+					<ul class="divide-y divide-admin-border tabular-nums" role="list">
+						for _, a := range trashArticles {
+							<li
+								id={ "article-trash-row-" + a.ID }
+								data-article-row="1"
+								class="admin-list-row p-4 @xl:px-5 hover:bg-admin-surface-muted/40 transition-colors"
+							>
+								<div class="admin-list-grid">
+									<div class="min-w-0">
+										<div class="font-medium text-sm text-admin-content-muted line-through leading-snug break-words">
+											{ a.Title }
+										</div>
+										<div class="font-mono text-xs text-admin-content-subtle mt-1 break-all">
+											/blog/{ a.Slug }
+										</div>
+									</div>
+									<div class="text-admin-content-muted text-xs font-mono tabular-nums min-w-0">
+										if a.DeletedAt != "" {
+											{ formatReviewDate(a.DeletedAt) }
+										} else {
+											{ a.FormatPublishedAt() }
+										}
+									</div>
+									<div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-admin-border-subtle @4xl:border-t-0 @4xl:pt-0 @4xl:justify-end min-w-0">
+										<button
+											type="button"
+											hx-post={ "/admin/articles/restore/" + a.ID }
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-success bg-admin-success-muted border border-admin-success-border hover:bg-admin-success/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+										>
+											Восстановить
+										</button>
+										<button
+											type="button"
+											hx-delete={ "/admin/articles/permanent/" + a.ID }
+											hx-target="#admin-tab-content"
+											hx-swap="innerHTML"
+											hx-confirm={ "Окончательно удалить «" + a.Title + "»? Это действие нельзя отменить." }
+											class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-danger border border-admin-danger-border hover:bg-admin-danger-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+										>
+											Удалить навсегда
+										</button>
+									</div>
+								</div>
+							</li>
+						}
+					</ul>
 				</div>
 			}
 		} else {
 			if len(articles) == 0 {
-				<div class="bg-admin-surface border border-admin-border rounded-xl p-10 text-center">
-					<h3 class="text-sm font-semibold text-admin-content mb-1">Статей пока нет</h3>
-					<p class="text-xs text-admin-content-muted max-w-sm mx-auto mb-4">Создайте первую экспертную публикацию для корпоративного блога.</p>
+				@AdminEmptyState("Статей пока нет", "Создайте первую экспертную публикацию для корпоративного блога.") {
 					<button
 						type="button"
 						hx-get="/admin/articles/new"
 						hx-target="#admin-tab-content"
 						hx-swap="innerHTML"
-						class="px-3.5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition-colors cursor-pointer"
+						class="order-4 mt-4 px-3.5 py-2 rounded-lg bg-admin-accent hover:bg-admin-accent-hover text-admin-on-accent font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 					>
 						Написать статью
 					</button>
-				</div>
+				}
 			} else {
-				<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
-					<div class="overflow-x-auto">
-						<table class="tabular-nums w-full text-left text-xs sm:text-sm">
-							<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted text-xs font-medium">
-								<tr>
-									<th class="py-2.5 px-4 font-medium">Заголовок</th>
-									<th class="py-2.5 px-4 font-medium">URL (Slug)</th>
-									<th class="py-2.5 px-4 font-medium">Дата публикации</th>
-									<th class="py-2.5 px-4 font-medium">Статус</th>
-									<th class="py-2.5 px-4 font-medium text-right">Действия</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-admin-border text-admin-content">
-								for _, a := range articles {
-									<tr
-										class="hover:bg-admin-surface-muted/50 transition-colors group cursor-default"
-										@mouseenter.debounce.400ms={ fmt.Sprintf("showPreview('/blog/%s', %s)", a.Slug, escapeJSONString(a.Title)) }
-										@mouseleave="hidePreview()"
-									>
-										<td class="py-3 px-4 font-medium text-admin-content max-w-sm truncate">
-											<div class="flex items-center gap-2">
-												<span class="truncate">{ a.Title }</span>
-												<button
-													type="button"
-													@click.stop={ fmt.Sprintf("openPreviewNow('/blog/%s', %s)", a.Slug, escapeJSONString(a.Title)) }
-													title="Быстрый предпросмотр"
-													aria-label="Быстрый предпросмотр статьи"
-													class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-admin-content-subtle hover:text-admin-accent cursor-pointer p-1 rounded shrink-0"
-												>
-													<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-													</svg>
-												</button>
-											</div>
-										</td>
-										<td class="py-3 px-4 font-mono text-xs text-admin-accent">
-											/blog/{ a.Slug }
-										</td>
-										<td class="py-3 px-4 text-admin-content-muted text-xs font-mono">
-											{ a.FormatPublishedAt() }
-										</td>
-										<td class="py-3 px-4 whitespace-nowrap">
-											if a.IsScheduled() {
-												<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-admin-warning-muted text-admin-warning border border-admin-warning-border" title="Публикация запланирована на будущее">
-													<svg class="w-3 h-3 text-admin-warning shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-													</svg>
-													<span>Запланирована</span>
-												</span>
-											} else if a.IsPublished {
-												<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-admin-success-muted text-admin-success border border-admin-success-border">
-													<span class="w-1.5 h-1.5 rounded-full bg-admin-success"></span>
-													<span>Опубликована</span>
-												</span>
-											} else {
-												<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-admin-surface-muted text-admin-content-muted border border-admin-border">
-													<span class="w-1.5 h-1.5 rounded-full bg-admin-content-subtle"></span>
-													<span>Черновик</span>
-												</span>
-											}
-										</td>
-										<td class="py-3 px-4 text-right whitespace-nowrap">
-											<div class="inline-flex items-center gap-1.5 justify-end">
-												<button
-													type="button"
-													hx-post={ "/admin/articles/toggle/" + a.ID }
-													hx-target="#admin-tab-content"
-													hx-swap="innerHTML"
-													class={ "px-2 py-1 rounded-md text-xs font-medium border cursor-pointer transition-colors",
-														templ.KV("border-admin-border bg-admin-surface text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted", a.IsPublished),
-														templ.KV("border-admin-success-border bg-admin-success-muted text-admin-success hover:bg-admin-success/20", !a.IsPublished) }
-												>
-													if a.IsPublished {
-														<span>Скрыть</span>
-													} else {
-														<span>Опубликовать</span>
-													}
-												</button>
-
-												<button
-													type="button"
-													hx-get={ "/admin/articles/edit/" + a.ID }
-													hx-target="#admin-tab-content"
-													hx-swap="innerHTML"
-													class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-accent bg-admin-accent-muted border border-admin-accent-border hover:bg-admin-accent/20 transition-colors cursor-pointer"
-												>
-													Редактировать
-												</button>
-
-												<button
-													type="button"
-													@click.stop={ fmt.Sprintf("openPreviewNow('/blog/%s', %s)", a.Slug, escapeJSONString(a.Title)) }
-													class="p-1.5 rounded-md border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors cursor-pointer"
-													title="Открыть предпросмотр"
-													aria-label="Открыть предпросмотр статьи"
-												>
-													<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-													</svg>
-												</button>
-
-												if a.IsLive() {
-													<a
-														href={ templ.SafeURL("/blog/" + a.Slug) }
-														target="_blank"
-														class="p-1.5 rounded-md border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors"
-														title="Открыть на сайте"
-														aria-label="Открыть статью в новой вкладке"
-													>
-														<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-														</svg>
-													</a>
-												}
-
-												<button
-													type="button"
-													hx-post={ "/admin/articles/trash/" + a.ID }
-													hx-target="#admin-tab-content"
-													hx-swap="innerHTML"
-													hx-confirm={ "Переместить статью «" + a.Title + "» в корзину?" }
-													title="Переместить в корзину"
-													aria-label="Переместить статью в корзину"
-													class="p-1.5 rounded-md border border-admin-border text-admin-content-subtle hover:text-admin-danger hover:bg-admin-danger-muted hover:border-admin-danger-border transition-colors cursor-pointer"
-												>
-													<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-													</svg>
-												</button>
-											</div>
-										</td>
-									</tr>
-								}
-							</tbody>
-						</table>
+				<div
+					class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden"
+					style="--admin-cols-sm: minmax(0, 1fr); --admin-cols-lg: minmax(0, 1fr) 130px 310px;"
+				>
+					<div class="hidden @4xl:grid admin-list-grid px-5 py-2.5 bg-admin-surface-muted/60 border-b border-admin-border text-xs font-medium text-admin-content-muted">
+						<div>Заголовок и URL</div>
+						<div>Дата публикации</div>
+						<div class="text-right">Статус и действия</div>
 					</div>
+					<ul class="divide-y divide-admin-border tabular-nums" role="list">
+						for _, a := range articles {
+							<li
+								id={ "article-row-" + a.ID }
+								data-article-row="1"
+								@mouseenter.debounce.400ms={ fmt.Sprintf("showPreview('/blog/%s', %s)", a.Slug, escapeJSONString(a.Title)) }
+								@mouseleave="hidePreview()"
+								class="admin-list-row p-4 @xl:px-5 hover:bg-admin-surface-muted/40 transition-colors group cursor-default"
+							>
+								<div class="admin-list-grid">
+									<div class="min-w-0">
+										<div class="font-semibold text-sm text-admin-content leading-snug break-words">
+											{ a.Title }
+										</div>
+										<div class="font-mono text-xs text-admin-accent mt-1 break-all">
+											/blog/{ a.Slug }
+										</div>
+									</div>
+									<div class="text-admin-content-muted text-xs font-mono tabular-nums min-w-0">
+										{ a.FormatPublishedAt() }
+									</div>
+									<div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-admin-border-subtle @4xl:border-t-0 @4xl:pt-0 @4xl:flex-col @4xl:items-end @4xl:gap-2 min-w-0">
+										if a.IsScheduled() {
+											<div title="Публикация запланирована на будущее">
+												@AdminStatusBadge("warning", "Запланирована", true)
+											</div>
+										} else if a.IsPublished {
+											@AdminStatusBadge("success", "Опубликована", true)
+										} else {
+											@AdminStatusBadge("neutral", "Черновик", true)
+										}
+
+										<div class="flex flex-wrap items-center gap-1.5 @4xl:justify-end">
+											<button
+												type="button"
+												hx-post={ "/admin/articles/toggle/" + a.ID }
+												hx-target="#admin-tab-content"
+												hx-swap="innerHTML"
+												class={ "px-2 py-1 rounded-md text-xs font-medium border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus",
+													templ.KV("border-admin-border bg-admin-surface text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted", a.IsPublished),
+													templ.KV("border-admin-success-border bg-admin-success-muted text-admin-success hover:bg-admin-success/20", !a.IsPublished) }
+											>
+												if a.IsPublished {
+													<span>Скрыть</span>
+												} else {
+													<span>Опубликовать</span>
+												}
+											</button>
+
+											<button
+												type="button"
+												hx-get={ "/admin/articles/edit/" + a.ID }
+												hx-target="#admin-tab-content"
+												hx-swap="innerHTML"
+												class="px-2.5 py-1 rounded-md text-xs font-medium text-admin-accent bg-admin-accent-muted border border-admin-accent-border hover:bg-admin-accent/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+											>
+												Редактировать
+											</button>
+
+											<button
+												type="button"
+												@click.stop={ fmt.Sprintf("openPreviewNow('/blog/%s', %s)", a.Slug, escapeJSONString(a.Title)) }
+												class="p-1.5 rounded-md border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus shrink-0"
+												title="Открыть предпросмотр"
+												aria-label="Открыть предпросмотр статьи"
+											>
+												<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+												</svg>
+											</button>
+
+											if a.IsLive() {
+												<a
+													href={ templ.SafeURL("/blog/" + a.Slug) }
+													target="_blank"
+													rel="noopener noreferrer"
+													class="p-1.5 rounded-md border border-admin-border text-admin-content-muted hover:text-admin-content hover:bg-admin-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus shrink-0"
+													title="Открыть на сайте"
+													aria-label="Открыть статью в новой вкладке"
+												>
+													<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+													</svg>
+												</a>
+											}
+
+											@AdminDeleteIconBtn(templ.Attributes{
+												"hx-post":    "/admin/articles/trash/" + a.ID,
+												"hx-target":  "#admin-tab-content",
+												"hx-swap":    "innerHTML",
+												"hx-confirm": "Переместить статью «" + a.Title + "» в корзину?",
+											}, "Переместить статью в корзину")
+										</div>
+									</div>
+								</div>
+							</li>
+						}
+					</ul>
 				</div>
 			}
 		}

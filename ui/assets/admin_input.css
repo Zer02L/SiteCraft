@@ -271,3 +271,25 @@ html.admin-blocks-dragging * {
   box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.45);
   border-color: var(--admin-accent) !important;
 }
+
+/* Unified responsive admin list layout (@container + CSS custom properties) */
+@layer components {
+  .admin-list-grid {
+    display: grid;
+    grid-template-columns: var(--admin-cols-sm, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  @container (width >= 56rem) {
+    .admin-list-grid {
+      grid-template-columns: var(--admin-cols-lg, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+    }
+  }
+
+  .admin-list-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+  }
+}

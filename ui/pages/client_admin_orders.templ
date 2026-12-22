@@ -6,7 +6,11 @@ import (
 )
 
 templ ClientOrdersTab(orders []models.ServiceOrder, stageFilter string, paidFilter string) {
-	<div class="space-y-5">
+	<div
+		data-component="ClientOrdersTab"
+		data-source="ui/pages/client_admin_orders.templ"
+		class="space-y-5"
+	>
 		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-admin-border">
 			<div>
 				<h2 class="text-lg font-semibold text-admin-content tracking-tight">Заказы и трекер</h2>
@@ -19,7 +23,7 @@ templ ClientOrdersTab(orders []models.ServiceOrder, stageFilter string, paidFilt
 					hx-get="/admin/tab/orders"
 					hx-target="#admin-tab-content"
 					hx-swap="innerHTML"
-					class="admin-input px-2.5 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-admin-content text-xs"
+					class="admin-input max-w-full px-2.5 py-1.5 rounded-lg bg-admin-surface border border-admin-border text-admin-content text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
 				>
 					<option value="all" selected?={ stageFilter == "" || stageFilter == "all" }>Все стадии</option>
 					<option value="received" selected?={ stageFilter == "received" }>Принят</option>
@@ -33,77 +37,84 @@ templ ClientOrdersTab(orders []models.ServiceOrder, stageFilter string, paidFilt
 		</div>
 
 		if len(orders) == 0 {
-			<div class="p-10 text-center bg-admin-surface border border-admin-border rounded-xl text-xs text-admin-content-muted">
-				Заказы по выбранному фильтру отсутствуют.
-			</div>
-		} else {
-			<div class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden">
-				<div class="overflow-x-auto">
-					<table class="tabular-nums w-full text-left text-xs">
-						<thead class="bg-admin-surface-muted/60 border-b border-admin-border text-admin-content-muted font-medium">
-							<tr>
-								<th class="py-2.5 px-4">Код</th>
-								<th class="py-2.5 px-4">Клиент</th>
-								<th class="py-2.5 px-4">Позиция</th>
-								<th class="py-2.5 px-4">Сумма</th>
-								<th class="py-2.5 px-4">Оплата</th>
-								<th class="py-2.5 px-4">Стадия</th>
-								<th class="py-2.5 px-4 text-right">Ссылки</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-admin-border text-admin-content">
-							for _, o := range orders {
-								<tr class="hover:bg-admin-surface-muted/40 transition-colors">
-									<td class="py-3 px-4 font-mono font-semibold whitespace-nowrap">{ o.OrderCode }</td>
-									<td class="py-3 px-4">
-										<div class="font-medium">{ o.ClientName }</div>
-										<div class="text-[11px] font-mono text-admin-content-muted">{ o.ClientPhone }</div>
-									</td>
-									<td class="py-3 px-4 max-w-xs truncate" title={ o.ItemTitle }>{ o.ItemTitle }</td>
-									<td class="py-3 px-4 font-mono whitespace-nowrap">{ fmt.Sprintf("%.0f ₽", o.TotalAmount) }</td>
-									<td class="py-3 px-4 whitespace-nowrap">
-										<button
-											type="button"
-											hx-post={ "/admin/orders/" + o.OrderCode + "/toggle-paid" }
-											hx-target="#admin-tab-content"
-											hx-swap="innerHTML"
-											class={ "px-2 py-0.5 rounded-md text-[11px] font-medium border cursor-pointer",
-												templ.KV("bg-admin-success-muted text-admin-success border-admin-success-border", o.IsPaid),
-												templ.KV("bg-admin-warning-muted text-admin-warning border-admin-warning-border", !o.IsPaid) }
-										>
-											if o.IsPaid {
-												Оплачен
-											} else {
-												Ожидает оплаты
-											}
-										</button>
-									</td>
-									<td class="py-3 px-4 whitespace-nowrap">
-										<select
-											name="stage"
-											aria-label={ "Стадия заказа " + o.OrderCode }
-											hx-post={ "/admin/orders/" + o.OrderCode + "/stage" }
-											hx-target="#admin-tab-content"
-											hx-swap="innerHTML"
-											class="admin-input px-2 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs"
-										>
-											<option value="received" selected?={ o.CurrentStage == "received" }>Принят</option>
-											<option value="diagnostics" selected?={ o.CurrentStage == "diagnostics" }>Диагностика</option>
-											<option value="in_progress" selected?={ o.CurrentStage == "in_progress" }>В работе</option>
-											<option value="waiting_parts" selected?={ o.CurrentStage == "waiting_parts" }>Ожидание</option>
-											<option value="ready" selected?={ o.CurrentStage == "ready" }>Готов</option>
-											<option value="completed" selected?={ o.CurrentStage == "completed" }>Завершён</option>
-										</select>
-									</td>
-									<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
-										<a href={ templ.SafeURL("/invoice/" + o.OrderCode) } target="_blank" class="text-admin-accent hover:underline">Счёт</a>
-										<a href={ templ.SafeURL("/track/" + o.OrderCode) } target="_blank" class="text-admin-content-muted hover:text-admin-content">Трекер</a>
-									</td>
-								</tr>
-							}
-						</tbody>
-					</table>
+			@AdminEmptyState("Заказов не найдено", "Заказы по выбранному фильтру отсутствуют.") {
+				<div class="order-1 w-11 h-11 rounded-xl bg-admin-surface-muted border border-admin-border text-admin-content-muted flex items-center justify-center mb-3">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+					</svg>
 				</div>
+			}
+		} else {
+			<div
+				class="bg-admin-surface border border-admin-border rounded-xl overflow-hidden"
+				style="--admin-cols-sm: minmax(0, 1fr); --admin-cols-lg: 190px minmax(0, 1fr) 150px 230px;"
+			>
+				<div class="hidden @4xl:grid admin-list-grid px-5 py-2.5 bg-admin-surface-muted/60 border-b border-admin-border text-xs font-medium text-admin-content-muted">
+					<div>Заказ и клиент</div>
+					<div>Позиция</div>
+					<div>Сумма и оплата</div>
+					<div class="text-right">Стадия и ссылки</div>
+				</div>
+				<ul class="divide-y divide-admin-border text-admin-content tabular-nums" role="list">
+					for _, o := range orders {
+						<li
+							id={ "order-row-" + o.OrderCode }
+							data-order-row="1"
+							class="admin-list-row p-4 @xl:px-5 hover:bg-admin-surface-muted/40 transition-colors"
+						>
+							<div class="admin-list-grid">
+								<div class="min-w-0">
+									<div class="font-mono font-semibold text-xs text-admin-content break-all">{ o.OrderCode }</div>
+									<div class="font-medium text-sm text-admin-content break-words mt-0.5">{ o.ClientName }</div>
+									<div class="text-[11px] font-mono text-admin-content-muted tabular-nums">{ o.ClientPhone }</div>
+								</div>
+
+								<div class="min-w-0">
+									<div class="text-sm text-admin-content break-words line-clamp-2" title={ o.ItemTitle }>{ o.ItemTitle }</div>
+								</div>
+
+								<div class="flex flex-wrap items-center justify-between gap-2 @4xl:flex-col @4xl:items-start @4xl:gap-1.5 min-w-0">
+									<div class="font-mono font-semibold text-sm text-admin-content tabular-nums whitespace-nowrap">{ fmt.Sprintf("%.0f ₽", o.TotalAmount) }</div>
+									<button
+										type="button"
+										hx-post={ "/admin/orders/" + o.OrderCode + "/toggle-paid" }
+										hx-target="#admin-tab-content"
+										hx-swap="innerHTML"
+										class="cursor-pointer rounded-md hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+									>
+										if o.IsPaid {
+											@AdminStatusBadge("success", "Оплачен", true)
+										} else {
+											@AdminStatusBadge("warning", "Ожидает оплаты", true)
+										}
+									</button>
+								</div>
+
+								<div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-admin-border-subtle @4xl:border-t-0 @4xl:pt-0 @4xl:flex-col @4xl:items-end @4xl:gap-2 min-w-0">
+									<select
+										name="stage"
+										aria-label={ "Стадия заказа " + o.OrderCode }
+										hx-post={ "/admin/orders/" + o.OrderCode + "/stage" }
+										hx-target="#admin-tab-content"
+										hx-swap="innerHTML"
+										class="admin-input max-w-full px-2.5 py-1 rounded-lg bg-admin-surface-muted border border-admin-border text-admin-content text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus"
+									>
+										<option value="received" selected?={ o.CurrentStage == "received" }>Принят</option>
+										<option value="diagnostics" selected?={ o.CurrentStage == "diagnostics" }>Диагностика</option>
+										<option value="in_progress" selected?={ o.CurrentStage == "in_progress" }>В работе</option>
+										<option value="waiting_parts" selected?={ o.CurrentStage == "waiting_parts" }>Ожидание</option>
+										<option value="ready" selected?={ o.CurrentStage == "ready" }>Готов</option>
+										<option value="completed" selected?={ o.CurrentStage == "completed" }>Завершён</option>
+									</select>
+									<div class="flex flex-wrap items-center gap-2 text-xs">
+										<a href={ templ.SafeURL("/invoice/" + o.OrderCode) } target="_blank" rel="noopener noreferrer" class="text-admin-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus rounded">Счёт</a>
+										<a href={ templ.SafeURL("/track/" + o.OrderCode) } target="_blank" rel="noopener noreferrer" class="text-admin-content-muted hover:text-admin-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-border-focus rounded">Трекер</a>
+									</div>
+								</div>
+							</div>
+						</li>
+					}
+				</ul>
 			</div>
 		}
 	</div>
