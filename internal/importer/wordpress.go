@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -628,19 +629,38 @@ type JobManager struct {
 // ImportJob represents a background import operation.
 type ImportJob struct {
 	ID        string
-	Progress  Progress
+	mu        sync.RWMutex
+	progress  Progress
 	Updates   chan Progress
 	CreatedAt time.Time
+}
+
+// SetProgress safely stores a snapshot copy of the current import progress.
+func (j *ImportJob) SetProgress(p Progress) {
+	p.Errors = slices.Clone(p.Errors)
+	j.mu.Lock()
+	j.progress = p
+	j.mu.Unlock()
+}
+
+// Snapshot safely returns a copy of the current import progress.
+func (j *ImportJob) Snapshot() Progress {
+	j.mu.RLock()
+	p := j.progress
+	p.Errors = slices.Clone(p.Errors)
+	j.mu.RUnlock()
+	return p
 }
 
 var DefaultJobManager = &JobManager{
 	jobs: make(map[string]*ImportJob),
 }
 
-// CreateJob creates a new tracked import job.
+// CreateJob creates a new tracked import job and prunes expired jobs.
 func (jm *JobManager) CreateJob(id string) *ImportJob {
 	jm.mu.Lock()
 	defer jm.mu.Unlock()
+	jm.cleanOldJobsLocked()
 	job := &ImportJob{
 		ID:        id,
 		Updates:   make(chan Progress, 100),
@@ -662,6 +682,10 @@ func (jm *JobManager) GetJob(id string) (*ImportJob, bool) {
 func (jm *JobManager) CleanOldJobs() {
 	jm.mu.Lock()
 	defer jm.mu.Unlock()
+	jm.cleanOldJobsLocked()
+}
+
+func (jm *JobManager) cleanOldJobsLocked() {
 	now := time.Now()
 	for id, job := range jm.jobs {
 		if now.Sub(job.CreatedAt) > time.Hour {

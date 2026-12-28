@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 )
@@ -104,12 +103,15 @@ func (c *GeminiClient) GenerateContent(ctx context.Context, prompt string, opts 
 		return "", fmt.Errorf("failed to encode Gemini request: %w", err)
 	}
 
-	reqURL := fmt.Sprintf("%s/%s:generateContent?key=%s", c.baseURL, model, url.QueryEscape(c.apiKey))
+	reqURL := fmt.Sprintf("%s/%s:generateContent", c.baseURL, model)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqURL, bytes.NewReader(bodyBytes)) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {
 		return "", fmt.Errorf("failed to create Gemini request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if c.apiKey != "" {
+		req.Header.Set("x-goog-api-key", c.apiKey)
+	}
 
 	resp, err := c.httpClient.Do(req) //nolint:gosec // G704: admin-configured LLM endpoint
 	if err != nil {

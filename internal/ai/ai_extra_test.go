@@ -72,3 +72,30 @@ func TestHandleOpenAPI(t *testing.T) {
 		t.Fatalf("expected openapi 3.1.0, got %v", doc["openapi"])
 	}
 }
+
+func TestGeminiClient_SendsAPIKeyInHeader(t *testing.T) {
+	const secretKey = "AIzaSecretHeaderKeyTest"
+	var gotHeader, gotQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotHeader = r.Header.Get("x-goog-api-key")
+		gotQuery = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}`))
+	}))
+	defer srv.Close()
+
+	client := NewGeminiClient(srv.URL, secretKey, "gemini-2.0-flash", srv.Client())
+	got, err := client.GenerateContent(context.Background(), "hello", GenerateOpts{})
+	if err != nil {
+		t.Fatalf("GenerateContent failed: %v", err)
+	}
+	if got != "ok" {
+		t.Fatalf("expected 'ok', got %q", got)
+	}
+	if gotHeader != secretKey {
+		t.Errorf("expected x-goog-api-key header %q, got %q", secretKey, gotHeader)
+	}
+	if strings.Contains(gotQuery, secretKey) || strings.Contains(gotQuery, "key=") {
+		t.Errorf("API key must not appear in URL query: %q", gotQuery)
+	}
+}

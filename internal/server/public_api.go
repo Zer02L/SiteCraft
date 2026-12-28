@@ -243,6 +243,18 @@ func buildLeadAttributionPayload(r *http.Request, rawQuiz string) map[string]int
 	return payload
 }
 
+func renderHTMXFeedback(w http.ResponseWriter, r *http.Request, status int, tone components.FormFeedbackTone, msg string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if status != 0 && status != http.StatusOK {
+		w.WriteHeader(status)
+	}
+	_ = components.FormFeedback(tone, msg).Render(r.Context(), w)
+}
+
+func renderHTMXError(w http.ResponseWriter, r *http.Request, status int, msg string) {
+	renderHTMXFeedback(w, r, status, components.FeedbackError, msg)
+}
+
 // HandleCreateLead creates a new lead and emits event.
 func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -258,9 +270,7 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	if !s.verifyTurnstile(ctx, settings, r) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).")
 		return
 	}
 
@@ -274,22 +284,16 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 
 	if utf8.RuneCountInString(name) < 2 || utf8.RuneCountInString(name) > 120 ||
 		utf8.RuneCountInString(phone) < 6 || utf8.RuneCountInString(phone) > 40 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Пожалуйста, укажите корректное имя (2–120 символов) и телефон для связи.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Пожалуйста, укажите корректное имя (2–120 символов) и телефон для связи.")
 		return
 	}
 	if email != "" {
 		if utf8.RuneCountInString(email) > 150 {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Некорректная длина email.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Некорректная длина email.")
 			return
 		}
 		if _, err := mail.ParseAddress(email); err != nil {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Укажите корректный email.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Укажите корректный email.")
 			return
 		}
 	}
@@ -297,9 +301,7 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		utf8.RuneCountInString(date) > 32 ||
 		utf8.RuneCountInString(slot) > 32 ||
 		utf8.RuneCountInString(resourceID) > 64 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Превышена допустимая длина полей формы.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Превышена допустимая длина полей формы.")
 		return
 	}
 
@@ -320,9 +322,7 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		tx, txErr := s.DB.BeginTx(ctx, nil)
 		if txErr != nil {
 			slog.Error("failed to begin booking transaction", "error", txErr)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения заявки. Повторите попытку.")
 			return
 		}
 		defer func() { _ = tx.Rollback() }()
@@ -337,15 +337,11 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		})
 		if countErr != nil {
 			slog.Error("failed to check booked slot", "error", countErr)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка проверки свободного времени.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка проверки свободного времени.")
 			return
 		}
 		if bookedCount > 0 {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusConflict)
-			_ = components.FormFeedback(components.FeedbackError, "Выбранное время уже занято. Пожалуйста, выберите другой слот.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusConflict, "Выбранное время уже занято. Пожалуйста, выберите другой слот.")
 			return
 		}
 
@@ -367,16 +363,12 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		})
 		if insErr != nil {
 			slog.Error("failed to create booking lead", "error", insErr)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения заявки. Повторите попытку.")
 			return
 		}
 		if commitErr := tx.Commit(); commitErr != nil {
 			slog.Error("failed to commit booking lead", "error", commitErr)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения заявки. Повторите попытку.")
 			return
 		}
 		created = lead
@@ -387,9 +379,7 @@ func (s *Server) HandleCreateLead(w http.ResponseWriter, r *http.Request) {
 		created, err = s.Repo.CreateLead(ctx, lead)
 		if err != nil {
 			slog.Error("failed to create lead", "error", err)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заявки. Повторите попытку.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения заявки. Повторите попытку.")
 			return
 		}
 	}
@@ -415,16 +405,13 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 	}
 	if isHoneypotFilled(r) {
 		slog.Warn("honeypot triggered on vacancy form", "ip", extractClientIP(r))
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за отклик! Наш HR-отдел свяжется с вами.").Render(ctx, w)
+		renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Спасибо за отклик! Наш HR-отдел свяжется с вами.")
 		return
 	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	if !s.verifyTurnstile(ctx, settings, r) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).")
 		return
 	}
 
@@ -439,16 +426,12 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 	if utf8.RuneCountInString(name) < 2 || utf8.RuneCountInString(name) > 120 ||
 		utf8.RuneCountInString(phone) < 6 || utf8.RuneCountInString(phone) > 40 ||
 		utf8.RuneCountInString(position) > 150 || utf8.RuneCountInString(resumeLink) > 300 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Проверьте корректность имени, телефона и длины полей отклика.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Проверьте корректность имени, телефона и длины полей отклика.")
 		return
 	}
 	if resumeLink != "" {
 		if u, err := url.Parse(resumeLink); err != nil || (u.Scheme != "" && !strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https")) {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Некорректная ссылка на резюме.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Некорректная ссылка на резюме.")
 			return
 		}
 	}
@@ -467,9 +450,7 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 	created, err := s.Repo.CreateLead(ctx, lead)
 	if err != nil {
 		slog.Error("failed to save vacancy application", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения отклика.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения отклика.")
 		return
 	}
 
@@ -482,8 +463,7 @@ func (s *Server) HandleApplyVacancy(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за отклик! Наш HR-отдел свяжется с вами.").Render(ctx, w)
+	renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Спасибо за отклик! Наш HR-отдел свяжется с вами.")
 }
 
 // HandleSubmitReview creates a new customer review in pending moderation state (IsPublished: 0).
@@ -494,16 +474,13 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 	}
 	if isHoneypotFilled(r) {
 		slog.Warn("honeypot triggered on review form", "ip", extractClientIP(r))
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию.").Render(ctx, w)
+		renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию.")
 		return
 	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	if !s.verifyTurnstile(ctx, settings, r) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).")
 		return
 	}
 
@@ -518,9 +495,7 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 	if rawRating := strings.TrimSpace(r.FormValue("rating")); rawRating != "" {
 		parsed, err := strconv.Atoi(rawRating)
 		if err != nil || parsed < 1 || parsed > 5 {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Укажите оценку от 1 до 5 звёзд.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Укажите оценку от 1 до 5 звёзд.")
 			return
 		}
 		rating = parsed
@@ -529,9 +504,7 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 	if utf8.RuneCountInString(name) < 2 || utf8.RuneCountInString(name) > 100 ||
 		utf8.RuneCountInString(comment) < 5 || utf8.RuneCountInString(comment) > 2000 ||
 		utf8.RuneCountInString(orderID) > 100 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Заполните имя (2–100 символов) и текст отзыва (5–2000 символов).").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Заполните имя (2–100 символов) и текст отзыва (5–2000 символов).")
 		return
 	}
 
@@ -546,15 +519,12 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 		Source:      "site",
 	}); err != nil {
 		slog.Error("failed to save review", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения отзыва. Повторите попытку.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения отзыва. Повторите попытку.")
 		return
 	}
 	s.publishSiteMutated(ctx, "reviews")
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию и появится на сайте после проверки.").Render(ctx, w)
+	renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию и появится на сайте после проверки.")
 }
 
 // BuildBookingICSURL generates an HMAC-signed URL to download an appointment ICS enriched from lead_id.
@@ -703,22 +673,18 @@ func (s *Server) HandleBookingAction(w http.ResponseWriter, r *http.Request) {
 	expStr := strings.TrimSpace(q.Get("exp"))
 	sig := strings.TrimSpace(q.Get("sig"))
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if leadID == "" || (action != "cancel" && action != "confirm") || expStr == "" || sig == "" {
-		w.WriteHeader(http.StatusForbidden)
-		_ = components.FormFeedback(components.FeedbackError, "Недействительная ссылка действия.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusForbidden, "Недействительная ссылка действия.")
 		return
 	}
 	exp, err := strconv.ParseInt(expStr, 10, 64)
 	if err != nil || time.Now().Unix() > exp {
-		w.WriteHeader(http.StatusForbidden)
-		_ = components.FormFeedback(components.FeedbackError, "Срок действия ссылки истек.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusForbidden, "Срок действия ссылки истек.")
 		return
 	}
 	payload := fmt.Sprintf("%s|%s|%d", leadID, action, exp)
 	if !secrets.VerifyToken("booking_action", payload, sig) {
-		w.WriteHeader(http.StatusForbidden)
-		_ = components.FormFeedback(components.FeedbackError, "Подпись ссылки недействительна.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusForbidden, "Подпись ссылки недействительна.")
 		return
 	}
 
@@ -731,10 +697,9 @@ func (s *Server) HandleBookingAction(w http.ResponseWriter, r *http.Request) {
 		ID:     leadID,
 	}); err != nil {
 		slog.Warn("failed to update booking status via signed action", "lead_id", leadID, "error", err)
-		w.WriteHeader(http.StatusNotFound)
-		_ = components.FormFeedback(components.FeedbackError, "Запись не найдена.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusNotFound, "Запись не найдена.")
 		return
 	}
 	s.Repo.Cache().InvalidateRecentActivity()
-	_ = components.FormFeedback(components.FeedbackInfo, "Статус бронирования обновлен.").Render(ctx, w)
+	renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackInfo, "Статус бронирования обновлен.")
 }

@@ -18,11 +18,13 @@ INSERT INTO coupons (
 )
 RETURNING *;
 
--- name: IncrementCouponUsed :exec
+-- name: IncrementCouponUsed :execrows
 UPDATE coupons
 SET used_count = used_count + 1,
     updated_at = CURRENT_TIMESTAMP
-WHERE id = ?;
+WHERE id = ?
+  AND active = 1
+  AND (usage_limit = 0 OR used_count < usage_limit);
 
 -- name: GetCouponByID :one
 SELECT * FROM coupons

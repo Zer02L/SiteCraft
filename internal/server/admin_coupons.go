@@ -2,6 +2,7 @@ package server
 
 import (
 	"log/slog"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -58,8 +59,11 @@ func (s *Server) HandleAdminSaveCoupon(w http.ResponseWriter, r *http.Request) {
 		active = 1
 	}
 
-	if code == "" || discountValue <= 0 {
-		http.Error(w, "Укажите код и положительное значение скидки", http.StatusUnprocessableEntity)
+	if code == "" || math.IsNaN(discountValue) || math.IsInf(discountValue, 0) || discountValue <= 0 ||
+		(discountType == "percent" && discountValue > 100) ||
+		math.IsNaN(minOrderAmount) || math.IsInf(minOrderAmount, 0) || minOrderAmount < 0 ||
+		usageLimit < 0 {
+		http.Error(w, "Некорректные параметры промокода", http.StatusUnprocessableEntity)
 		return
 	}
 

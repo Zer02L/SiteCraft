@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"sitecraft/internal/data"
@@ -29,6 +30,7 @@ var blockedWebhookPrefixes = func() []netip.Prefix {
 		"169.254.0.0/16",
 		"172.16.0.0/12",
 		"192.168.0.0/16",
+		"240.0.0.0/4",
 		"::/128",
 		"::1/128",
 		"fc00::/7",
@@ -101,7 +103,15 @@ func newSafeHTTPClient() *http.Client {
 					return nil, fmt.Errorf("outbound request to blocked IP %s rejected", ipAddr.IP.String())
 				}
 			}
-			return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
+			var lastErr error
+			for _, ipAddr := range ips {
+				conn, dialErr := dialer.DialContext(ctx, network, net.JoinHostPort(ipAddr.IP.String(), port))
+				if dialErr == nil {
+					return conn, nil
+				}
+				lastErr = dialErr
+			}
+			return nil, lastErr
 		},
 	}
 	return &http.Client{
@@ -113,15 +123,40 @@ func newSafeHTTPClient() *http.Client {
 	}
 }
 
-var httpClient = newSafeHTTPClient()
+var (
+	httpClientMu sync.RWMutex
+	httpClient   = newSafeHTTPClient()
+)
+
+func getHTTPClient() *http.Client {
+	httpClientMu.RLock()
+	defer httpClientMu.RUnlock()
+	return httpClient
+}
 
 // SetHTTPClient overrides the internal http client (primarily for testing) and returns a cleanup function.
 func SetHTTPClient(client *http.Client) func() {
+	httpClientMu.Lock()
 	prev := httpClient
 	httpClient = client
+	httpClientMu.Unlock()
 	return func() {
+		httpClientMu.Lock()
 		httpClient = prev
+		httpClientMu.Unlock()
 	}
+}
+
+func redactSecretInError(err error, secret string) error {
+	if err == nil || secret == "" {
+		return err
+	}
+	msg := err.Error()
+	msg = strings.ReplaceAll(msg, secret, "[REDACTED]")
+	if escaped := url.QueryEscape(secret); escaped != secret {
+		msg = strings.ReplaceAll(msg, escaped, "[REDACTED]")
+	}
+	return errors.New(msg)
 }
 
 // Notifier defines the interface for outbound lead notifications.
@@ -296,15 +331,17 @@ func sendTelegramMessageWithError(parentCtx context.Context, token string, bodyD
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, bytes.NewReader(payloadBytes))
 	if err != nil {
-		slog.Error("Failed to create TG request", "error", err)
-		return fmt.Errorf("create telegram request: %w", err)
+		safeErr := redactSecretInError(err, token)
+		slog.Error("Failed to create TG request", "error", safeErr)
+		return fmt.Errorf("create telegram request: %w", safeErr)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := httpClient.Do(req)
+	resp, err := getHTTPClient().Do(req)
 	if err != nil {
-		slog.Error("Failed to send Telegram alert", "error", err)
-		return fmt.Errorf("send telegram alert: %w", err)
+		safeErr := redactSecretInError(err, token)
+		slog.Error("Failed to send Telegram alert", "error", safeErr)
+		return fmt.Errorf("send telegram alert: %w", safeErr)
 	}
 	defer resp.Body.Close()
 
@@ -339,7 +376,7 @@ func sendWebhook(parentCtx context.Context, webhookURL string, lead models.Lead)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "SiteCraft-Notifier/1.0")
 
-	resp, err := httpClient.Do(req)
+	resp, err := getHTTPClient().Do(req)
 	if err != nil {
 		slog.Error("Failed to dispatch webhook", "error", err)
 		return fmt.Errorf("dispatch webhook: %w", err)

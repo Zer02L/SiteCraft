@@ -56,7 +56,9 @@ func (s *Server) HandleAdminDeleteReview(w http.ResponseWriter, r *http.Request)
 func (s *Server) HandleAdminReplyReview(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	replyText := strings.TrimSpace(r.FormValue("reply"))
 	slog.InfoContext(ctx, "moderator replied to review", "id", id, "reply_len", len(replyText))
 	w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Ответ на отзыв сохранён","tone":"success"}}`)

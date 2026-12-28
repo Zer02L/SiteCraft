@@ -40,7 +40,9 @@ func (s *Server) initBootstrapAdminPassword() {
 		slog.Error("failed to hash one-time bootstrap admin password", "error", err)
 		return
 	}
+	s.authMu.Lock()
 	s.bootstrapAdminPasswordHash = hash
+	s.authMu.Unlock()
 	slog.Warn("ADMIN_PASSWORD not set in production; generated one-time bootstrap password (change immediately in Security tab)", "bootstrap_password", oneTime)
 }
 
@@ -57,8 +59,11 @@ func (s *Server) verifyAdminPassword(settings models.SiteSettings, password stri
 	if envPass := strings.TrimSpace(os.Getenv("ADMIN_PASSWORD")); envPass != "" {
 		return subtle.ConstantTimeCompare([]byte(password), []byte(envPass)) == 1
 	}
-	if s.bootstrapAdminPasswordHash != "" {
-		return auth.CheckPassword(password, s.bootstrapAdminPasswordHash)
+	s.authMu.RLock()
+	bootstrapHash := s.bootstrapAdminPasswordHash
+	s.authMu.RUnlock()
+	if bootstrapHash != "" {
+		return auth.CheckPassword(password, bootstrapHash)
 	}
 	if !secrets.IsProductionEnv() {
 		return subtle.ConstantTimeCompare([]byte(password), []byte("admin123")) == 1
@@ -160,7 +165,9 @@ func (s *Server) HandleAdminChangePassword(w http.ResponseWriter, r *http.Reques
 			if err := s.Repo.UpsertSiteSettings(ctx, settings); err != nil {
 				errMsg = "Ошибка сохранения пароля."
 			} else {
+				s.authMu.Lock()
 				s.bootstrapAdminPasswordHash = ""
+				s.authMu.Unlock()
 				if invErr := auth.InvalidateOtherSessions(ctx, s.SessionMgr); invErr != nil {
 					slog.Warn("failed to invalidate other admin sessions after password change", "error", invErr)
 				}

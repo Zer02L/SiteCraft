@@ -179,6 +179,8 @@ function startAutoScroll(state) {
 				_dragState: null,
 				_reorderSeq: 0,
 				_boundPointerDown: null,
+				_boundMessage: null,
+				_boundPaste: null,
 				editBlock: {
 					id: '',
 					title: '',
@@ -277,7 +279,7 @@ function startAutoScroll(state) {
 						this._boundPointerDown = (e) => this.onBlockPointerDown(e);
 						this.$el.addEventListener('pointerdown', this._boundPointerDown);
 					}
-					window.addEventListener('message', (e) => {
+					this._boundMessage = (e) => {
 						if (e.origin !== window.location.origin) return;
 						if (e.data && e.data.type === 'PREVIEW_BLOCK_CLICKED') {
 							if (e.data.blockId) {
@@ -292,8 +294,9 @@ function startAutoScroll(state) {
 								culprits: e.data.culprits || []
 							};
 						}
-					});
-					window.addEventListener('paste', (e) => {
+					};
+					window.addEventListener('message', this._boundMessage);
+					this._boundPaste = (e) => {
 						if (!this.imageExtractor.isOpen) return;
 						if (e.clipboardData && e.clipboardData.items) {
 							for (let i = 0; i < e.clipboardData.items.length; i++) {
@@ -307,7 +310,8 @@ function startAutoScroll(state) {
 								}
 							}
 						}
-					});
+					};
+					window.addEventListener('paste', this._boundPaste);
 					this.$nextTick(() => {
 						this.syncFromHex(this.tokens[this.inspectRole] || this.tokens.primary);
 						this.updateScale();
@@ -671,6 +675,14 @@ function startAutoScroll(state) {
 				},
 				destroy() {
 					this.cancelBlockDrag();
+					if (this._boundMessage) {
+						window.removeEventListener('message', this._boundMessage);
+						this._boundMessage = null;
+					}
+					if (this._boundPaste) {
+						window.removeEventListener('paste', this._boundPaste);
+						this._boundPaste = null;
+					}
 					if (this.$el && this._boundPointerDown) {
 						this.$el.removeEventListener('pointerdown', this._boundPointerDown);
 						this._boundPointerDown = null;

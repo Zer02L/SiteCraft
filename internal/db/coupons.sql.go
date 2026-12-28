@@ -129,16 +129,21 @@ func (q *Queries) GetCouponByID(ctx context.Context, id string) (Coupon, error) 
 	return i, err
 }
 
-const incrementCouponUsed = `-- name: IncrementCouponUsed :exec
+const incrementCouponUsed = `-- name: IncrementCouponUsed :execrows
 UPDATE coupons
 SET used_count = used_count + 1,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?
+  AND active = 1
+  AND (usage_limit = 0 OR used_count < usage_limit)
 `
 
-func (q *Queries) IncrementCouponUsed(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, incrementCouponUsed, id)
-	return err
+func (q *Queries) IncrementCouponUsed(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.ExecContext(ctx, incrementCouponUsed, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const listCoupons = `-- name: ListCoupons :many

@@ -480,3 +480,174 @@ func TestAgentCreateArticle_NormalizesSlug(t *testing.T) {
 		t.Fatalf("expected normalized slug %q, got %q", "privet-mir-test", resp.Slug)
 	}
 }
+
+func TestTrustedProxyRealIP_RightToLeftXFF(t *testing.T) {
+	srv, conn := setupTestServer(t)
+	defer conn.Close()
+
+	var lastCode int
+	for i := 0; i < 11; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/api/leads", strings.NewReader("name=A&phone=1"))
+		req.RemoteAddr = "127.0.0.1:4000"
+		req.Header.Set("X-Forwarded-For", "1.2.3."+string(rune('1'+(i%9)))+", 198.51.100.42")
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rr := httptest.NewRecorder()
+		srv.Router.ServeHTTP(rr, req)
+		lastCode = rr.Code
+	}
+	if lastCode != http.StatusTooManyRequests {
+		t.Errorf("expected right-to-left XFF behind trusted proxy to rate-limit client IP (429), got %d", lastCode)
+	}
+}
+
+func TestMockPayment_BlockedInProduction(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("SITECRAFT_SECRET_KEY", "prod-secret-key-for-testing-32ch!!")
+
+	srv, conn := setupTestServer(t)
+	defer conn.Close()
+	ctx := context.Background()
+
+	if _, err := srv.Queries.CreateOrder(ctx, db.CreateOrderParams{
+		ID:           "ord-prod-mock",
+		OrderCode:    "ORD-PRODMOCK",
+		ClientName:   "Тест",
+		ClientPhone:  "+79990001122",
+		ItemTitle:    "Услуга",
+		CurrentStage: "received",
+		TotalAmount:  1000,
+	}); err != nil {
+		t.Fatalf("CreateOrder: %v", err)
+	}
+
+	whReq := httptest.NewRequest(http.MethodPost, "/api/payment/webhook", strings.NewReader(`{"event":"payment.succeeded","object":{"id":"mock_pay_forged"}}`))
+	whRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(whRR, whReq)
+	if whRR.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected 503 for mock webhook in production, got %d: %s", whRR.Code, whRR.Body.String())
+	}
+
+	retRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(retRR, httptest.NewRequest(http.MethodGet, "/payment/success?payment_id=mock_pay_forged&order_code=ORD-PRODMOCK&amount=1000", nil))
+	ord, err := srv.Queries.GetOrderByCode(ctx, "ORD-PRODMOCK")
+	if err != nil {
+		t.Fatalf("GetOrderByCode: %v", err)
+	}
+	if ord.IsPaid != 0 {
+		t.Fatalf("expected forged mock payment in production to leave order unpaid")
+	}
+}
+
+func TestCheckout_AtomicCouponLimitAndInputBounds(t *testing.T) {
+	srv, conn := setupTestServer(t)
+	defer conn.Close()
+	ctx := context.Background()
+
+	if _, err := srv.Queries.CreateService(ctx, db.CreateServiceParams{
+		ID:         "svc-cpn-1",
+		Title:      "Консультация",
+		Price:      "2000",
+		StockCount: -1,
+		Active:     1,
+	}); err != nil {
+		t.Fatalf("CreateService: %v", err)
+	}
+	if _, err := srv.Queries.CreateCoupon(ctx, db.CreateCouponParams{
+		ID:            "cpn-once",
+		Code:          "ONCE1",
+		DiscountType:  "fixed",
+		DiscountValue: 500,
+		UsageLimit:    1,
+		Active:        1,
+	}); err != nil {
+		t.Fatalf("CreateCoupon: %v", err)
+	}
+
+	postCart := func(items []models.CartItem, code string) *httptest.ResponseRecorder {
+		raw, _ := json.Marshal(items)
+		form := url.Values{
+			"name":         {"Иван Петров"},
+			"phone":        {"+79991112233"},
+			"cart_payload": {string(raw)},
+			"code":         {code},
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/cart/checkout", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rr := httptest.NewRecorder()
+		srv.Router.ServeHTTP(rr, req)
+		return rr
+	}
+
+	// Oversized qty & >50 items rejected with 422
+	if rr := postCart([]models.CartItem{{ID: "svc-cpn-1", Qty: 1001}}, ""); rr.Code != http.StatusUnprocessableEntity {
+		t.Errorf("expected 422 for qty > 1000, got %d", rr.Code)
+	}
+	manyItems := make([]models.CartItem, 51)
+	for i := range manyItems {
+		manyItems[i] = models.CartItem{ID: "svc-cpn-1", Qty: 1}
+	}
+	if rr := postCart(manyItems, ""); rr.Code != http.StatusUnprocessableEntity {
+		t.Errorf("expected 422 for > 50 cart items, got %d", rr.Code)
+	}
+
+	// Coupon usage_limit=1: first checkout succeeds, second fails, direct IncrementCouponUsed returns 0
+	if rr := postCart([]models.CartItem{{ID: "svc-cpn-1", Qty: 1}}, "ONCE1"); rr.Code != http.StatusOK {
+		t.Fatalf("expected first checkout with ONCE1 to succeed, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if affected, err := srv.Queries.IncrementCouponUsed(ctx, "cpn-once"); err != nil || affected != 0 {
+		t.Fatalf("expected IncrementCouponUsed affected=0 at limit, got %d err=%v", affected, err)
+	}
+	if rr := postCart([]models.CartItem{{ID: "svc-cpn-1", Qty: 1}}, "ONCE1"); rr.Code != http.StatusUnprocessableEntity && rr.Code != http.StatusConflict {
+		t.Fatalf("expected second checkout with exhausted coupon to fail, got %d", rr.Code)
+	}
+}
+
+func TestAdminWriteErrors_NegativeDBTriggers(t *testing.T) {
+	srv, conn := setupTestServer(t)
+	defer conn.Close()
+	ctx := context.Background()
+
+	cookies, csrfCookie, csrfToken := loginAsAdminWithCSRF(t, srv, "admin123")
+	if _, err := conn.ExecContext(ctx, `
+		CREATE TRIGGER block_settings_upd BEFORE UPDATE ON site_settings BEGIN SELECT RAISE(ABORT, 'disk full'); END;
+		CREATE TRIGGER block_settings_ins BEFORE INSERT ON site_settings BEGIN SELECT RAISE(ABORT, 'disk full'); END;
+		CREATE TRIGGER block_content_upd BEFORE UPDATE ON site_content BEGIN SELECT RAISE(ABORT, 'disk full'); END;
+		CREATE TRIGGER block_content_ins BEFORE INSERT ON site_content BEGIN SELECT RAISE(ABORT, 'disk full'); END;
+	`); err != nil {
+		t.Fatalf("create abort triggers: %v", err)
+	}
+
+	postAdmin := func(path string, vals url.Values) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(vals.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		for _, c := range cookies {
+			req.AddCookie(c)
+		}
+		attachCSRF(req, csrfCookie, csrfToken)
+		rr := httptest.NewRecorder()
+		srv.Router.ServeHTTP(rr, req)
+		return rr
+	}
+
+	// Password change must report save error and not emit success toast
+	pwRR := postAdmin("/admin/security/password", url.Values{
+		"current_password": {"admin123"},
+		"new_password":     {"NewStrongPass123!"},
+		"confirm_password": {"NewStrongPass123!"},
+	})
+	if !strings.Contains(pwRR.Body.String(), "Ошибка сохранения пароля") || strings.Contains(pwRR.Header().Get("HX-Trigger-After-Settle"), "success") {
+		t.Errorf("expected password save error without success toast, body=%q hdr=%q", pwRR.Body.String(), pwRR.Header().Get("HX-Trigger-After-Settle"))
+	}
+
+	// Settings save must return 500 and error toast
+	stRR := postAdmin("/admin/settings", url.Values{"site_name": {"Broken Site"}})
+	if stRR.Code != http.StatusInternalServerError || !strings.Contains(stRR.Header().Get("HX-Trigger-After-Settle"), `"tone":"error"`) {
+		t.Errorf("expected 500 + error toast on settings write failure, got %d hdr=%q", stRR.Code, stRR.Header().Get("HX-Trigger-After-Settle"))
+	}
+
+	// Contacts save must return 500 and error toast
+	ctRR := postAdmin("/admin/contacts", url.Values{"phone1": {"+79990001122"}})
+	if ctRR.Code != http.StatusInternalServerError || !strings.Contains(ctRR.Header().Get("HX-Trigger-After-Settle"), `"tone":"error"`) {
+		t.Errorf("expected 500 + error toast on contacts write failure, got %d hdr=%q", ctRR.Code, ctRR.Header().Get("HX-Trigger-After-Settle"))
+	}
+}

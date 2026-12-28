@@ -153,6 +153,9 @@ func (r *Repository) CreateRedirect(ctx context.Context, rule models.RedirectRul
 	if rule.SourcePath == "" || rule.TargetPath == "" {
 		return models.RedirectRule{}, fmt.Errorf("source and target paths cannot be empty")
 	}
+	if !models.IsSafeRedirectTarget(rule.TargetPath) {
+		return models.RedirectRule{}, fmt.Errorf("unsafe redirect target %q", rule.TargetPath)
+	}
 
 	res, err := r.queries.CreateRedirect(ctx, db.CreateRedirectParams{
 		ID:         rule.ID,
@@ -185,6 +188,9 @@ func (r *Repository) UpsertRedirect(ctx context.Context, rule models.RedirectRul
 	rule.TargetPath = strings.TrimSpace(rule.TargetPath)
 	if rule.SourcePath == "" || rule.TargetPath == "" {
 		return models.RedirectRule{}, fmt.Errorf("source and target paths cannot be empty")
+	}
+	if !models.IsSafeRedirectTarget(rule.TargetPath) {
+		return models.RedirectRule{}, fmt.Errorf("unsafe redirect target %q", rule.TargetPath)
 	}
 
 	res, err := r.queries.UpsertRedirect(ctx, db.UpsertRedirectParams{

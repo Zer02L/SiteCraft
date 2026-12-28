@@ -2,12 +2,22 @@ package notifications
 
 import (
 	"context"
+	"errors"
 	"net"
+	"net/http"
 	"strings"
 	"testing"
 
 	"sitecraft/internal/models"
 )
+
+type failingRoundTripper struct {
+	err error
+}
+
+func (f failingRoundTripper) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, f.err
+}
 
 func TestWebhookSSRFGuard(t *testing.T) {
 	blocked := []string{
@@ -45,5 +55,24 @@ func TestWebhookSSRFGuard(t *testing.T) {
 	err := sendWebhook(context.Background(), "http://127.0.0.1:8090/secret", models.Lead{Name: "Test"})
 	if err == nil || !strings.Contains(err.Error(), "blocked") {
 		t.Fatalf("expected sendWebhook to reject loopback URL, got %v", err)
+	}
+}
+
+func TestSendTelegramMessage_RedactsBotTokenInError(t *testing.T) {
+	const token = "123456:SECRET_BOT_TOKEN_XYZ"
+	reset := SetHTTPClient(&http.Client{
+		Transport: failingRoundTripper{err: errors.New("Post \"https://api.telegram.org/bot" + token + "/sendMessage\": dial failed")},
+	})
+	defer reset()
+
+	err := sendTelegramMessageWithError(context.Background(), token, map[string]interface{}{"chat_id": "1", "text": "hi"})
+	if err == nil {
+		t.Fatalf("expected error from failing transport")
+	}
+	if strings.Contains(err.Error(), token) {
+		t.Fatalf("bot token leaked in error: %v", err)
+	}
+	if !strings.Contains(err.Error(), "[REDACTED]") {
+		t.Fatalf("expected [REDACTED] placeholder in error: %v", err)
 	}
 }

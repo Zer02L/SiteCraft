@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"sitecraft/internal/ai"
+	"sitecraft/internal/importer"
 	"sitecraft/internal/models"
 	"sitecraft/ui/pages"
 
@@ -31,7 +32,9 @@ func (s *Server) HandleAdminTabAI(w http.ResponseWriter, r *http.Request) {
 // HandleAdminSaveAISettings updates AI provider settings and securely encrypts API key.
 func (s *Server) HandleAdminSaveAISettings(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 
 	settings, err := s.Repo.GetSiteSettings(ctx)
 	if err != nil {
@@ -80,7 +83,9 @@ func (s *Server) HandleAdminSaveAISettings(w http.ResponseWriter, r *http.Reques
 // HandleAdminTestAIConnection performs a ping test to the configured AI provider.
 func (s *Server) HandleAdminTestAIConnection(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 
 	providerName := strings.TrimSpace(r.FormValue("ai_provider"))
 	baseURL := strings.TrimSpace(r.FormValue("ai_base_url"))
@@ -93,7 +98,15 @@ func (s *Server) HandleAdminTestAIConnection(w http.ResponseWriter, r *http.Requ
 	if apiKey == "" {
 		settings, _ := s.Repo.GetSiteSettings(ctx)
 		if settings.AIAPIKeyEncrypted != "" {
-			if dec, err := ai.Decrypt(settings.AIAPIKeyEncrypted); err == nil {
+			if strings.HasPrefix(settings.AIAPIKeyEncrypted, "enc:v1:") {
+				dec, err := ai.Decrypt(settings.AIAPIKeyEncrypted)
+				if err != nil {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_ = pages.AIAlert("Не удалось расшифровать сохранённый API-ключ", false).Render(ctx, w)
+					return
+				}
+				apiKey = dec
+			} else if dec, err := ai.Decrypt(settings.AIAPIKeyEncrypted); err == nil {
 				apiKey = dec
 			}
 		}
@@ -153,7 +166,9 @@ func (s *Server) HandleAdminTestAIConnection(w http.ResponseWriter, r *http.Requ
 // HandleAdminAIGenerateArticle creates a draft blog post using AI (Draft-First principle).
 func (s *Server) HandleAdminAIGenerateArticle(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 
 	topic := strings.TrimSpace(r.FormValue("topic"))
 	tone := strings.TrimSpace(r.FormValue("tone"))
@@ -197,19 +212,10 @@ func (s *Server) HandleAdminAIGenerateArticle(w http.ResponseWriter, r *http.Req
 <p>Своевременное планирование снижает сопутствующие риски на 40%%.</p>`, html.EscapeString(topic))
 	}
 
-	slug := strings.ToLower(topic)
-	slug = strings.ReplaceAll(slug, " ", "-")
-	slug = strings.ReplaceAll(slug, "?", "")
-	slug = strings.ReplaceAll(slug, "!", "")
-	if len(slug) > 60 {
-		slug = slug[:60]
-	}
+	slug := trimMaxRunes(importer.Slugify(topic), 60)
 	slug = fmt.Sprintf("%s-%d", strings.Trim(slug, "-"), time.Now().Unix()%10000)
 
-	excerpt := "Экспертный материал по теме: " + topic
-	if len(excerpt) > 160 {
-		excerpt = excerpt[:157] + "..."
-	}
+	excerpt := trimMaxRunes("Экспертный материал по теме: "+topic, 160)
 
 	var tagsList []string
 	if keywords != "" {
@@ -252,7 +258,9 @@ func (s *Server) HandleAdminAIGenerateArticle(w http.ResponseWriter, r *http.Req
 // HandleAdminAIGenerateSEO extracts and suggests SEO metadata for given content.
 func (s *Server) HandleAdminAIGenerateSEO(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 
 	text := strings.TrimSpace(r.FormValue("text"))
 	if text == "" {
@@ -280,13 +288,13 @@ func (s *Server) HandleAdminAIGenerateSEO(w http.ResponseWriter, r *http.Request
 				break
 			}
 		}
-		if len(firstLine) > 60 {
-			firstLine = firstLine[:57] + "..."
+		if r := []rune(firstLine); len(r) > 60 {
+			firstLine = string(r[:57]) + "..."
 		}
 		clean := strings.ReplaceAll(text, "\n", " ")
 		clean = strings.TrimSpace(clean)
-		if len(clean) > 155 {
-			clean = clean[:152] + "..."
+		if r := []rune(clean); len(r) > 155 {
+			clean = string(r[:152]) + "..."
 		}
 		meta = ai.SEOMeta{
 			Title:       firstLine,

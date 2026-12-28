@@ -274,7 +274,7 @@ func BlogCard(a models.ArticleItem) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<article class=\"bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-all duration-200 flex flex-col group\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<article class=\"bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-colors duration-200 flex flex-col group\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

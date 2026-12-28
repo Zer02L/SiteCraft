@@ -22,11 +22,25 @@ func nonEmptyOr(val, fallback string) string {
 	return fallback
 }
 
+var gostFieldReplacer = strings.NewReplacer("|", "", "\r", "", "\n", "")
+
+func sanitizeGOSTField(s string) string {
+	return strings.TrimSpace(gostFieldReplacer.Replace(s))
+}
+
 func buildGOSTPaymentCode(sup models.InvoiceEntity, purpose string, amount float64) string {
 	kopecks := int64(math.Round(amount * 100))
 	return fmt.Sprintf(
 		"ST00012|Name=%s|PersonalAcc=%s|BankName=%s|BIC=%s|CorrespAcc=%s|PayeeINN=%s|KPP=%s|Purpose=%s|Sum=%d",
-		sup.Name, sup.BankAccount, sup.BankName, sup.BankBIK, sup.BankCorr, sup.INN, sup.KPP, purpose, kopecks,
+		sanitizeGOSTField(sup.Name),
+		sanitizeGOSTField(sup.BankAccount),
+		sanitizeGOSTField(sup.BankName),
+		sanitizeGOSTField(sup.BankBIK),
+		sanitizeGOSTField(sup.BankCorr),
+		sanitizeGOSTField(sup.INN),
+		sanitizeGOSTField(sup.KPP),
+		sanitizeGOSTField(purpose),
+		kopecks,
 	)
 }
 

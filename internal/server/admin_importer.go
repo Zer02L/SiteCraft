@@ -7,7 +7,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -34,16 +33,17 @@ func (s *Server) HandleAdminTabImporter(w http.ResponseWriter, r *http.Request) 
 
 // HandleAdminImporterUpload accepts a WordPress WXR XML file and launches async background import.
 func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Request) {
-	// Parse multipart form up to 64MB
-	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
-	if err := r.ParseMultipartForm(64 << 20); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
-		http.Error(w, "Файл слишком велик (макс 64MB)", http.StatusBadRequest)
+	// Parse multipart form up to 50MB (keeping 8MB in memory, spooling the rest to disk)
+	r.Body = http.MaxBytesReader(w, r.Body, 50<<20)
+	if err := r.ParseMultipartForm(8 << 20); err != nil { //nolint:gosec // G120: request body bounded via http.MaxBytesReader above
+		http.Error(w, "Файл слишком велик (макс 50MB)", http.StatusBadRequest)
 		return
 	}
 
 	file, _, err := r.FormFile("xml_file")
 	if err != nil {
-		http.Error(w, "Ошибка получения файла: "+err.Error(), http.StatusBadRequest)
+		slog.Warn("failed to read uploaded WXR file", "error", err)
+		http.Error(w, "Не удалось получить загруженный файл", http.StatusBadRequest)
 		return
 	}
 	defer file.Close()
@@ -65,7 +65,8 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 
 	tempFile, err := os.CreateTemp("", "sitecraft_wxr_*.xml")
 	if err != nil {
-		http.Error(w, "Не удалось создать временный файл: "+err.Error(), http.StatusInternalServerError)
+		slog.Error("failed to create temp XML file", "error", err)
+		http.Error(w, "Не удалось создать временный файл", http.StatusInternalServerError)
 		return
 	}
 	tempPath := tempFile.Name()
@@ -73,7 +74,8 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 	if _, err := io.Copy(tempFile, file); err != nil {
 		_ = tempFile.Close()
 		_ = os.Remove(tempPath)
-		http.Error(w, "Ошибка сохранения файла: "+err.Error(), http.StatusInternalServerError)
+		slog.Error("failed to save uploaded XML file", "error", err)
+		http.Error(w, "Ошибка сохранения файла", http.StatusInternalServerError)
 		return
 	}
 	_ = tempFile.Close()
@@ -101,7 +103,7 @@ func (s *Server) HandleAdminImporterUpload(w http.ResponseWriter, r *http.Reques
 		}
 
 		_, _ = s.Importer.ParseAndImport(ctx, f, opts, func(p importer.Progress) {
-			job.Progress = p
+			job.SetProgress(p)
 			select {
 			case job.Updates <- p:
 			default:
@@ -142,7 +144,7 @@ func (s *Server) HandleAdminImporterSSE(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// Send initial state immediately
-	renderProgress(job.Progress)
+	renderProgress(job.Snapshot())
 
 	for {
 		select {
@@ -160,24 +162,12 @@ func (s *Server) HandleAdminImporterSSE(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
-func isSafeRedirectTarget(target string) bool {
-	if target == "" || strings.ContainsAny(target, "\r\n\x00\\") {
-		return false
-	}
-	if strings.HasPrefix(target, "/") {
-		return !strings.HasPrefix(target, "//")
-	}
-	u, err := url.Parse(target)
-	if err != nil {
-		return false
-	}
-	return (strings.EqualFold(u.Scheme, "http") || strings.EqualFold(u.Scheme, "https")) && u.Host != ""
-}
-
 // HandleAdminCreateRedirect creates a manual 301 redirect and re-renders redirects table.
 func (s *Server) HandleAdminCreateRedirect(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	sourcePath := strings.TrimSpace(r.FormValue("source_path"))
 	targetPath := strings.TrimSpace(r.FormValue("target_path"))
 	statusCode, _ := strconv.Atoi(r.FormValue("status_code"))
@@ -186,7 +176,7 @@ func (s *Server) HandleAdminCreateRedirect(w http.ResponseWriter, r *http.Reques
 	}
 
 	if sourcePath != "" && targetPath != "" {
-		if !isSafeRedirectTarget(targetPath) {
+		if !models.IsSafeRedirectTarget(targetPath) {
 			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Недопустимый URL назначения редиректа","tone":"error"}}`)
 		} else if _, err := s.Repo.CreateRedirect(ctx, models.RedirectRule{
 			SourcePath: sourcePath,

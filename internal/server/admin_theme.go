@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -201,24 +202,32 @@ func (s *Server) HandleAdminExtractPalette(w http.ResponseWriter, r *http.Reques
 			return
 		}
 
-		// Security: clean path and prevent path traversal
-		cleanPath := filepath.Clean(strings.TrimPrefix(imgPath, "/"))
-		if strings.HasPrefix(cleanPath, "..") {
+		// Security: restrict lookup strictly to managed media dir or public/ root
+		if strings.Contains(imgPath, "..") || strings.ContainsRune(imgPath, '\x00') {
+			http.Error(w, "Недопустимый путь к изображению", http.StatusBadRequest)
+			return
+		}
+		baseName := filepath.Base(strings.TrimSpace(imgPath))
+		if baseName == "" || baseName == "." || baseName == ".." {
 			http.Error(w, "Недопустимый путь к изображению", http.StatusBadRequest)
 			return
 		}
 
-		// Look up in media directory or public directory
+		// Look up in media directory or public/ root only
 		var f *os.File
 		if s.Media != nil {
-			var localFile string
-			localFile, err = s.Media.GetOrGenerateThumbnail("raw", filepath.Base(cleanPath))
-			if err == nil {
-				f, err = os.Open(localFile)
+			if localFile, thumbErr := s.Media.GetOrGenerateThumbnail("raw", baseName); thumbErr == nil {
+				f, err = os.Open(filepath.Clean(localFile)) //nolint:gosec // G703: resolved by media service
 			}
 		}
 		if f == nil {
-			f, err = os.Open(cleanPath) //nolint:gosec // G703: cleanPath verified free of '..' traversal above
+			pubRoot, rootErr := os.OpenRoot("public")
+			if rootErr == nil {
+				defer pubRoot.Close()
+				f, err = pubRoot.Open(baseName)
+			} else {
+				err = rootErr
+			}
 		}
 		if err != nil {
 			http.Error(w, "Изображение не найдено", http.StatusNotFound)
@@ -228,7 +237,28 @@ func (s *Server) HandleAdminExtractPalette(w http.ResponseWriter, r *http.Reques
 		imgReader = f
 	}
 
-	img, _, err := image.Decode(imgReader)
+	imgBytes, err := io.ReadAll(io.LimitReader(imgReader, (10<<20)+1))
+	if err != nil {
+		http.Error(w, "Не удалось прочитать изображение", http.StatusBadRequest)
+		return
+	}
+	if len(imgBytes) > 10<<20 {
+		http.Error(w, "Изображение превышает допустимый размер (10 МБ)", http.StatusRequestEntityTooLarge)
+		return
+	}
+
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(imgBytes))
+	if err != nil {
+		slog.Warn("failed to decode image header for palette extraction", "error", err)
+		http.Error(w, "Не удалось декодировать изображение. Поддерживаются JPEG, PNG, WebP и GIF.", http.StatusBadRequest)
+		return
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > 16384 || cfg.Height > 16384 || int64(cfg.Width)*int64(cfg.Height) > 50_000_000 {
+		http.Error(w, "Недопустимые размеры изображения", http.StatusBadRequest)
+		return
+	}
+
+	img, _, err := image.Decode(bytes.NewReader(imgBytes))
 	if err != nil {
 		slog.Warn("failed to decode image for palette extraction", "error", err)
 		http.Error(w, "Не удалось декодировать изображение. Поддерживаются JPEG, PNG, WebP и GIF.", http.StatusBadRequest)
@@ -238,7 +268,7 @@ func (s *Server) HandleAdminExtractPalette(w http.ResponseWriter, r *http.Reques
 	palette, err := theme.ExtractPaletteFromImage(img)
 	if err != nil {
 		slog.Error("failed to extract palette from image", "error", err)
-		http.Error(w, "Ошибка извлечения палитры: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка извлечения палитры", http.StatusInternalServerError)
 		return
 	}
 

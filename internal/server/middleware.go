@@ -239,17 +239,29 @@ func (u UTMData) IsEmpty() bool {
 		u.Content == "" && u.Term == "" && u.Yclid == "" && u.Gclid == ""
 }
 
+func trimMaxRunes(s string, maxRunes int) string {
+	s = strings.TrimSpace(s)
+	if maxRunes <= 0 || len(s) <= maxRunes {
+		return s
+	}
+	r := []rune(s)
+	if len(r) <= maxRunes {
+		return s
+	}
+	return string(r[:maxRunes])
+}
+
 func HTTPUTMMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		queryUTM := UTMData{
-			Source:   strings.TrimSpace(q.Get("utm_source")),
-			Medium:   strings.TrimSpace(q.Get("utm_medium")),
-			Campaign: strings.TrimSpace(q.Get("utm_campaign")),
-			Content:  strings.TrimSpace(q.Get("utm_content")),
-			Term:     strings.TrimSpace(q.Get("utm_term")),
-			Yclid:    strings.TrimSpace(q.Get("yclid")),
-			Gclid:    strings.TrimSpace(q.Get("gclid")),
+			Source:   trimMaxRunes(q.Get("utm_source"), 128),
+			Medium:   trimMaxRunes(q.Get("utm_medium"), 128),
+			Campaign: trimMaxRunes(q.Get("utm_campaign"), 128),
+			Content:  trimMaxRunes(q.Get("utm_content"), 128),
+			Term:     trimMaxRunes(q.Get("utm_term"), 128),
+			Yclid:    trimMaxRunes(q.Get("yclid"), 128),
+			Gclid:    trimMaxRunes(q.Get("gclid"), 128),
 		}
 
 		var utmData UTMData
@@ -300,14 +312,29 @@ func isTrustedProxyAddr(remoteAddr string) bool {
 	return false
 }
 
+func resolveClientIPFromXFF(xff string) string {
+	parts := strings.Split(xff, ",")
+	var leftmostValid string
+	for i := len(parts) - 1; i >= 0; i-- {
+		hop := strings.TrimSpace(parts[i])
+		if hop == "" || net.ParseIP(hop) == nil {
+			continue
+		}
+		leftmostValid = hop
+		if !isTrustedProxyAddr(hop) {
+			return hop
+		}
+	}
+	return leftmostValid
+}
+
 // TrustedProxyRealIP updates r.RemoteAddr from X-Forwarded-For / X-Real-IP only
 // when the direct peer belongs to loopback, private proxy networks, or TRUSTED_PROXIES CIDRs.
 func TrustedProxyRealIP(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if isTrustedProxyAddr(r.RemoteAddr) {
 			if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
-				first, _, _ := strings.Cut(xff, ",")
-				if ip := strings.TrimSpace(first); net.ParseIP(ip) != nil {
+				if ip := resolveClientIPFromXFF(xff); ip != "" {
 					r.RemoteAddr = ip
 				}
 			} else if xrip := strings.TrimSpace(r.Header.Get("X-Real-IP")); xrip != "" && net.ParseIP(xrip) != nil {

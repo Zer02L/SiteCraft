@@ -225,7 +225,7 @@ func PaymentModal(settings models.SiteSettings, service models.ServiceItem, fixe
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, " class=\"form-input\"></div><!-- Согласие 152-ФЗ и оферта --><div class=\"flex items-start gap-2 pt-1\"><input type=\"checkbox\" id=\"payment-consent\" name=\"consent\" value=\"on\" checked required class=\"mt-1 h-4 w-4 rounded border-content/30 text-accent focus-visible:ring-accent cursor-pointer\"> <label for=\"payment-consent\" class=\"text-[11px] text-content-muted leading-snug cursor-pointer select-none\">Согласен с <a href=\"/policy\" target=\"_blank\" class=\"underline hover:text-content\">политикой конфиденциальности</a> (152-ФЗ) и условиями публичной оферты</label></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, " class=\"form-input\"></div><!-- Согласие 152-ФЗ и оферта --><div class=\"flex items-start gap-2 pt-1\"><input type=\"checkbox\" id=\"payment-consent\" name=\"consent\" value=\"on\" checked required class=\"mt-1 h-4 w-4 rounded border-content/30 text-accent focus-visible:ring-accent cursor-pointer\"> <label for=\"payment-consent\" class=\"text-[11px] text-content-muted leading-snug cursor-pointer select-none\">Согласен с <a href=\"/privacy\" target=\"_blank\" class=\"underline hover:text-content\">политикой конфиденциальности</a> (152-ФЗ) и условиями публичной оферты</label></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

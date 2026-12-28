@@ -94,7 +94,7 @@ templ BlogList(settings models.SiteSettings, content models.SiteContent, article
 }
 
 templ BlogCard(a models.ArticleItem) {
-	<article class="bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-all duration-200 flex flex-col group">
+	<article class="bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-colors duration-200 flex flex-col group">
 		if a.CoverImage != "" {
 			<a href={ templ.URL("/blog/" + a.Slug) } class="block aspect-video w-full overflow-hidden bg-surface-muted">
 				@components.ResponsiveImage(a.CoverImage, a.Title, "(max-width: 768px) 100vw, 50vw", "w-full h-full object-cover group-hover:scale-105 transition duration-300", true)

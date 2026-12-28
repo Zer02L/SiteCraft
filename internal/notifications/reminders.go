@@ -3,6 +3,7 @@ package notifications
 import (
 	"context"
 	"fmt"
+	"html"
 	"log/slog"
 	"strconv"
 	"strings"
@@ -149,7 +150,13 @@ func CheckBookingReminders(ctx context.Context, repo *data.Repository) {
 				continue
 			}
 
-			msg := fmt.Sprintf("🔔 <b>Напоминание о записи</b>\nКлиент: %s (%s)\nВремя: %s %s", l.Name, l.Phone, dateStr, timeStr)
+			msg := fmt.Sprintf(
+				"🔔 <b>Напоминание о записи</b>\nКлиент: %s (%s)\nВремя: %s %s",
+				html.EscapeString(l.Name),
+				html.EscapeString(l.Phone),
+				html.EscapeString(dateStr),
+				html.EscapeString(timeStr),
+			)
 			slog.Info("Sending booking reminder", "lead_id", l.ID, "client", l.Name)
 
 			bodyData := map[string]interface{}{

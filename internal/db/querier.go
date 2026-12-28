@@ -70,7 +70,7 @@ type Querier interface {
 	GetSiteContent(ctx context.Context) (SiteContent, error)
 	GetSiteSettings(ctx context.Context) (SiteSetting, error)
 	IncrementArticleViews(ctx context.Context, id string) error
-	IncrementCouponUsed(ctx context.Context, id string) error
+	IncrementCouponUsed(ctx context.Context, id string) (int64, error)
 	ListActiveBranches(ctx context.Context) ([]Branch, error)
 	ListActiveResources(ctx context.Context) ([]Resource, error)
 	ListActiveServices(ctx context.Context) ([]Service, error)

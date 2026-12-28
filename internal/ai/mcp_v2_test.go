@@ -187,6 +187,18 @@ func TestMCPv2_DraftVisibilityToolsResourcesAndAuth(t *testing.T) {
 	if !strings.Contains(redRR.Body.String(), "/old") {
 		t.Fatalf("create redirect failed: %s", redRR.Body.String())
 	}
+	for _, badTarget := range []string{"javascript:alert(1)", "//evil.example/phish"} {
+		badRedRR := callMCP(t, mcp, true, map[string]interface{}{
+			"jsonrpc": "2.0", "id": 100, "method": "tools/call",
+			"params": map[string]interface{}{
+				"name":      "sitecraft_create_redirect",
+				"arguments": map[string]interface{}{"source_path": "/bad", "target_path": badTarget},
+			},
+		})
+		if !strings.Contains(badRedRR.Body.String(), `"isError":true`) {
+			t.Fatalf("expected unsafe redirect %q to be rejected, got %s", badTarget, badRedRR.Body.String())
+		}
+	}
 	if rr := callMCP(t, mcp, true, map[string]interface{}{"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": map[string]interface{}{"name": "sitecraft_list_media", "arguments": map[string]interface{}{}}}); !strings.Contains(rr.Body.String(), "hero.png") {
 		t.Fatalf("expected hero.png in media list, got %s", rr.Body.String())
 	}

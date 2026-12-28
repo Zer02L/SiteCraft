@@ -89,7 +89,7 @@ func (s *Server) HandleBlogPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	isAdmin := s.SessionMgr != nil && s.SessionMgr.GetBool(ctx, auth.SessionKeyAdminAuth)
+	isAdmin := s.isAdminRequest(r)
 	if art.IsDeleted == 1 || (art.IsPublished == 0 && !isAdmin) {
 		http.NotFound(w, r)
 		return
@@ -240,6 +240,7 @@ func (s *Server) HandleTrackerPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.TrackerPage(settings, content, nil, "", false).Render(ctx, w)
 }
@@ -255,6 +256,7 @@ func (s *Server) HandlePrivacy(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.LegalPage(settings, content, "privacy").Render(ctx, w)
 }
@@ -264,6 +266,7 @@ func (s *Server) HandleTerms(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.LegalPage(settings, content, "terms").Render(ctx, w)
 }
@@ -274,6 +277,7 @@ func (s *Server) HandleCareers(w http.ResponseWriter, r *http.Request) {
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
 	vacancies, _ := s.Repo.GetVacancies(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.CareersPage(settings, content, vacancies).Render(ctx, w)
 }
@@ -294,6 +298,7 @@ func (s *Server) HandleVIPClub(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.VIPClub(settings, content, nil).Render(ctx, w)
 }
@@ -326,7 +331,7 @@ func (s *Server) HandleCustomPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	isAdmin := s.SessionMgr != nil && s.SessionMgr.GetBool(ctx, auth.SessionKeyAdminAuth)
+	isAdmin := s.isAdminRequest(r)
 	if !page.IsPublished && !isAdmin {
 		http.NotFound(w, r)
 		return

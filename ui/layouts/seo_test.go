@@ -96,3 +96,17 @@ func TestRenderCustomTokensSanitizesColors(t *testing.T) {
 		t.Errorf("malformed primary/background colors must be dropped, got: %s", out)
 	}
 }
+
+func TestRenderJSONLD_EscapesScriptBreakout(t *testing.T) {
+	var buf bytes.Buffer
+	if err := RenderJSONLD(`{"name":"</script><!--<script>alert(1)</script>"}`).Render(context.Background(), &buf); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	out := buf.String()
+	if strings.Count(out, "</script>") != 1 || strings.Contains(out, "<!--") {
+		t.Fatalf("JSON-LD script breakout was not escaped: %s", out)
+	}
+	if !strings.Contains(out, `<\/script>`) || !strings.Contains(out, `\u003c!--`) {
+		t.Errorf("expected escaped sequences in JSON-LD output: %s", out)
+	}
+}

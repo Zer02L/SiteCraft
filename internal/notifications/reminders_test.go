@@ -2,6 +2,9 @@ package notifications
 
 import (
 	"context"
+	"encoding/json"
+	"io"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -10,14 +13,27 @@ import (
 	"sitecraft/internal/testutil"
 )
 
+type captureRoundTripper struct {
+	fn func(*http.Request) (*http.Response, error)
+}
+
+func (c captureRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	return c.fn(req)
+}
+
 func TestCheckBookingReminders(t *testing.T) {
-	repo, sqlDB, _ := testutil.NewTestRepo(t)
+	repo, _, _ := testutil.NewTestRepo(t)
 	ctx := context.Background()
 
 	// Update settings with telegram credentials
-	_, err := sqlDB.ExecContext(ctx, "UPDATE site_settings SET telegram_bot_token = 'test_token', telegram_chat_id = 'test_chat'")
+	st, err := repo.GetSiteSettings(ctx)
 	if err != nil {
-		t.Fatalf("failed to update site settings: %v", err)
+		t.Fatalf("failed to get site settings: %v", err)
+	}
+	st.TelegramBotToken = "test_token"
+	st.TelegramChatID = "test_chat"
+	if err := repo.UpsertSiteSettings(ctx, st); err != nil {
+		t.Fatalf("failed to upsert site settings: %v", err)
 	}
 
 	now := time.Now()
@@ -31,11 +47,11 @@ func TestCheckBookingReminders(t *testing.T) {
 		BookingTime: now.Add(24 * time.Hour).Format("15:04"),
 	})
 
-	// 2. Target lead in 100 min window
+	// 2. Target lead in 100 min window (with HTML chars to verify escaping)
 	targetDate := now.Add(100 * time.Minute)
 	_, _ = repo.CreateLead(ctx, models.Lead{
-		Name:        "Клиент 2Часа",
-		Phone:       "+79992220002",
+		Name:        "<script>Клиент</script> <b>2Часа</b>",
+		Phone:       "+7<999>2220002",
 		Status:      "подтверждена",
 		BookingDate: targetDate.Format("2006-01-02"),
 		BookingTime: targetDate.Format("15:04"),
@@ -50,8 +66,31 @@ func TestCheckBookingReminders(t *testing.T) {
 		BookingTime: targetDate.Format("15:04"),
 	})
 
-	// Execute check without panics
+	var sentText string
+	reset := SetHTTPClient(&http.Client{
+		Transport: captureRoundTripper{fn: func(req *http.Request) (*http.Response, error) {
+			raw, _ := io.ReadAll(req.Body)
+			var payload struct {
+				Text string `json:"text"`
+			}
+			_ = json.Unmarshal(raw, &payload)
+			sentText = payload.Text
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(strings.NewReader(`{"ok":true}`)),
+				Header:     make(http.Header),
+			}, nil
+		}},
+	})
+	defer reset()
+
 	CheckBookingReminders(ctx, repo)
+	if strings.Contains(sentText, "<script>") || strings.Contains(sentText, "<999>") {
+		t.Fatalf("unescaped HTML leaked into Telegram reminder: %s", sentText)
+	}
+	if !strings.Contains(sentText, "&lt;script&gt;") {
+		t.Errorf("expected escaped HTML in Telegram reminder, got: %s", sentText)
+	}
 }
 
 func TestGenerateICS_RFC5545(t *testing.T) {

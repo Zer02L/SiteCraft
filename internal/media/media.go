@@ -159,8 +159,8 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 
 	// Read first 512 bytes for MIME detection
 	buf := make([]byte, 512)
-	n, err := file.Read(buf)
-	if err != nil && !errors.Is(err, io.EOF) {
+	n, err := io.ReadFull(file, buf)
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
 		return "", fmt.Errorf("failed to read file header: %w", err)
 	}
 	mimeType := http.DetectContentType(buf[:n])
@@ -191,8 +191,9 @@ func (s *Service) SaveUpload(file io.Reader, header *multipart.FileHeader) (stri
 
 	ext, ok := allowedMIMEs[mimeType]
 	if !ok {
-		// Also allow webp by extension if MIME detector was uncertain
-		if strings.EqualFold(filepath.Ext(header.Filename), ".webp") {
+		// Allow webp by extension only when RIFF/WEBP magic bytes match.
+		if strings.EqualFold(filepath.Ext(header.Filename), ".webp") &&
+			n >= 12 && string(buf[:4]) == "RIFF" && string(buf[8:12]) == "WEBP" {
 			ext = ".webp"
 		} else {
 			return "", fmt.Errorf("unsupported image format: %s", mimeType)
@@ -369,7 +370,8 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 		return origPath, nil
 	}
 
-	out, err := os.Create(cachedFile)
+	tmpFile := cachedFile + ".tmp"
+	out, err := os.Create(tmpFile)
 	if err != nil {
 		return origPath, nil
 	}
@@ -383,9 +385,16 @@ func (s *Service) GetOrGenerateThumbnail(sizeStr, filename string) (string, erro
 	default:
 		encErr = jpeg.Encode(out, dstImg, &jpeg.Options{Quality: 85})
 	}
-	if closeErr := out.Close(); encErr == nil && closeErr == nil {
-		tryGenerateWebP(cachedFile)
+	closeErr := out.Close()
+	if encErr != nil || closeErr != nil {
+		_ = os.Remove(tmpFile)
+		return origPath, nil
 	}
+	if err := os.Rename(tmpFile, cachedFile); err != nil {
+		_ = os.Remove(tmpFile)
+		return origPath, nil
+	}
+	tryGenerateWebP(cachedFile)
 
 	return cachedFile, nil
 }

@@ -242,3 +242,14 @@ func TestSVGServingSandboxHeadersAndValidation(t *testing.T) {
 		t.Errorf("expected X-Content-Type-Options: nosniff, got %q", nosniff)
 	}
 }
+
+func TestSaveUpload_RejectsFakeWebP(t *testing.T) {
+	svc, err := media.NewService(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewService: %v", err)
+	}
+	code, _ := uploadTestMedia(t, svc, "evil.webp", []byte("<html><script>alert(1)</script></html>"))
+	if code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for HTML disguised as .webp, got %d", code)
+	}
+}

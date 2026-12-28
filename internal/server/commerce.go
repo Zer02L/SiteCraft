@@ -23,6 +23,8 @@ import (
 	"sitecraft/internal/db"
 	"sitecraft/internal/events"
 	"sitecraft/internal/models"
+	"sitecraft/internal/modules"
+	"sitecraft/internal/secrets"
 	"sitecraft/ui/components"
 	"sitecraft/ui/pages"
 
@@ -33,10 +35,7 @@ var nonPriceNumberPattern = regexp.MustCompile(`[^0-9.,]`)
 
 func (s *Server) requestBaseURL(r *http.Request) string {
 	scheme := "http"
-	if proto := strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")); proto != "" {
-		first, _, _ := strings.Cut(proto, ",")
-		scheme = strings.ToLower(strings.TrimSpace(first))
-	} else if r.TLS != nil {
+	if isHTTPS(r) {
 		scheme = "https"
 	}
 	host := strings.TrimSpace(r.Host)
@@ -44,6 +43,130 @@ func (s *Server) requestBaseURL(r *http.Request) string {
 		host = "localhost"
 	}
 	return scheme + "://" + host
+}
+
+func isMockPaymentBlockedInProd(prov modules.PaymentProvider) bool {
+	if !secrets.IsProductionEnv() {
+		return false
+	}
+	_, isMock := prov.(*modules.MockPaymentProvider)
+	return isMock
+}
+
+const (
+	maxCartItems = 50
+	maxCartQty   = 1000
+)
+
+type cartCalculation struct {
+	Items           []models.CartItem
+	StockDecrements map[string]int64
+	Subtotal        float64
+	DeliveryFee     float64
+	Discount        float64
+	TotalAmount     float64
+	AppliedCoupon   db.Coupon
+	HasCoupon       bool
+}
+
+func (s *Server) calculateCartTotals(
+	ctx context.Context,
+	cartItems []models.CartItem,
+	commerceCfg models.CommerceConfig,
+	deliveryType, deliveryZone, couponCode string,
+) (*cartCalculation, int, string) {
+	if len(cartItems) > maxCartItems {
+		return nil, http.StatusUnprocessableEntity, "Слишком много позиций в корзине (макс. 50)."
+	}
+
+	upsellMap := make(map[string]models.CrossSellOption, len(commerceCfg.Upsells))
+	for _, u := range commerceCfg.Upsells {
+		upsellMap[u.ID] = u
+	}
+
+	calc := &cartCalculation{
+		StockDecrements: make(map[string]int64),
+	}
+
+	for _, it := range cartItems {
+		if it.Qty <= 0 {
+			continue
+		}
+		if it.Qty > maxCartQty {
+			return nil, http.StatusUnprocessableEntity, "Некорректное количество товара в корзине."
+		}
+		itemID := strings.TrimSpace(it.ID)
+		if itemID == "" {
+			return nil, http.StatusUnprocessableEntity, "Некорректная позиция в корзине."
+		}
+		var unitPrice float64
+		title := strings.TrimSpace(it.Title)
+		if upsell, ok := upsellMap[itemID]; ok {
+			unitPrice = upsell.Price
+			if title == "" {
+				title = upsell.Title
+			}
+		} else {
+			svc, err := s.Repo.GetServiceByID(ctx, itemID)
+			if err != nil {
+				return nil, http.StatusUnprocessableEntity, "Выбранная услуга или товар не найден в каталоге."
+			}
+			if svc.Title != "" {
+				title = svc.Title
+			}
+			unitPrice = parsePriceFloat(svc.Price)
+			if !svc.IsPreorder && svc.StockCount >= 0 {
+				calc.StockDecrements[svc.ID] += int64(it.Qty)
+			}
+		}
+		if unitPrice < 0 || math.IsNaN(unitPrice) || math.IsInf(unitPrice, 0) {
+			unitPrice = 0
+		}
+		if title == "" {
+			title = "Позиция заказа"
+		}
+		it.ID = itemID
+		it.Title = title
+		it.Price = unitPrice
+		calc.Items = append(calc.Items, it)
+		calc.Subtotal += unitPrice * float64(it.Qty)
+	}
+
+	if len(calc.Items) == 0 {
+		return nil, http.StatusUnprocessableEntity, "Выберите хотя бы одну позицию с корректным количеством."
+	}
+
+	if deliveryType == "courier" {
+		var matchedZone *models.DeliveryZone
+		for i := range commerceCfg.DeliveryZones {
+			if commerceCfg.DeliveryZones[i].ID == deliveryZone {
+				matchedZone = &commerceCfg.DeliveryZones[i]
+				break
+			}
+		}
+		if matchedZone == nil && len(commerceCfg.DeliveryZones) > 0 {
+			matchedZone = &commerceCfg.DeliveryZones[0]
+		}
+		if matchedZone != nil {
+			calc.DeliveryFee = matchedZone.Price
+			if matchedZone.FreeFrom > 0 && calc.Subtotal >= matchedZone.FreeFrom {
+				calc.DeliveryFee = 0
+			}
+		}
+	}
+
+	if couponCode != "" {
+		appliedCoupon, discount, errMsg, ok := s.validateCoupon(ctx, couponCode, calc.Subtotal, true)
+		if !ok {
+			return nil, http.StatusUnprocessableEntity, errMsg
+		}
+		calc.AppliedCoupon = appliedCoupon
+		calc.Discount = discount
+		calc.HasCoupon = true
+	}
+
+	calc.TotalAmount = math.Max(0, calc.Subtotal-calc.Discount) + calc.DeliveryFee
+	return calc, 0, ""
 }
 
 func generateOrderCode() string {
@@ -166,24 +289,17 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 	if isHoneypotFilled(r) {
 		slog.Warn("honeypot triggered on checkout form", "ip", extractClientIP(r))
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("HX-Trigger", "cart-cleared")
-		_ = components.FormFeedback(components.FeedbackSuccess, "Заказ успешно оформлен!").Render(ctx, w)
+		renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Заказ успешно оформлен!")
 		return
 	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	if !s.verifyTurnstile(ctx, settings, r) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Подтвердите, что вы не робот (проверка Turnstile не пройдена).")
 		return
 	}
 	commerceCfg := models.ParseCommerceConfig(settings.CommerceConfig)
-	upsellMap := make(map[string]models.CrossSellOption, len(commerceCfg.Upsells))
-	for _, u := range commerceCfg.Upsells {
-		upsellMap[u.ID] = u
-	}
 
 	name := strings.TrimSpace(r.FormValue("name"))
 	phone := strings.TrimSpace(r.FormValue("phone"))
@@ -203,16 +319,16 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 
 	if utf8.RuneCountInString(name) < 2 || utf8.RuneCountInString(name) > 120 ||
 		utf8.RuneCountInString(phone) < 6 || utf8.RuneCountInString(phone) > 40 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Укажите корректное имя (2–120 символов) и телефон для оформления заказа.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Укажите корректное имя (2–120 символов) и телефон для оформления заказа.")
+		return
+	}
+	if utf8.RuneCountInString(address) > 300 || utf8.RuneCountInString(comment) > 1000 {
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Превышена допустимая длина адреса или комментария.")
 		return
 	}
 	if email != "" {
 		if _, err := mail.ParseAddress(email); err != nil {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Укажите корректный email.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Укажите корректный email.")
 			return
 		}
 	}
@@ -223,104 +339,23 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 	var cartItems []models.CartItem
 	if rawItems == "" || json.Unmarshal([]byte(rawItems), &cartItems) != nil || len(cartItems) == 0 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Корзина пуста или содержит некорректные позиции.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusUnprocessableEntity, "Корзина пуста или содержит некорректные позиции.")
 		return
 	}
 
-	var validItems []models.CartItem
-	var subtotal float64
-	stockDecrements := make(map[string]int64)
-	for _, it := range cartItems {
-		if it.Qty <= 0 {
-			continue
-		}
-		itemID := strings.TrimSpace(it.ID)
-		if itemID == "" {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Некорректная позиция в корзине.").Render(ctx, w)
-			return
-		}
-		var unitPrice float64
-		title := strings.TrimSpace(it.Title)
-		if upsell, ok := upsellMap[itemID]; ok {
-			unitPrice = upsell.Price
-			if title == "" {
-				title = upsell.Title
-			}
-		} else {
-			svc, err := s.Repo.GetServiceByID(ctx, itemID)
-			if err != nil {
-				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				w.WriteHeader(http.StatusUnprocessableEntity)
-				_ = components.FormFeedback(components.FeedbackError, "Выбранная услуга или товар не найден в каталоге.").Render(ctx, w)
-				return
-			}
-			if svc.Title != "" {
-				title = svc.Title
-			}
-			unitPrice = parsePriceFloat(svc.Price)
-			if !svc.IsPreorder && svc.StockCount >= 0 {
-				stockDecrements[svc.ID] += int64(it.Qty)
-			}
-		}
-		if unitPrice < 0 || math.IsNaN(unitPrice) || math.IsInf(unitPrice, 0) {
-			unitPrice = 0
-		}
-		if title == "" {
-			title = "Позиция заказа"
-		}
-		it.ID = itemID
-		it.Title = title
-		it.Price = unitPrice
-		validItems = append(validItems, it)
-		subtotal += unitPrice * float64(it.Qty)
-	}
-
-	if len(validItems) == 0 {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		_ = components.FormFeedback(components.FeedbackError, "Выберите хотя бы одну позицию с корректным количеством.").Render(ctx, w)
+	calc, errStatus, errMsg := s.calculateCartTotals(ctx, cartItems, commerceCfg, deliveryType, deliveryZone, couponCode)
+	if errStatus != 0 {
+		renderHTMXError(w, r, errStatus, errMsg)
 		return
 	}
 
-	var deliveryFee float64
-	if deliveryType == "courier" {
-		var matchedZone *models.DeliveryZone
-		for i := range commerceCfg.DeliveryZones {
-			if commerceCfg.DeliveryZones[i].ID == deliveryZone {
-				matchedZone = &commerceCfg.DeliveryZones[i]
-				break
-			}
-		}
-		if matchedZone == nil && len(commerceCfg.DeliveryZones) > 0 {
-			matchedZone = &commerceCfg.DeliveryZones[0]
-		}
-		if matchedZone != nil {
-			deliveryFee = matchedZone.Price
-			if matchedZone.FreeFrom > 0 && subtotal >= matchedZone.FreeFrom {
-				deliveryFee = 0
-			}
-		}
-	}
-
-	var appliedCoupon db.Coupon
-	var discount float64
-	var hasCoupon bool
-	if couponCode != "" {
-		var errMsg string
-		appliedCoupon, discount, errMsg, hasCoupon = s.validateCoupon(ctx, couponCode, subtotal, true)
-		if !hasCoupon {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, errMsg).Render(ctx, w)
-			return
-		}
-	}
-
-	totalAmount := math.Max(0, subtotal-discount) + deliveryFee
+	validItems := calc.Items
+	stockDecrements := calc.StockDecrements
+	deliveryFee := calc.DeliveryFee
+	appliedCoupon := calc.AppliedCoupon
+	discount := calc.Discount
+	hasCoupon := calc.HasCoupon
+	totalAmount := calc.TotalAmount
 	orderCode := generateOrderCode()
 	itemTitle := validItems[0].Title
 	if len(validItems) > 1 {
@@ -362,9 +397,7 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		slog.Error("failed to begin checkout transaction", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка оформления заказа. Повторите попытку.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка оформления заказа. Повторите попытку.")
 		return
 	}
 	defer func() { _ = tx.Rollback() }()
@@ -378,15 +411,11 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		})
 		if decErr != nil {
 			slog.Error("failed to decrement service stock", "service_id", svcID, "error", decErr)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка проверки остатков товара.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка проверки остатков товара.")
 			return
 		}
 		if affected == 0 {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusConflict)
-			_ = components.FormFeedback(components.FeedbackError, "Недостаточно товара на складе для выбранного количества.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusConflict, "Недостаточно товара на складе для выбранного количества.")
 			return
 		}
 	}
@@ -404,27 +433,26 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		Notes:         notes,
 	}); err != nil {
 		slog.Error("failed to create checkout order", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка оформления заказа. Повторите попытку.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка оформления заказа. Повторите попытку.")
 		return
 	}
 
 	if hasCoupon {
-		if err := qtx.IncrementCouponUsed(ctx, appliedCoupon.ID); err != nil {
+		affected, err := qtx.IncrementCouponUsed(ctx, appliedCoupon.ID)
+		if err != nil {
 			slog.Warn("failed to increment coupon usage", "coupon_id", appliedCoupon.ID, "error", err)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusInternalServerError)
-			_ = components.FormFeedback(components.FeedbackError, "Ошибка применения промокода.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка применения промокода.")
+			return
+		}
+		if affected == 0 {
+			renderHTMXError(w, r, http.StatusConflict, "Лимит использований промокода исчерпан.")
 			return
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
 		slog.Error("failed to commit checkout transaction", "error", err)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = components.FormFeedback(components.FeedbackError, "Ошибка сохранения заказа. Повторите попытку.").Render(ctx, w)
+		renderHTMXError(w, r, http.StatusInternalServerError, "Ошибка сохранения заказа. Повторите попытку.")
 		return
 	}
 	if len(stockDecrements) > 0 {
@@ -512,8 +540,7 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 	if isHoneypotFilled(r) {
 		slog.Warn("honeypot triggered on payment form", "ip", extractClientIP(r))
 		if isHTMX {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			_ = components.FormFeedback(components.FeedbackSuccess, "Запрос принят").Render(ctx, w)
+			renderHTMXFeedback(w, r, http.StatusOK, components.FeedbackSuccess, "Запрос принят")
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -561,9 +588,7 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 
 	if amount < 1 || math.IsNaN(amount) || math.IsInf(amount, 0) {
 		if isHTMX {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnprocessableEntity)
-			_ = components.FormFeedback(components.FeedbackError, "Укажите корректную сумму оплаты (от 1 ₽).").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusUnprocessableEntity, "Укажите корректную сумму оплаты (от 1 ₽).")
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -593,31 +618,18 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error("payment creation failed", "error", err)
 		if isHTMX {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusBadGateway)
-			_ = components.FormFeedback(components.FeedbackError, "Не удалось создать платеж. Попробуйте позже.").Render(ctx, w)
+			renderHTMXError(w, r, http.StatusBadGateway, "Не удалось создать платеж. Попробуйте позже.")
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadGateway)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": false, "error": err.Error()})
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": false, "error": "payment creation failed"})
 		return
 	}
 
 	if orderCode != "" && res.Status == "succeeded" {
-		if _, err := s.Queries.UpdateOrderPayment(ctx, db.UpdateOrderPaymentParams{
-			IsPaid:    1,
-			OrderCode: orderCode,
-		}); err == nil && s.EventBus != nil {
-			s.EventBus.Publish(ctx, events.OrderPaidEvent{
-				OrderCode: orderCode,
-				Amount:    amount,
-				PaymentID: res.PaymentID,
-			})
-			s.EventBus.Publish(ctx, events.OrderUpdatedEvent{
-				OrderCode: orderCode,
-				IsPaid:    true,
-			})
+		if _, err := s.markOrderPaidIdempotent(ctx, orderCode, res.PaymentID, amount); err != nil {
+			slog.Warn("failed to mark order paid after synchronous payment", "order_code", orderCode, "error", err)
 		}
 	}
 
@@ -689,24 +701,29 @@ func (s *Server) HandlePaymentSuccess(w http.ResponseWriter, r *http.Request) {
 	status := ""
 	verified := false
 	if paymentID != "" {
-		ps, err := s.newPaymentProvider(settings).GetPaymentStatus(ctx, paymentID)
-		if err != nil {
-			slog.Warn("failed to verify payment status on return page", "payment_id", paymentID, "error", err)
-			status = "pending"
+		prov := s.newPaymentProvider(settings)
+		if isMockPaymentBlockedInProd(prov) {
+			status = "unconfigured"
 		} else {
-			status = ps.Status
-			if ps.OrderCode != "" && orderCode == "" {
-				orderCode = ps.OrderCode
-			}
-			if ps.Amount > 0 {
-				amount = ps.Amount
-			}
-			if ps.Status == "succeeded" {
-				verified = true
-				if orderCode != "" {
-					if _, markErr := s.markOrderPaidIdempotent(ctx, orderCode, ps.ID, ps.Amount); markErr != nil {
-						slog.Warn("payment return could not mark order paid", "order_code", orderCode, "error", markErr)
-						verified = false
+			ps, err := prov.GetPaymentStatus(ctx, paymentID)
+			if err != nil {
+				slog.Warn("failed to verify payment status on return page", "payment_id", paymentID, "error", err)
+				status = "pending"
+			} else {
+				status = ps.Status
+				if ps.OrderCode != "" && orderCode == "" {
+					orderCode = ps.OrderCode
+				}
+				if ps.Amount > 0 {
+					amount = ps.Amount
+				}
+				if ps.Status == "succeeded" {
+					verified = true
+					if orderCode != "" {
+						if _, markErr := s.markOrderPaidIdempotent(ctx, orderCode, ps.ID, ps.Amount); markErr != nil {
+							slog.Warn("payment return could not mark order paid", "order_code", orderCode, "error", markErr)
+							verified = false
+						}
 					}
 				}
 			}
@@ -741,7 +758,12 @@ func (s *Server) HandlePaymentWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	settings, _ := s.Repo.GetSiteSettings(ctx)
-	ps, err := s.newPaymentProvider(settings).GetPaymentStatus(ctx, payload.Object.ID)
+	prov := s.newPaymentProvider(settings)
+	if isMockPaymentBlockedInProd(prov) {
+		http.Error(w, "online payments not configured", http.StatusServiceUnavailable)
+		return
+	}
+	ps, err := prov.GetPaymentStatus(ctx, payload.Object.ID)
 	if err != nil {
 		slog.Warn("webhook payment verification failed", "payment_id", payload.Object.ID, "error", err)
 		http.Error(w, "verification failed", http.StatusBadGateway)
@@ -768,7 +790,7 @@ func (s *Server) HandlePaymentWebhook(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		slog.Warn("webhook order payment update rejected", "order_code", orderCode, "error", err)
-		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+		http.Error(w, "payment verification rejected", http.StatusUnprocessableEntity)
 		return
 	}
 

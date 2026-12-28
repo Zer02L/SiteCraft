@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -52,6 +53,7 @@ type Server struct {
 	mcpMu                      sync.RWMutex
 	mcpTokenHash               string
 	bootstrapAdminPasswordHash string
+	authMu                     sync.RWMutex
 	loginLimiter               *ipRateLimiter
 	formLimiter                *ipRateLimiter
 	lookupLimiter              *ipRateLimiter
@@ -185,7 +187,7 @@ func (s *Server) setupRoutes() {
 		r.Get("/branches", s.HandleBranches)
 		r.Get("/booking/calendar.ics", s.HandleDownloadICS)
 		r.Get("/booking/action", s.HandleBookingAction)
-		r.Get("/payment/modal", s.HandlePaymentModal)
+		r.With(s.lookupLimiter.Middleware).Get("/payment/modal", s.HandlePaymentModal)
 		r.Get("/recent-activity", s.HandleRecentActivity)
 		r.Get("/lang/{code}", i18n.HandleSetLang)
 
@@ -208,7 +210,7 @@ func (s *Server) setupRoutes() {
 
 		// Order Tracker
 		r.With(s.lookupLimiter.Middleware).Get("/track/status/{code}", s.HandleTrackStatusPartial)
-		r.Get("/track/sse/{code}", s.HandleTrackSSE)
+		r.With(s.lookupLimiter.Middleware).Get("/track/sse/{code}", s.HandleTrackSSE)
 	})
 
 	// 3. Model Context Protocol (MCP) & Universal AI Agent API (Feature 4)
@@ -466,7 +468,13 @@ func (s *Server) GetAIProvider(ctx context.Context) (ai.LLMProvider, error) {
 
 	apiKey := settings.AIAPIKeyEncrypted
 	if apiKey != "" {
-		if decrypted, err := ai.Decrypt(apiKey); err == nil {
+		if strings.HasPrefix(apiKey, "enc:v1:") {
+			decrypted, err := ai.Decrypt(apiKey)
+			if err != nil {
+				return nil, fmt.Errorf("failed to decrypt AI API key: %w", err)
+			}
+			apiKey = decrypted
+		} else if decrypted, err := ai.Decrypt(apiKey); err == nil {
 			apiKey = decrypted
 		}
 	}

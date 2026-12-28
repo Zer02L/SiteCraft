@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -107,6 +108,22 @@ func TestMockPaymentProvider(t *testing.T) {
 	}
 	if !strings.Contains(resp.PaymentURL, "amount=1500.50") {
 		t.Errorf("expected PaymentURL to contain amount, got %q", resp.PaymentURL)
+	}
+
+	req.OrderCode = "ORD-MOCK-1"
+	resp2, err := provider.CreatePayment(req)
+	if err != nil {
+		t.Fatalf("CreatePayment with order code: %v", err)
+	}
+	st, err := provider.GetPaymentStatus(context.Background(), resp2.PaymentID)
+	if err != nil {
+		t.Fatalf("expected signed mock payment ID to verify, got %v", err)
+	}
+	if st.OrderCode != "ORD-MOCK-1" || st.Amount != 1500.50 || st.Status != "succeeded" {
+		t.Errorf("unexpected mock payment status: %+v", st)
+	}
+	if _, err := provider.GetPaymentStatus(context.Background(), "mock_pay_forged"); err == nil {
+		t.Errorf("expected forged mock_pay_forged ID to be rejected")
 	}
 }
 

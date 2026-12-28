@@ -167,6 +167,7 @@ func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) 
 	slog.Info("HandleAdminUpdateBlock called", "id", id, "title", title, "type", blockType, "variant", variant)
 
 	var targetPageID string
+	updatedOK := false
 	if id != "" {
 		block, err := s.Repo.GetPageBlockByID(ctx, id)
 		if err == nil {
@@ -200,6 +201,7 @@ func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) 
 			if err := s.Repo.UpdatePageBlock(ctx, block); err != nil {
 				slog.Error("failed to update page block", "id", id, "error", err)
 			} else {
+				updatedOK = true
 				s.publishSiteMutated(ctx, "blocks")
 			}
 		} else {
@@ -209,7 +211,11 @@ func (s *Server) HandleAdminUpdateBlock(w http.ResponseWriter, r *http.Request) 
 
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("HX-Trigger", "refreshChecklist")
-		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Блок сохранён","tone":"success"}}`)
+		if updatedOK {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Блок сохранён","tone":"success"}}`)
+		} else {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось сохранить блок","tone":"error"}}`)
+		}
 		s.renderAdminBlocksTabForPage(w, r, targetPageID)
 		return
 	}

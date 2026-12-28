@@ -21,7 +21,9 @@ func (s *Server) HandleAdminTabLeads(w http.ResponseWriter, r *http.Request) {
 func (s *Server) HandleAdminUpdateLeadStatus(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := chi.URLParam(r, "id")
-	_ = r.ParseForm()
+	if !parseFormSafe(w, r) {
+		return
+	}
 	status := r.FormValue("status")
 
 	if err := s.Repo.UpdateLeadStatus(ctx, id, status); err != nil {

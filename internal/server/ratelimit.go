@@ -118,9 +118,7 @@ func (rl *ipRateLimiter) Middleware(next http.Handler) http.Handler {
 			secs := max(1, int(retryAfter.Seconds()))
 			w.Header().Set("Retry-After", strconv.Itoa(secs))
 			if r.Header.Get("HX-Request") == "true" {
-				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				w.WriteHeader(http.StatusTooManyRequests)
-				_, _ = w.Write([]byte(`<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold">Слишком много запросов. Повторите попытку позже.</div>`))
+				renderHTMXError(w, r, http.StatusTooManyRequests, "Слишком много запросов. Повторите попытку позже.")
 				return
 			}
 			http.Error(w, "Too many requests. Please try again later.", http.StatusTooManyRequests)

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"sitecraft/internal/importer"
 	"sitecraft/internal/media"
 	"sitecraft/internal/models"
 	"sitecraft/ui/pages"
@@ -117,7 +118,7 @@ func (s *Server) HandleAdminSaveArticle(w http.ResponseWriter, r *http.Request) 
 				}
 			}
 		}
-	} else if coverVal := strings.TrimSpace(r.FormValue("cover_image")); coverVal != "" {
+	} else if coverVal := strings.TrimSpace(r.FormValue("cover_image")); coverVal != "" && models.IsSafeRedirectTarget(coverVal) {
 		coverImage = coverVal
 	}
 
@@ -127,6 +128,8 @@ func (s *Server) HandleAdminSaveArticle(w http.ResponseWriter, r *http.Request) 
 		} else {
 			slug = "post-" + uuid.NewString()[:8]
 		}
+	} else if strings.ContainsAny(slug, `/\ `) || strings.Contains(slug, "..") {
+		slug = importer.Slugify(slug)
 	}
 
 	seoTitle := strings.TrimSpace(r.FormValue("seo_title"))

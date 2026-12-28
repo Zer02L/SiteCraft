@@ -90,10 +90,12 @@ func resolveHreflangBase(ctx context.Context, canonicalURL string) string {
 	return u.String()
 }
 
-// RenderJSONLD renders a raw application/ld+json script block safely without templ escaping.
+// RenderJSONLD renders a raw application/ld+json script block safely without script-tag breakout.
 func RenderJSONLD(jsonStr string) templ.Component {
+	safe := strings.ReplaceAll(jsonStr, "</", `<\/`)
+	safe = strings.ReplaceAll(safe, "<!--", `\u003c!--`)
 	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		_, err := io.WriteString(w, "<script type=\"application/ld+json\">"+jsonStr+"</script>\n")
+		_, err := io.WriteString(w, "<script type=\"application/ld+json\">"+safe+"</script>\n")
 		return err
 	})
 }

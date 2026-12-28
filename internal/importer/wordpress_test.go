@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -330,4 +331,22 @@ func TestJobManager(t *testing.T) {
 	if !ok || fetched.ID != "test-job-123" {
 		t.Fatalf("expected job to be retrieved")
 	}
+
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(2)
+		go func(n int) {
+			defer wg.Done()
+			for j := 0; j < 50; j++ {
+				job.SetProgress(Progress{ProcessedItems: n + j, Errors: []string{"e1"}})
+			}
+		}(i)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 50; j++ {
+				_ = job.Snapshot()
+			}
+		}()
+	}
+	wg.Wait()
 }

@@ -109,7 +109,7 @@ func TestFleetRenderersAndCreateRollback(t *testing.T) {
 		t.Fatalf("unexpected Caddyfile:\n%s", caddy)
 	}
 	unit := RenderSystemdUnit(cfg, "/opt/sitecraft", "/opt/sitecraft/bin/sitecraft")
-	if !strings.Contains(unit, "ExecReload=/bin/kill -HUP $MAINPID") || !strings.Contains(unit, "User=sitecraft") {
+	if !strings.Contains(unit, "ExecReload=/bin/kill -HUP $MAINPID") || !strings.Contains(unit, "User=sitecraft") || !strings.Contains(unit, "Environment=APP_ENV=production") {
 		t.Fatalf("unexpected systemd unit:\n%s", unit)
 	}
 
@@ -124,6 +124,16 @@ func TestFleetRenderersAndCreateRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 	fm := NewFleetManager(rootDir, filepath.Join(rootDir, "fleet_sites"), filepath.Join(rootDir, "bin", "sitecraft"), &bytes.Buffer{})
+	badPort := cfg
+	badPort.Port = "99999"
+	if err := fm.Create(badPort, "FleetPass123"); err == nil {
+		t.Fatalf("expected invalid port to be rejected")
+	}
+	badDomain := cfg
+	badDomain.Domain = "evil.ru { respond 200 }"
+	if err := fm.Create(badDomain, "FleetPass123"); err == nil {
+		t.Fatalf("expected invalid domain to be rejected")
+	}
 	if err := fm.Create(cfg, "FleetPass123"); err != nil {
 		t.Fatalf("FleetManager.Create: %v", err)
 	}

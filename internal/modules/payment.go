@@ -3,6 +3,8 @@ package modules
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -11,9 +13,11 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"sitecraft/internal/models"
+	"sitecraft/internal/secrets"
 )
 
 var httpClient = &http.Client{
@@ -190,12 +194,47 @@ func (y *YooKassaClient) GetPaymentStatus(ctx context.Context, paymentID string)
 	}, nil
 }
 
-// MockPaymentProvider handles test payments
+const maxMockPayments = 512
+
+var (
+	mockPaymentsMu sync.Mutex
+	mockPayments   = make(map[string]models.PaymentStatus)
+)
+
+// MockPaymentProvider handles test payments with signed, tracked payment IDs.
 type MockPaymentProvider struct{}
 
 func (m *MockPaymentProvider) CreatePayment(req models.PaymentRequest) (models.PaymentResponse, error) {
-	mockID := fmt.Sprintf("mock_pay_%d", time.Now().UnixNano())
-	slog.Info("Created test payment", "id", mockID, "amount", req.Amount, "currency", req.Currency)
+	var raw [8]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		return models.PaymentResponse{}, fmt.Errorf("generate mock payment nonce: %w", err)
+	}
+	nonce := hex.EncodeToString(raw[:])
+	sig, err := secrets.SignToken("mock_payment", nonce)
+	if err != nil {
+		return models.PaymentResponse{}, fmt.Errorf("sign mock payment id: %w", err)
+	}
+	mockID := "mock_pay_" + nonce + "." + sig
+	currency := req.Currency
+	if currency == "" {
+		currency = "RUB"
+	}
+
+	mockPaymentsMu.Lock()
+	if len(mockPayments) >= maxMockPayments {
+		clear(mockPayments)
+	}
+	mockPayments[mockID] = models.PaymentStatus{
+		ID:        mockID,
+		Status:    "succeeded",
+		Paid:      true,
+		Amount:    req.Amount,
+		Currency:  currency,
+		OrderCode: req.OrderCode,
+	}
+	mockPaymentsMu.Unlock()
+
+	slog.Info("Created test payment", "id", mockID, "amount", req.Amount, "currency", currency)
 	payURL := fmt.Sprintf("/payment/success?payment_id=%s&amount=%.2f", url.QueryEscape(mockID), req.Amount)
 	if req.OrderCode != "" {
 		payURL += "&order_code=" + url.QueryEscape(req.OrderCode)
@@ -212,10 +251,17 @@ func (m *MockPaymentProvider) GetPaymentStatus(_ context.Context, paymentID stri
 	if !strings.HasPrefix(paymentID, "mock_pay_") {
 		return models.PaymentStatus{}, fmt.Errorf("unknown mock payment id: %s", paymentID)
 	}
-	return models.PaymentStatus{
-		ID:       paymentID,
-		Status:   "succeeded",
-		Paid:     true,
-		Currency: "RUB",
-	}, nil
+	rest := strings.TrimPrefix(paymentID, "mock_pay_")
+	nonce, sig, ok := strings.Cut(rest, ".")
+	if !ok || nonce == "" || !secrets.VerifyToken("mock_payment", nonce, sig) {
+		return models.PaymentStatus{}, fmt.Errorf("invalid mock payment signature")
+	}
+
+	mockPaymentsMu.Lock()
+	status, found := mockPayments[paymentID]
+	mockPaymentsMu.Unlock()
+	if !found {
+		return models.PaymentStatus{}, fmt.Errorf("unknown or expired mock payment id")
+	}
+	return status, nil
 }

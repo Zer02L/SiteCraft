@@ -105,3 +105,23 @@ func TestAdminExtractPaletteEndpoint(t *testing.T) {
 		t.Errorf("expected at least 4 curated palettes, got %d", len(resp.Palettes))
 	}
 }
+
+func TestAdminExtractPalette_RejectsTraversalPaths(t *testing.T) {
+	srv, conn := setupTestServer(t)
+	defer conn.Close()
+
+	cookies, csrfCookie, csrfToken := loginAsAdminWithCSRF(t, srv, "admin123")
+	for _, bad := range []string{"../go.mod", "//etc/passwd"} {
+		req := httptest.NewRequest(http.MethodPost, "/admin/api/theme/extract-palette", bytes.NewBufferString("image_url="+bad))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		for _, c := range cookies {
+			req.AddCookie(c)
+		}
+		attachCSRF(req, csrfCookie, csrfToken)
+		rr := httptest.NewRecorder()
+		srv.Router.ServeHTTP(rr, req)
+		if rr.Code != http.StatusBadRequest && rr.Code != http.StatusNotFound {
+			t.Errorf("image_url=%q: expected 400 or 404, got %d (%s)", bad, rr.Code, rr.Body.String())
+		}
+	}
+}
