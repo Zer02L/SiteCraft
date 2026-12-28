@@ -3,6 +3,10 @@ SELECT * FROM articles
 WHERE is_deleted = 0
 ORDER BY created_at DESC;
 
+-- name: CountArticles :one
+SELECT COUNT(*) FROM articles
+WHERE is_deleted = 0;
+
 -- name: ListPublishedArticles :many
 SELECT * FROM articles
 WHERE is_deleted = 0 AND is_published = 1

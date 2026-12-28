@@ -80,6 +80,18 @@ func (s *SQLStore) Delete(token string) error {
 	return err
 }
 
+// DeleteAllExcept removes every stored session except keepToken (e.g. after a password change).
+func (s *SQLStore) DeleteAllExcept(keepToken string) error {
+	var query string
+	if s.isPostgres {
+		query = "DELETE FROM sessions WHERE token <> $1"
+	} else {
+		query = "DELETE FROM sessions WHERE token <> ?"
+	}
+	_, err := s.db.ExecContext(context.Background(), query, keepToken)
+	return err
+}
+
 // startCleanup periodically removes expired sessions.
 func (s *SQLStore) startCleanup(interval time.Duration) {
 	defer close(s.doneChan)

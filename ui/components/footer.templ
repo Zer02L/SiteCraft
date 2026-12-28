@@ -3,6 +3,8 @@ package components
 import (
 	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
+
+	icons "sitecraft/ui/components/icons"
 )
 
 templ Footer(content models.SiteContent, settings models.SiteSettings) {
@@ -134,7 +136,8 @@ templ FooterColumns(content models.SiteContent, settings models.SiteSettings) {
 							onclick="window.A11Y.toggle()"
 							class="text-left hover:text-accent transition flex items-center gap-1.5 cursor-pointer text-on-primary/80"
 						>
-							<span>👁️</span> { i18n.T(ctx, "a11y.toggle") }
+							@icons.Eye(templ.Attributes{"class": "w-3.5 h-3.5"})
+							<span>{ i18n.T(ctx, "a11y.toggle") }</span>
 						</button>
 					}
 					<p class="text-on-primary/80 text-[11px] leading-relaxed">

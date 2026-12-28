@@ -11,23 +11,27 @@ import (
 	"github.com/google/uuid"
 )
 
+func mapPageBlock(row db.PageBlock) models.PageBlock {
+	var payload map[string]interface{}
+	if row.Payload != "" {
+		_ = json.Unmarshal([]byte(row.Payload), &payload)
+	}
+	return models.PageBlock{
+		ID:      row.ID,
+		PageID:  row.PageID,
+		Type:    row.Type,
+		Title:   row.Title,
+		Content: row.Content,
+		Order:   int(row.OrderIndex),
+		Active:  row.Active == 1,
+		Payload: payload,
+	}
+}
+
 func mapPageBlocks(rows []db.PageBlock) []models.PageBlock {
 	blocks := make([]models.PageBlock, len(rows))
 	for i, row := range rows {
-		var payload map[string]interface{}
-		if row.Payload != "" {
-			_ = json.Unmarshal([]byte(row.Payload), &payload)
-		}
-		blocks[i] = models.PageBlock{
-			ID:      row.ID,
-			PageID:  row.PageID,
-			Type:    row.Type,
-			Title:   row.Title,
-			Content: row.Content,
-			Order:   int(row.OrderIndex),
-			Active:  row.Active == 1,
-			Payload: payload,
-		}
+		blocks[i] = mapPageBlock(row)
 	}
 	return blocks
 }
@@ -116,20 +120,7 @@ func (r *Repository) GetPageBlockByID(ctx context.Context, id string) (models.Pa
 	if err != nil {
 		return models.PageBlock{}, err
 	}
-	var payload map[string]interface{}
-	if row.Payload != "" {
-		_ = json.Unmarshal([]byte(row.Payload), &payload)
-	}
-	return models.PageBlock{
-		ID:      row.ID,
-		PageID:  row.PageID,
-		Type:    row.Type,
-		Title:   row.Title,
-		Content: row.Content,
-		Order:   int(row.OrderIndex),
-		Active:  row.Active == 1,
-		Payload: payload,
-	}, nil
+	return mapPageBlock(row), nil
 }
 
 // CreatePageBlock inserts a page block and invalidates blocks cache.
@@ -319,20 +310,7 @@ func (r *Repository) RevertBlockToRevision(ctx context.Context, blockID, revID s
 		return models.PageBlock{}, err
 	}
 	r.Cache().InvalidateBlocksForPage(existing.PageID)
-	var payload map[string]interface{}
-	if updated.Payload != "" {
-		_ = json.Unmarshal([]byte(updated.Payload), &payload)
-	}
-	return models.PageBlock{
-		ID:      updated.ID,
-		PageID:  updated.PageID,
-		Type:    updated.Type,
-		Title:   updated.Title,
-		Content: updated.Content,
-		Order:   int(updated.OrderIndex),
-		Active:  updated.Active == 1,
-		Payload: payload,
-	}, nil
+	return mapPageBlock(updated), nil
 }
 
 // TogglePageBlock toggles block visibility and invalidates blocks cache.

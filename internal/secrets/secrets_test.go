@@ -59,3 +59,22 @@ func TestSignAndVerifyToken(t *testing.T) {
 		t.Fatalf("expected empty signature to fail")
 	}
 }
+
+func TestProductionRejectsShortSecretKey(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("ADMIN_SECRET_KEY", "")
+	t.Setenv("SITECRAFT_SECRET_KEY", "too-short-secret")
+
+	if _, err := secrets.Encrypt("payload"); err == nil {
+		t.Fatalf("expected Encrypt to reject short SITECRAFT_SECRET_KEY in production")
+	}
+
+	t.Setenv("SITECRAFT_SECRET_KEY", "a-valid-production-secret-key-32+")
+	enc, err := secrets.Encrypt("payload")
+	if err != nil {
+		t.Fatalf("expected Encrypt to accept 32+ char key, got %v", err)
+	}
+	if dec, err := secrets.Decrypt(enc); err != nil || dec != "payload" {
+		t.Fatalf("Decrypt failed: dec=%q err=%v", dec, err)
+	}
+}

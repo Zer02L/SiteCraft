@@ -3,6 +3,10 @@
    Synchronized styling tokens for all sections
    ========================================= */
 
+@utility font-serif-title {
+  font-family: var(--font-serif-title, "Inter", system-ui, sans-serif);
+}
+
 @layer components {
   /* Заголовки и бейджи секций */
   .section-badge {
@@ -17,13 +21,13 @@
 
   /* Базовые карточки контента (Smart Hybrid tokens) */
   .card-base {
-    @apply bg-surface text-content p-6 rounded-card border border-content/10 shadow-sm transition-all duration-300;
+    @apply bg-surface-elevated text-content p-6 rounded-card border border-border-subtle transition-colors duration-200;
   }
   .card-interactive {
-    @apply bg-surface text-content p-6 rounded-card border border-content/10 shadow-sm transition-all duration-300 hover:shadow-xl hover:border-accent/60 hover:-translate-y-1;
+    @apply bg-surface-elevated text-content p-6 rounded-card border border-border-subtle transition-all duration-200 hover:shadow-md hover:border-border-strong;
   }
   .card-sm {
-    @apply bg-surface text-content p-4 rounded-card-sm border border-content/10 shadow-xs transition-all duration-300;
+    @apply bg-surface-elevated text-content p-4 rounded-card-sm border border-border-subtle transition-colors duration-200;
   }
   .card-title {
     @apply text-lg font-bold text-content;

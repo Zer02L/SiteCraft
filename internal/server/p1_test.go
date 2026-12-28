@@ -674,10 +674,13 @@ func TestP1_3_CheckoutCouponsPaymentAndInvoice(t *testing.T) {
 		t.Fatalf("GET /invoice/%s failed: %d", ord.OrderCode, invRR.Code)
 	}
 	invHTML := invRR.Body.String()
-	for _, want := range []string{"7701234567", "044525225", "40702810900000000001", "2400.00", "2400 руб. 00 коп.", "Иван Соколов"} {
+	for _, want := range []string{"7701234567", "044525225", "40702810900000000001", "2400.00", "2400 руб. 00 коп.", "Иван С."} {
 		if !strings.Contains(invHTML, want) {
 			t.Errorf("invoice missing %q", want)
 		}
+	}
+	if strings.Contains(invHTML, "Иван Соколов") {
+		t.Errorf("guest invoice must mask customer surname")
 	}
 
 	inv404 := httptest.NewRecorder()
@@ -750,10 +753,20 @@ func TestP1_3_Sitemap_ICS_SSE_And_Fleet(t *testing.T) {
 		BookingDate: "2026-12-20",
 		BookingTime: "15:30",
 	})
+	// Unsigned lead_id access must be forbidden to prevent IDOR/PII disclosure
+	unsignedICSRR := httptest.NewRecorder()
+	srv.Router.ServeHTTP(unsignedICSRR, httptest.NewRequest(http.MethodGet, "/api/booking/calendar.ics?lead_id="+lead.ID, nil))
+	if unsignedICSRR.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for unsigned calendar.ics?lead_id, got %d", unsignedICSRR.Code)
+	}
+	signedICSURL, err := srv.BuildBookingICSURL("", lead.ID, time.Hour)
+	if err != nil {
+		t.Fatalf("BuildBookingICSURL: %v", err)
+	}
 	icsRR := httptest.NewRecorder()
-	srv.Router.ServeHTTP(icsRR, httptest.NewRequest(http.MethodGet, "/api/booking/calendar.ics?lead_id="+lead.ID, nil))
+	srv.Router.ServeHTTP(icsRR, httptest.NewRequest(http.MethodGet, signedICSURL, nil))
 	if icsRR.Code != http.StatusOK {
-		t.Fatalf("GET /api/booking/calendar.ics failed: %d", icsRR.Code)
+		t.Fatalf("GET signed /api/booking/calendar.ics failed: %d", icsRR.Code)
 	}
 	icsBody := icsRR.Body.String()
 	for _, want := range []string{
@@ -776,12 +789,23 @@ func TestP1_3_Sitemap_ICS_SSE_And_Fleet(t *testing.T) {
 
 	chatCtx, chatCancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer chatCancel()
-	chatReq, _ := http.NewRequestWithContext(chatCtx, http.MethodGet, ts.URL+"/api/chat/sse?session_id=sess-p1", nil)
+	chatReq, _ := http.NewRequestWithContext(chatCtx, http.MethodGet, ts.URL+"/api/chat/sse", nil)
 	chatResp, err := ts.Client().Do(chatReq)
 	if err != nil {
 		t.Fatalf("connect chat SSE: %v", err)
 	}
 	defer chatResp.Body.Close()
+
+	var chatCookie *http.Cookie
+	for _, c := range chatResp.Cookies() {
+		if c.Name == "sitecraft_chat_sid" {
+			chatCookie = c
+			break
+		}
+	}
+	if chatCookie == nil || !chatCookie.HttpOnly {
+		t.Fatalf("expected HttpOnly sitecraft_chat_sid cookie from /api/chat/sse, got %+v", chatResp.Cookies())
+	}
 
 	chatReader := bufio.NewReader(chatResp.Body)
 	readUntil := func(r *bufio.Reader, needle string) string {
@@ -800,11 +824,12 @@ func TestP1_3_Sitemap_ICS_SSE_And_Fleet(t *testing.T) {
 
 	_ = readUntil(chatReader, "data: connected")
 
-	msgForm := url.Values{"session_id": {"sess-p1"}, "message": {"Привет <script>x</script>"}}
+	msgForm := url.Values{"message": {"Привет <script>x</script>"}}
 	sendReq, err := http.NewRequestWithContext(ctx, http.MethodPost, ts.URL+"/api/chat/send", strings.NewReader(msgForm.Encode()))
 	if err != nil {
 		t.Fatalf("NewRequestWithContext /api/chat/send: %v", err)
 	}
+	sendReq.AddCookie(chatCookie)
 	sendReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	sendResp, err := ts.Client().Do(sendReq)
 	if err != nil {

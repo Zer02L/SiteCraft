@@ -160,25 +160,31 @@ func Features(theme string, payload *models.FeaturesPayload) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if theme == "medical" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">🩺</div><h3 class=\"font-bold text-base text-content mb-2\">Врачи высшей категории</h3><p class=\"text-xs text-content-muted leading-relaxed\">Кандидаты наук и специалисты с опытом работы более 15 лет в ведущих центрах.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">🔬</div><h3 class=\"font-bold text-base text-content mb-2\">Собственная лаборатория</h3><p class=\"text-xs text-content-muted leading-relaxed\">Срочные результаты анализов за 2 часа с отправкой в личный кабинет и на почту.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">⚡</div><h3 class=\"font-bold text-base text-content mb-2\">Приём по расписанию</h3><p class=\"text-xs text-content-muted leading-relaxed\">Точный приём по электронным талонам и предварительной записи без ожидания.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">🛡️</div><h3 class=\"font-bold text-base text-content mb-2\">Лицензия Минздрава</h3><p class=\"text-xs text-content-muted leading-relaxed\">Полное соответствие клиническим протоколам и медицинским стандартам РФ.</p></div></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else if theme == "auto" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">🔧</div><h3 class=\"font-bold text-base text-content mb-2\">Дилерское оборудование</h3><p class=\"text-xs text-content-muted leading-relaxed\">Диагностические стенды и фирменные сканеры для европейских и азиатских марок.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">📄</div><h3 class=\"font-bold text-base text-content mb-2\">Гарантия 12 месяцев</h3><p class=\"text-xs text-content-muted leading-relaxed\">Письменная гарантия на все выполненные работы и установленные запчасти.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">📦</div><h3 class=\"font-bold text-base text-content mb-2\">Склад сертифицированных деталей</h3><p class=\"text-xs text-content-muted leading-relaxed\">Более 5 000 оригинальных и проверенных комплектующих в постоянном наличии.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4\">☕</div><h3 class=\"font-bold text-base text-content mb-2\">Комфортная зона приёма</h3><p class=\"text-xs text-content-muted leading-relaxed\">Рабочая зона, свежая пресса и персональное сопровождение мастера-приёмщика.</p></div></div>")
+				templ_7745c5c3_Err = icons.Award(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<!-- Default / Legal / Swiss --> <div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</div><h3 class=\"font-bold text-base text-content mb-2\">Врачи высшей категории</h3><p class=\"text-xs text-content-muted leading-relaxed\">Кандидаты наук и специалисты с опытом работы более 15 лет в ведущих центрах.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = icons.Scale(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = icons.Layers(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</div><h3 class=\"font-bold text-base text-content mb-2\">Строго по закону</h3><p class=\"text-xs text-content-muted leading-relaxed\">Совершение нотариальных процедур в точном соответствии с законодательством РФ.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><h3 class=\"font-bold text-base text-content mb-2\">Собственная лаборатория</h3><p class=\"text-xs text-content-muted leading-relaxed\">Срочные результаты анализов за 2 часа с отправкой в личный кабинет и на почту.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.Clock(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</div><h3 class=\"font-bold text-base text-content mb-2\">Приём по расписанию</h3><p class=\"text-xs text-content-muted leading-relaxed\">Точный приём по электронным талонам и предварительной записи без ожидания.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -186,7 +192,65 @@ func Features(theme string, payload *models.FeaturesPayload) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</div><h3 class=\"font-bold text-base text-content mb-2\">Тайна совершения действий</h3><p class=\"text-xs text-content-muted leading-relaxed\">Абсолютная конфиденциальность сведений и правовая защита персональных данных.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</div><h3 class=\"font-bold text-base text-content mb-2\">Лицензия Минздрава</h3><p class=\"text-xs text-content-muted leading-relaxed\">Полное соответствие клиническим протоколам и медицинским стандартам РФ.</p></div></div>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else if theme == "auto" {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.Wrench(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div><h3 class=\"font-bold text-base text-content mb-2\">Дилерское оборудование</h3><p class=\"text-xs text-content-muted leading-relaxed\">Диагностические стенды и фирменные сканеры для европейских и азиатских марок.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.FileText(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</div><h3 class=\"font-bold text-base text-content mb-2\">Гарантия 12 месяцев</h3><p class=\"text-xs text-content-muted leading-relaxed\">Письменная гарантия на все выполненные работы и установленные запчасти.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.Car(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div><h3 class=\"font-bold text-base text-content mb-2\">Склад сертифицированных деталей</h3><p class=\"text-xs text-content-muted leading-relaxed\">Более 5 000 оригинальных и проверенных комплектующих в постоянном наличии.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.Users(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div><h3 class=\"font-bold text-base text-content mb-2\">Комфортная зона приёма</h3><p class=\"text-xs text-content-muted leading-relaxed\">Рабочая зона, свежая пресса и персональное сопровождение мастера-приёмщика.</p></div></div>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<!-- Default / Legal / Swiss --> <div class=\"grid grid-cols-1 md:grid-cols-4 gap-6\"><div data-reveal data-reveal-delay=\"100\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.Scale(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</div><h3 class=\"font-bold text-base text-content mb-2\">Строго по закону</h3><p class=\"text-xs text-content-muted leading-relaxed\">Совершение нотариальных процедур в точном соответствии с законодательством РФ.</p></div><div data-reveal data-reveal-delay=\"200\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = icons.ShieldCheck(templ.Attributes{"class": "w-5 h-5 text-accent"}).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "</div><h3 class=\"font-bold text-base text-content mb-2\">Тайна совершения действий</h3><p class=\"text-xs text-content-muted leading-relaxed\">Абсолютная конфиденциальность сведений и правовая защита персональных данных.</p></div><div data-reveal data-reveal-delay=\"300\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -194,7 +258,7 @@ func Features(theme string, payload *models.FeaturesPayload) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</div><h3 class=\"font-bold text-base text-content mb-2\">Электронные реестры</h3><p class=\"text-xs text-content-muted leading-relaxed\">Мгновенная проверка и регистрация документов в Единой информационной системе.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</div><h3 class=\"font-bold text-base text-content mb-2\">Электронные реестры</h3><p class=\"text-xs text-content-muted leading-relaxed\">Мгновенная проверка и регистрация документов в Единой информационной системе.</p></div><div data-reveal data-reveal-delay=\"400\" class=\"p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors\"><div class=\"w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -202,13 +266,13 @@ func Features(theme string, payload *models.FeaturesPayload) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div><h3 class=\"font-bold text-base text-content mb-2\">Комплексный приём</h3><p class=\"text-xs text-content-muted leading-relaxed\">Подготовка проектов договоров, выписки из Росреестра и сопровождение сделок под ключ.</p></div></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</div><h3 class=\"font-bold text-base text-content mb-2\">Комплексный приём</h3><p class=\"text-xs text-content-muted leading-relaxed\">Подготовка проектов договоров, выписки из Росреестра и сопровождение сделок под ключ.</p></div></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -19,8 +19,9 @@ import (
 )
 
 const (
-	encPrefix     = "enc:v1:"
-	masterKeyFile = ".sitecraft_master.key"
+	encPrefix                 = "enc:v1:"
+	masterKeyFile             = ".sitecraft_master.key"
+	minProductionSecretKeyLen = 32
 )
 
 var (
@@ -37,7 +38,8 @@ func SetKeyDir(dir string) {
 	configuredKeyDir = strings.TrimSpace(dir)
 }
 
-func isProductionEnv() bool {
+// IsProductionEnv reports whether the process runs in production mode.
+func IsProductionEnv() bool {
 	return strings.EqualFold(os.Getenv("APP_ENV"), "production") ||
 		strings.EqualFold(os.Getenv("SITECRAFT_ENV"), "production")
 }
@@ -49,11 +51,14 @@ func getMasterKey() ([]byte, error) {
 		seed = strings.TrimSpace(os.Getenv("ADMIN_SECRET_KEY"))
 	}
 	if seed != "" {
+		if IsProductionEnv() && len(seed) < minProductionSecretKeyLen {
+			return nil, fmt.Errorf("SITECRAFT_SECRET_KEY must be at least %d characters in production", minProductionSecretKeyLen)
+		}
 		hash := sha256.Sum256([]byte(seed))
 		return hash[:], nil
 	}
 
-	if isProductionEnv() {
+	if IsProductionEnv() {
 		return nil, errors.New("SITECRAFT_SECRET_KEY environment variable is required in production")
 	}
 

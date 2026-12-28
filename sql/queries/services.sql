@@ -3,6 +3,10 @@ SELECT * FROM services
 WHERE is_deleted = 0
 ORDER BY order_index ASC;
 
+-- name: CountServices :one
+SELECT COUNT(*) FROM services
+WHERE is_deleted = 0;
+
 -- name: ListActiveServices :many
 SELECT * FROM services
 WHERE is_deleted = 0 AND active = 1

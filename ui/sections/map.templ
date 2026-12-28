@@ -178,9 +178,9 @@ templ MapSection(content models.SiteContent, settings models.SiteSettings, branc
 						@icons.Loader2(templ.Attributes{"class": "animate-spin w-8 h-8 text-accent"})
 						<span class="text-xs font-medium">Загрузка интерактивной схемы проезда...</span>
 					</div>
-				} else {
+				} else if safeMapURL := models.SafeMapIframeURL(content.MapIframe); safeMapURL != "" {
 					<iframe
-						src={ content.MapIframe }
+						src={ safeMapURL }
 						width="100%"
 						height="100%"
 						frameborder="0"
@@ -207,13 +207,15 @@ func getUniqueCities(branches []models.BranchItem) []string {
 }
 
 templ MapFrame(iframeURL string, title string) {
-	<iframe
-		src={ iframeURL }
-		width="100%"
-		height="100%"
-		frameborder="0"
-		allowfullscreen="true"
-		class="w-full h-full min-h-[420px] border-0"
-		title={ title }
-	></iframe>
+	if safeMapURL := models.SafeMapIframeURL(iframeURL); safeMapURL != "" {
+		<iframe
+			src={ safeMapURL }
+			width="100%"
+			height="100%"
+			frameborder="0"
+			allowfullscreen="true"
+			class="w-full h-full min-h-[420px] border-0"
+			title={ title }
+		></iframe>
+	}
 }

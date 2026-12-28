@@ -2,7 +2,9 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,7 +26,6 @@ import (
 	"sitecraft/ui/components"
 	"sitecraft/ui/pages"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
@@ -33,7 +34,8 @@ var nonPriceNumberPattern = regexp.MustCompile(`[^0-9.,]`)
 func (s *Server) requestBaseURL(r *http.Request) string {
 	scheme := "http"
 	if proto := strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")); proto != "" {
-		scheme = strings.ToLower(strings.TrimSpace(strings.Split(proto, ",")[0]))
+		first, _, _ := strings.Cut(proto, ",")
+		scheme = strings.ToLower(strings.TrimSpace(first))
 	} else if r.TLS != nil {
 		scheme = "https"
 	}
@@ -42,6 +44,14 @@ func (s *Server) requestBaseURL(r *http.Request) string {
 		host = "localhost"
 	}
 	return scheme + "://" + host
+}
+
+func generateOrderCode() string {
+	var b [5]byte
+	if _, err := rand.Read(b[:]); err == nil {
+		return "ORD-" + strings.ToUpper(hex.EncodeToString(b[:]))
+	}
+	return "ORD-" + strings.ToUpper(strings.ReplaceAll(uuid.NewString(), "-", "")[:10])
 }
 
 func parsePriceFloat(raw string) float64 {
@@ -226,24 +236,34 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		if it.Qty <= 0 {
 			continue
 		}
-		unitPrice := it.Price
+		itemID := strings.TrimSpace(it.ID)
+		if itemID == "" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			_ = components.FormFeedback(components.FeedbackError, "Некорректная позиция в корзине.").Render(ctx, w)
+			return
+		}
+		var unitPrice float64
 		title := strings.TrimSpace(it.Title)
-		if upsell, ok := upsellMap[it.ID]; ok {
+		if upsell, ok := upsellMap[itemID]; ok {
 			unitPrice = upsell.Price
 			if title == "" {
 				title = upsell.Title
 			}
-		} else if it.ID != "" {
-			if svc, err := s.Repo.GetServiceByID(ctx, it.ID); err == nil {
-				if svc.Title != "" {
-					title = svc.Title
-				}
-				if parsed := parsePriceFloat(svc.Price); parsed > 0 {
-					unitPrice = parsed
-				}
-				if !svc.IsPreorder && svc.StockCount >= 0 {
-					stockDecrements[svc.ID] += int64(it.Qty)
-				}
+		} else {
+			svc, err := s.Repo.GetServiceByID(ctx, itemID)
+			if err != nil {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				_ = components.FormFeedback(components.FeedbackError, "Выбранная услуга или товар не найден в каталоге.").Render(ctx, w)
+				return
+			}
+			if svc.Title != "" {
+				title = svc.Title
+			}
+			unitPrice = parsePriceFloat(svc.Price)
+			if !svc.IsPreorder && svc.StockCount >= 0 {
+				stockDecrements[svc.ID] += int64(it.Qty)
 			}
 		}
 		if unitPrice < 0 || math.IsNaN(unitPrice) || math.IsInf(unitPrice, 0) {
@@ -252,6 +272,7 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 		if title == "" {
 			title = "Позиция заказа"
 		}
+		it.ID = itemID
 		it.Title = title
 		it.Price = unitPrice
 		validItems = append(validItems, it)
@@ -300,7 +321,7 @@ func (s *Server) HandleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	totalAmount := math.Max(0, subtotal-discount) + deliveryFee
-	orderCode := "ORD-" + strings.ToUpper(strings.ReplaceAll(uuid.NewString(), "-", "")[:6])
+	orderCode := generateOrderCode()
 	itemTitle := validItems[0].Title
 	if len(validItems) > 1 {
 		itemTitle = fmt.Sprintf("%s и ещё %d", validItems[0].Title, len(validItems)-1)
@@ -509,7 +530,8 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 	phone := strings.TrimSpace(r.FormValue("phone"))
 
 	var amount float64
-	if orderCode != "" {
+	switch {
+	case orderCode != "":
 		order, err := s.Queries.GetOrderByCode(ctx, orderCode)
 		if err != nil {
 			http.NotFound(w, r)
@@ -519,18 +541,20 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 		if description == "" {
 			description = "Оплата заказа " + order.OrderCode
 		}
-	} else {
+	case serviceID != "":
+		svc, err := s.Repo.GetServiceByID(ctx, serviceID)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		amount = parsePriceFloat(svc.Price)
+		if description == "" {
+			description = svc.Title
+		}
+	default:
 		if rawAmt := strings.TrimSpace(r.FormValue("amount")); rawAmt != "" {
 			if parsed, err := strconv.ParseFloat(strings.ReplaceAll(rawAmt, ",", "."), 64); err == nil {
 				amount = parsed
-			}
-		}
-		if amount <= 0 && serviceID != "" {
-			if svc, err := s.Repo.GetServiceByID(ctx, serviceID); err == nil {
-				amount = parsePriceFloat(svc.Price)
-				if description == "" {
-					description = svc.Title
-				}
 			}
 		}
 	}
@@ -554,7 +578,7 @@ func (s *Server) HandleCreatePayment(w http.ResponseWriter, r *http.Request) {
 
 	returnURL := s.requestBaseURL(r) + "/"
 	if orderCode != "" {
-		returnURL = s.requestBaseURL(r) + "/track/" + orderCode
+		returnURL = s.requestBaseURL(r) + "/track/" + url.PathEscape(orderCode)
 	}
 
 	res, err := s.newPaymentProvider(settings).CreatePayment(models.PaymentRequest{
@@ -749,128 +773,4 @@ func (s *Server) HandlePaymentWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
-}
-
-func nonEmptyOr(val, fallback string) string {
-	if strings.TrimSpace(val) != "" {
-		return strings.TrimSpace(val)
-	}
-	return fallback
-}
-
-func buildGOSTPaymentCode(sup models.InvoiceEntity, purpose string, amount float64) string {
-	kopecks := int64(math.Round(amount * 100))
-	return fmt.Sprintf(
-		"ST00012|Name=%s|PersonalAcc=%s|BankName=%s|BIC=%s|CorrespAcc=%s|PayeeINN=%s|KPP=%s|Purpose=%s|Sum=%d",
-		sup.Name, sup.BankAccount, sup.BankName, sup.BankBIK, sup.BankCorr, sup.INN, sup.KPP, purpose, kopecks,
-	)
-}
-
-func formatRublesInWords(amount float64) string {
-	if amount < 0 {
-		amount = 0
-	}
-	totalKop := int64(math.Round(amount * 100))
-	rub := totalKop / 100
-	kop := totalKop % 100
-	return fmt.Sprintf("%d руб. %02d коп.", rub, kop)
-}
-
-// HandleInvoice renders a B2B invoice from real order and supplier settings data.
-func (s *Server) HandleInvoice(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	settings, _ := s.Repo.GetSiteSettings(ctx)
-	content, _ := s.Repo.GetSiteContent(ctx)
-
-	supplier := models.InvoiceEntity{
-		Name:        nonEmptyOr(settings.LegalEntity, nonEmptyOr(settings.SiteName, "SiteCraft")),
-		INN:         settings.INN,
-		KPP:         settings.KPP,
-		OGRN:        settings.OGRN,
-		Address:     nonEmptyOr(settings.LegalAddress, content.Address),
-		Phone:       nonEmptyOr(content.Phone1, content.Phone2),
-		BankName:    settings.BankName,
-		BankBIK:     settings.BankBIK,
-		BankAccount: settings.BankAccount,
-		BankCorr:    settings.BankCorr,
-	}
-
-	code := strings.TrimSpace(chi.URLParam(r, "code"))
-	if code == "" {
-		code = strings.TrimSpace(r.URL.Query().Get("code"))
-	}
-
-	inv := &models.InvoiceData{
-		InvoiceDate: time.Now().Format("02.01.2006"),
-		Supplier:    supplier,
-		VATText:     "Без НДС (УСН)",
-	}
-
-	if code != "" {
-		order, err := s.Queries.GetOrderByCode(ctx, code)
-		if err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				http.NotFound(w, r)
-				return
-			}
-			http.Error(w, "Failed to load invoice order", http.StatusInternalServerError)
-			return
-		}
-		inv.OrderCode = order.OrderCode
-		inv.InvoiceNumber = "СЧ-" + order.OrderCode
-		inv.Customer = models.InvoiceEntity{
-			Name:  nonEmptyOr(order.ClientName, "Клиент"),
-			Phone: order.ClientPhone,
-		}
-		inv.Items = []models.InvoiceLineItem{
-			{
-				Index:    1,
-				Title:    order.ItemTitle,
-				Unit:     "усл.",
-				Quantity: 1,
-				Price:    order.TotalAmount,
-				Amount:   order.TotalAmount,
-			},
-		}
-		inv.TotalAmount = order.TotalAmount
-		inv.Notes = order.Notes
-	} else {
-		inv.InvoiceNumber = "СЧ-ПРЕВЬЮ"
-		inv.Customer = models.InvoiceEntity{
-			Name: "Образец плательщика",
-		}
-		services, _ := s.Repo.GetServices(ctx)
-		var total float64
-		for _, svc := range services {
-			if len(inv.Items) >= 3 {
-				break
-			}
-			p := parsePriceFloat(svc.Price)
-			if p <= 0 {
-				continue
-			}
-			idx := len(inv.Items) + 1
-			inv.Items = append(inv.Items, models.InvoiceLineItem{
-				Index:    idx,
-				Title:    svc.Title,
-				Unit:     "усл.",
-				Quantity: 1,
-				Price:    p,
-				Amount:   p,
-			})
-			total += p
-		}
-		if len(inv.Items) == 0 {
-			inv.Items = []models.InvoiceLineItem{
-				{Index: 1, Title: "Консультационные услуги", Unit: "усл.", Quantity: 1, Price: 0, Amount: 0},
-			}
-		}
-		inv.TotalAmount = total
-	}
-
-	inv.TotalInWords = formatRublesInWords(inv.TotalAmount)
-	inv.PaymentCode = buildGOSTPaymentCode(supplier, "Оплата по счету "+inv.InvoiceNumber, inv.TotalAmount)
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = pages.InvoicePage(inv, settings).Render(ctx, w)
 }

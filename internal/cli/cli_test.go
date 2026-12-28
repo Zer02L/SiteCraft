@@ -105,7 +105,7 @@ func TestFleetRenderersAndCreateRollback(t *testing.T) {
 		t.Fatalf("site.env must not contain password: %s", env)
 	}
 	caddy := RenderCaddyfile([]FleetSiteConfig{cfg})
-	if !strings.Contains(caddy, "client.ru") || !strings.Contains(caddy, "reverse_proxy 127.0.0.1:8091") || !strings.Contains(caddy, "X-Content-Type-Options nosniff") {
+	if !strings.Contains(caddy, "client.ru") || !strings.Contains(caddy, "reverse_proxy 127.0.0.1:8091") || !strings.Contains(caddy, "X-Content-Type-Options nosniff") || !strings.Contains(caddy, "Permissions-Policy") || !strings.Contains(caddy, "Strict-Transport-Security") {
 		t.Fatalf("unexpected Caddyfile:\n%s", caddy)
 	}
 	unit := RenderSystemdUnit(cfg, "/opt/sitecraft", "/opt/sitecraft/bin/sitecraft")

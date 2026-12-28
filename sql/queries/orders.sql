@@ -6,6 +6,14 @@ WHERE order_code = ? LIMIT 1;
 SELECT * FROM service_orders
 ORDER BY created_at DESC;
 
+-- name: ListRecentOrders :many
+SELECT * FROM service_orders
+ORDER BY created_at DESC
+LIMIT ?;
+
+-- name: CountOrders :one
+SELECT COUNT(*) FROM service_orders;
+
 -- name: CreateOrder :one
 INSERT INTO service_orders (
     id, order_code, client_name, client_phone, item_title, current_stage, total_amount, is_paid, stages_history, notes, created_at, updated_at

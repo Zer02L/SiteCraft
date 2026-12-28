@@ -13,16 +13,12 @@ import (
 
 	"sitecraft/internal/auth"
 	"sitecraft/internal/models"
+	"sitecraft/internal/secrets"
 	"sitecraft/ui/pages"
 )
 
-func isProductionEnv() bool {
-	return strings.EqualFold(os.Getenv("APP_ENV"), "production") ||
-		strings.EqualFold(os.Getenv("SITECRAFT_ENV"), "production")
-}
-
 func (s *Server) initBootstrapAdminPassword() {
-	if !isProductionEnv() {
+	if !secrets.IsProductionEnv() {
 		return
 	}
 	settings, _ := s.Repo.GetSiteSettings(context.Background())
@@ -64,7 +60,7 @@ func (s *Server) verifyAdminPassword(settings models.SiteSettings, password stri
 	if s.bootstrapAdminPasswordHash != "" {
 		return auth.CheckPassword(password, s.bootstrapAdminPasswordHash)
 	}
-	if !isProductionEnv() {
+	if !secrets.IsProductionEnv() {
 		return subtle.ConstantTimeCompare([]byte(password), []byte("admin123")) == 1
 	}
 	return false
@@ -106,11 +102,18 @@ func (s *Server) HandleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		if hash, err := auth.HashPassword(password); err == nil {
 			settings.ClientAdminPasswordHash = hash
 			settings.ClientAdminPassword = ""
-			_ = s.Repo.UpsertSiteSettings(ctx, settings)
+			if err := s.Repo.UpsertSiteSettings(ctx, settings); err != nil {
+				slog.Error("failed to persist migrated bcrypt admin password hash", "error", err)
+			}
 		}
 	}
 
-	_ = auth.SetAdminSession(ctx, s.SessionMgr, "admin@sitecraft.local")
+	if err := auth.SetAdminSession(ctx, s.SessionMgr, "admin@sitecraft.local"); err != nil {
+		slog.Error("failed to create admin session", "error", err)
+		s.SessionMgr.Put(ctx, auth.SessionKeyFlashError, "Не удалось создать сессию администратора")
+		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+		return
+	}
 	slog.Info("Admin logged in successfully", "ip", extractClientIP(r))
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
@@ -158,6 +161,9 @@ func (s *Server) HandleAdminChangePassword(w http.ResponseWriter, r *http.Reques
 				errMsg = "Ошибка сохранения пароля."
 			} else {
 				s.bootstrapAdminPasswordHash = ""
+				if invErr := auth.InvalidateOtherSessions(ctx, s.SessionMgr); invErr != nil {
+					slog.Warn("failed to invalidate other admin sessions after password change", "error", invErr)
+				}
 				msg = "Пароль доступа успешно обновлён."
 				w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Пароль обновлён","tone":"success"}}`)
 			}

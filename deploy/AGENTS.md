@@ -37,7 +37,8 @@ Owns operational infrastructure contracts, daemon configurations, security harde
 
 - Verify shell syntax with `bash -n` on all `.sh` scripts before committing changes.
 - Ensure `fleet.sh` and `scripts/fleet/*.sh` commands (`start`, `stop`, `restart`, `update`, `rollback`, `status`, `backup`, `podman-up`, `podman-down`) remain idempotent and preserve SQLite database files.
-- Nginx and Caddy configs must enforce TLS 1.2+, HSTS, X-Content-Type-Options, and frame options.
+- Nginx and Caddy configs must enforce TLS 1.2+, HSTS, X-Content-Type-Options, frame options, and Permissions-Policy (`deploy/nginx/sitecraft.conf` also sets `server_tokens off` and `client_max_body_size 50M` to match WXR import limits; `Caddyfile` and `RenderCaddyfile` strip `Server`).
+- Production systemd units (`sitecraft.service`, `sitecraft@.service`) and Podman Quadlet (`sitecraft.container`) must set `APP_ENV=production` so Secure cookies, required `SITECRAFT_SECRET_KEY`, and disabled default passwords stay active.
 
 ## Verification & Future Roadmap
 

@@ -62,46 +62,62 @@ templ Features(theme string, payload *models.FeaturesPayload) {
 
 			if theme == "medical" {
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-					<div data-reveal data-reveal-delay="100" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">🩺</div>
+					<div data-reveal data-reveal-delay="100" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Award(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Врачи высшей категории</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Кандидаты наук и специалисты с опытом работы более 15 лет в ведущих центрах.</p>
 					</div>
-					<div data-reveal data-reveal-delay="200" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">🔬</div>
+					<div data-reveal data-reveal-delay="200" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Layers(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Собственная лаборатория</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Срочные результаты анализов за 2 часа с отправкой в личный кабинет и на почту.</p>
 					</div>
-					<div data-reveal data-reveal-delay="300" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">⚡</div>
+					<div data-reveal data-reveal-delay="300" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Clock(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Приём по расписанию</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Точный приём по электронным талонам и предварительной записи без ожидания.</p>
 					</div>
-					<div data-reveal data-reveal-delay="400" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">🛡️</div>
+					<div data-reveal data-reveal-delay="400" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.ShieldCheck(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Лицензия Минздрава</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Полное соответствие клиническим протоколам и медицинским стандартам РФ.</p>
 					</div>
 				</div>
 			} else if theme == "auto" {
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-					<div data-reveal data-reveal-delay="100" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">🔧</div>
+					<div data-reveal data-reveal-delay="100" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Wrench(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Дилерское оборудование</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Диагностические стенды и фирменные сканеры для европейских и азиатских марок.</p>
 					</div>
-					<div data-reveal data-reveal-delay="200" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">📄</div>
+					<div data-reveal data-reveal-delay="200" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.FileText(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Гарантия 12 месяцев</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Письменная гарантия на все выполненные работы и установленные запчасти.</p>
 					</div>
-					<div data-reveal data-reveal-delay="300" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">📦</div>
+					<div data-reveal data-reveal-delay="300" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Car(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Склад сертифицированных деталей</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Более 5 000 оригинальных и проверенных комплектующих в постоянном наличии.</p>
 					</div>
-					<div data-reveal data-reveal-delay="400" class="p-6 bg-surface border border-content/10 hover:border-accent/40 transition-colors">
-						<div class="w-10 h-10 bg-surface-muted border border-content/10 flex items-center justify-center text-xl mb-4">☕</div>
+					<div data-reveal data-reveal-delay="400" class="p-6 bg-surface border border-border-subtle hover:border-accent/40 transition-colors">
+						<div class="w-10 h-10 bg-surface-muted border border-border-subtle flex items-center justify-center mb-4">
+							@icons.Users(templ.Attributes{"class": "w-5 h-5 text-accent"})
+						</div>
 						<h3 class="font-bold text-base text-content mb-2">Комфортная зона приёма</h3>
 						<p class="text-xs text-content-muted leading-relaxed">Рабочая зона, свежая пресса и персональное сопровождение мастера-приёмщика.</p>
 					</div>

@@ -278,6 +278,7 @@ function startAutoScroll(state) {
 						this.$el.addEventListener('pointerdown', this._boundPointerDown);
 					}
 					window.addEventListener('message', (e) => {
+						if (e.origin !== window.location.origin) return;
 						if (e.data && e.data.type === 'PREVIEW_BLOCK_CLICKED') {
 							if (e.data.blockId) {
 								this.selectBlock(e.data.blockId, e.data.blockType, false);
@@ -336,7 +337,7 @@ function startAutoScroll(state) {
 				triggerRadarCheck() {
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_CHECK_OVERFLOW' }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_CHECK_OVERFLOW' }, window.location.origin);
 					}
 				},
 				selectBlock(id, bType, scrollIframe = true) {
@@ -352,7 +353,7 @@ function startAutoScroll(state) {
 								type: 'SITE_SCROLL_TO_BLOCK',
 								blockId: id,
 								blockType: bType
-							}, '*');
+							}, window.location.origin);
 						}
 					}
 				},
@@ -370,7 +371,7 @@ function startAutoScroll(state) {
 				sendTokenUpdate(key, val) {
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: key, value: val }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: key, value: val }, window.location.origin);
 					}
 					if (key === '--color-accent') {
 						this.updateScale();
@@ -381,7 +382,7 @@ function startAutoScroll(state) {
 					this.themePreset = newTheme;
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: newTheme }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: newTheme }, window.location.origin);
 					}
 				},
 				applyPresetStyle(preset) {
@@ -395,12 +396,12 @@ function startAutoScroll(state) {
 
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: preset.theme }, '*');
-						frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: preset.flavor }, '*');
-						frame.contentWindow.postMessage({ type: 'SITE_FONT_UPDATE', font: preset.font }, '*');
-						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-primary', value: preset.primary }, '*');
-						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-accent', value: preset.accent }, '*');
-						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-surface', value: preset.surface }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: preset.theme }, window.location.origin);
+						frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: preset.flavor }, window.location.origin);
+						frame.contentWindow.postMessage({ type: 'SITE_FONT_UPDATE', font: preset.font }, window.location.origin);
+						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-primary', value: preset.primary }, window.location.origin);
+						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-accent', value: preset.accent }, window.location.origin);
+						frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-surface', value: preset.surface }, window.location.origin);
 					}
 					this.updateScale();
 					this.syncFromHex(this.tokens[this.inspectRole]);
@@ -427,21 +428,21 @@ function startAutoScroll(state) {
 					this.flavorPreset = flv;
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: flv }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: flv }, window.location.origin);
 					}
 				},
 				sendFontUpdate(fnt) {
 					this.fontPreset = fnt;
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_FONT_UPDATE', font: fnt }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_FONT_UPDATE', font: fnt }, window.location.origin);
 					}
 				},
 				toggleGrayscale() {
 					this.isGrayscale = !this.isGrayscale;
 					const frame = document.getElementById('preview-canvas');
 					if (frame && frame.contentWindow) {
-						frame.contentWindow.postMessage({ type: 'SITE_GRAYSCALE_UPDATE', enabled: this.isGrayscale }, '*');
+						frame.contentWindow.postMessage({ type: 'SITE_GRAYSCALE_UPDATE', enabled: this.isGrayscale }, window.location.origin);
 					}
 				},
 				copyHex(hex, step) {
@@ -555,7 +556,7 @@ function startAutoScroll(state) {
 						const key = this.inspectRole === 'primary' ? '--color-primary' : (this.inspectRole === 'accent' ? '--color-accent' : '--color-surface');
 						const frame = document.getElementById('preview-canvas');
 						if (frame && frame.contentWindow) {
-							frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: key, value: res.hex }, '*');
+							frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: key, value: res.hex }, window.location.origin);
 						}
 						if (this.inspectRole === 'accent') {
 							this.updateScale();

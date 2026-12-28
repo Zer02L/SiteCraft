@@ -40,6 +40,10 @@
 
   --color-surface: var(--color-surface);
   --color-surface-muted: var(--color-surface-muted);
+  --color-surface-elevated: var(--color-surface-elevated);
+
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
 
   --color-content: var(--color-content);
   --color-content-muted: var(--color-content-muted);
@@ -61,5 +65,4 @@
   --ease-spring: var(--ease-spring);
 
   --font-condensed: "Bebas Neue", "Barlow Condensed", Impact, sans-serif;
-  --font-serif-title: "Playfair Display", Georgia, serif;
 }

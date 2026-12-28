@@ -188,7 +188,7 @@ func BlogList(settings models.SiteSettings, content models.SiteContent, articles
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" hx-get=\"/blog\" hx-trigger=\"keyup changed delay:300ms, search\" hx-target=\"#blog-posts-container\" hx-select=\"#blog-posts-container\" hx-push-url=\"true\" class=\"w-full pl-10 pr-4 py-2.5 rounded-xl border border-content/20 bg-surface text-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-transparent shadow-sm transition\"> <span class=\"w-5 h-5 text-content-muted absolute left-3 top-3 pointer-events-none flex items-center justify-center\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" hx-get=\"/blog\" hx-trigger=\"keyup changed delay:300ms, search\" hx-target=\"#blog-posts-container\" hx-select=\"#blog-posts-container\" hx-push-url=\"true\" class=\"w-full pl-10 pr-4 py-2.5 rounded-input border border-border-subtle bg-surface-elevated text-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus:border-border-strong transition\"> <span class=\"w-5 h-5 text-content-muted absolute left-3 top-3 pointer-events-none flex items-center justify-center\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -216,7 +216,7 @@ func BlogList(settings models.SiteSettings, content models.SiteContent, articles
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<div class=\"bg-surface rounded-2xl p-12 text-center border border-content/10 shadow-sm max-w-lg mx-auto\"><div class=\"w-12 h-12 mx-auto bg-surface-muted rounded-full flex items-center justify-center text-content-muted mb-4\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<div class=\"bg-surface-elevated rounded-card p-12 text-center border border-border-subtle max-w-lg mx-auto\"><div class=\"w-12 h-12 mx-auto bg-surface-muted rounded-full flex items-center justify-center text-content-muted mb-4\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -274,7 +274,7 @@ func BlogCard(a models.ArticleItem) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<article class=\"bg-surface rounded-2xl overflow-hidden border border-content/10 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 flex flex-col group\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<article class=\"bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-all duration-200 flex flex-col group\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

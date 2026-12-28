@@ -33,6 +33,17 @@ func (q *Queries) ApproveReview(ctx context.Context, id string) (Review, error) 
 	return i, err
 }
 
+const countReviews = `-- name: CountReviews :one
+SELECT COUNT(*) FROM reviews
+`
+
+func (q *Queries) CountReviews(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countReviews)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createReview = `-- name: CreateReview :one
 INSERT INTO reviews (
     id, author_name, rating, comment, order_id, photo, is_published, source, created_at

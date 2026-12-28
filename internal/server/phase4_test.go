@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -11,6 +13,12 @@ import (
 	"sitecraft/internal/models"
 	"sitecraft/internal/notifications"
 )
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
 
 func TestPhase4_LeadsABAnalyticsAndNotificationRetry(t *testing.T) {
 	srv, sqlDB := setupTestServer(t)
@@ -51,23 +59,28 @@ func TestPhase4_LeadsABAnalyticsAndNotificationRetry(t *testing.T) {
 		t.Fatalf("expected A/B and UTM analytics on /admin/tab/leads, code=%d", leadsRR.Code)
 	}
 
-	// Configure webhook pointing to mock server: first fails 500, retry succeeds 200
+	// Configure webhook pointing to a synthetic public HTTPS endpoint via mock transport
 	var failFirst atomic.Bool
 	failFirst.Store(true)
-	hookSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if failFirst.Load() {
-			w.WriteHeader(http.StatusInternalServerError)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer hookSrv.Close()
-
-	reset := notifications.SetHTTPClient(hookSrv.Client())
+	mockClient := &http.Client{
+		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			code := http.StatusOK
+			if failFirst.Load() {
+				code = http.StatusInternalServerError
+			}
+			return &http.Response{
+				StatusCode: code,
+				Body:       http.NoBody,
+				Header:     make(http.Header),
+				Request:    req,
+			}, nil
+		}),
+	}
+	reset := notifications.SetHTTPClient(mockClient)
 	defer reset()
 
 	st, _ := srv.Repo.GetSiteSettings(ctx)
-	st.WebhookURL = hookSrv.URL
+	st.WebhookURL = "https://crm.example.test/webhook"
 	_ = srv.Repo.UpsertSiteSettings(ctx, st)
 
 	if err := (&notifications.WebhookNotifier{Repo: srv.Repo}).NotifyLead(ctx, st, leadA); err == nil {
@@ -98,5 +111,46 @@ func TestPhase4_LeadsABAnalyticsAndNotificationRetry(t *testing.T) {
 	logsAfter, _ := srv.Repo.ListNotificationLogs(ctx, 5)
 	if len(logsAfter) < 2 || logsAfter[0].Status != "ok" {
 		t.Fatalf("expected latest log status=ok after retry, got %+v", logsAfter)
+	}
+}
+
+func TestAdminMediaTab_UsageIndexCountsPerRecord(t *testing.T) {
+	srv, sqlDB := setupTestServer(t)
+	defer func() { _ = sqlDB.Close() }()
+	adminCtx, _, _ := newAdminSessionAndCSRF(t, srv)
+	ctx := context.Background()
+
+	imgName := "used-hero.png"
+	if err := os.WriteFile(filepath.Join(srv.Media.OriginalsDir(), imgName), []byte("fake"), 0o600); err != nil {
+		t.Fatalf("write test media: %v", err)
+	}
+	if err := srv.Repo.SaveArticle(ctx, models.ArticleItem{
+		Title:       "Media Ref",
+		Slug:        "media-ref",
+		CoverImage:  "/media/raw/" + imgName,
+		Content:     "<p>/media/raw/" + imgName + "</p>",
+		IsPublished: true,
+	}); err != nil {
+		t.Fatalf("SaveArticle: %v", err)
+	}
+	if _, err := srv.Repo.CreatePageBlock(ctx, models.PageBlock{
+		Type:    "hero",
+		Title:   "Hero " + imgName,
+		Content: "also " + imgName,
+		Order:   1,
+		Active:  true,
+	}); err != nil {
+		t.Fatalf("CreatePageBlock: %v", err)
+	}
+
+	rr := httptest.NewRecorder()
+	srv.Router.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/admin/tab/media", nil).WithContext(adminCtx))
+	if rr.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rr.Code)
+	}
+	body := rr.Body.String()
+	// 1 article + 1 block = 2 usages (not 4 from counting multiple fields on the same record).
+	if !strings.Contains(body, imgName) || !strings.Contains(body, "Используется (2)") {
+		t.Fatalf("expected %s with usage count 2 in media tab HTML, got snippet: %s", imgName, body)
 	}
 }

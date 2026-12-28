@@ -22,8 +22,14 @@ func (s *Server) HandleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 	trashServices, _ := s.Repo.GetTrashedServices(ctx)
 	blocks, _ := s.Repo.GetAllPageBlocks(ctx)
 
-	// Fetch active modules dynamically from registry
-	modules := s.AdminModules.GetActive(ctx, s, settings)
+	// Fetch active modules dynamically from registry, reusing preloaded counts.
+	counts := map[string]int{
+		"leads":    len(leads),
+		"articles": len(articles),
+		"reviews":  len(reviews),
+		"services": len(services),
+	}
+	modules := s.AdminModules.GetActiveWithCounts(ctx, s, settings, counts)
 
 	activeTab := r.URL.Query().Get("tab")
 	activeTab = s.ResolveActiveTab(activeTab, modules)

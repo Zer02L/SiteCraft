@@ -7,6 +7,9 @@ LIMIT 1;
 SELECT * FROM coupons
 ORDER BY created_at DESC;
 
+-- name: CountCoupons :one
+SELECT COUNT(*) FROM coupons;
+
 -- name: CreateCoupon :one
 INSERT INTO coupons (
     id, code, discount_type, discount_value, min_order_amount, valid_until, usage_limit, used_count, active, created_at, updated_at

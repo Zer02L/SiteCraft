@@ -3,6 +3,8 @@ package server
 import (
 	"strings"
 	"testing"
+
+	"sitecraft/internal/i18n"
 )
 
 func FuzzSafeRedirectReferer(f *testing.F) {
@@ -23,7 +25,7 @@ func FuzzSafeRedirectReferer(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, rawReferer string, requestHost string) {
-		res := safeLocalRedirectTarget(rawReferer, requestHost)
+		res := i18n.SafeLocalRedirect(rawReferer, requestHost)
 		if !strings.HasPrefix(res, "/") {
 			t.Fatalf("redirect target %q must start with '/' (input=%q, host=%q)", res, rawReferer, requestHost)
 		}

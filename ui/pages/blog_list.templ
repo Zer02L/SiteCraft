@@ -57,7 +57,7 @@ templ BlogList(settings models.SiteSettings, content models.SiteContent, article
 							hx-target="#blog-posts-container"
 							hx-select="#blog-posts-container"
 							hx-push-url="true"
-							class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-content/20 bg-surface text-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-transparent shadow-sm transition"
+							class="w-full pl-10 pr-4 py-2.5 rounded-input border border-border-subtle bg-surface-elevated text-content text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus:border-border-strong transition"
 						/>
 						<span class="w-5 h-5 text-content-muted absolute left-3 top-3 pointer-events-none flex items-center justify-center">
 							@icons.Search(templ.Attributes{"class": "w-4 h-4"})
@@ -74,7 +74,7 @@ templ BlogList(settings models.SiteSettings, content models.SiteContent, article
 							}
 						</div>
 					} else {
-						<div class="bg-surface rounded-2xl p-12 text-center border border-content/10 shadow-sm max-w-lg mx-auto">
+						<div class="bg-surface-elevated rounded-card p-12 text-center border border-border-subtle max-w-lg mx-auto">
 							<div class="w-12 h-12 mx-auto bg-surface-muted rounded-full flex items-center justify-center text-content-muted mb-4">
 								@icons.FileText(templ.Attributes{"class": "w-6 h-6"})
 							</div>
@@ -94,7 +94,7 @@ templ BlogList(settings models.SiteSettings, content models.SiteContent, article
 }
 
 templ BlogCard(a models.ArticleItem) {
-	<article class="bg-surface rounded-2xl overflow-hidden border border-content/10 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 flex flex-col group">
+	<article class="bg-surface-elevated rounded-card overflow-hidden border border-border-subtle hover:border-border-strong hover:shadow-md transition-all duration-200 flex flex-col group">
 		if a.CoverImage != "" {
 			<a href={ templ.URL("/blog/" + a.Slug) } class="block aspect-video w-full overflow-hidden bg-surface-muted">
 				@components.ResponsiveImage(a.CoverImage, a.Title, "(max-width: 768px) 100vw, 50vw", "w-full h-full object-cover group-hover:scale-105 transition duration-300", true)

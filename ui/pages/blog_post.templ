@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"strings"
 	"sitecraft/internal/models"
 	"sitecraft/internal/typography"
 	"sitecraft/ui/components"
@@ -11,6 +12,28 @@ import (
 	icons "sitecraft/ui/components/icons"
 )
 
+func estimateReadingMinutes(html string) int {
+	inTag := false
+	var b strings.Builder
+	for _, r := range html {
+		switch {
+		case r == '<':
+			inTag = true
+			b.WriteByte(' ')
+		case r == '>':
+			inTag = false
+		case !inTag:
+			b.WriteRune(r)
+		}
+	}
+	words := len(strings.Fields(b.String()))
+	mins := (words + 199) / 200
+	if mins < 1 {
+		return 1
+	}
+	return mins
+}
+
 templ BlogPost(settings models.SiteSettings, content models.SiteContent, article models.ArticleItem, relatedArticles []models.ArticleItem) {
 	@layouts.Base(article.Title+" — "+content.HeroTitle, article.Excerpt, settings, models.NewArticleSEO(settings, content, article, "")) {
 		if settings.EnableA11y {
@@ -19,7 +42,7 @@ templ BlogPost(settings models.SiteSettings, content models.SiteContent, article
 		@components.Header(content, settings)
 
 		<main class="flex-grow bg-surface py-12 px-4 sm:px-6 lg:px-8">
-			<article class="max-w-4xl mx-auto">
+			<article class="max-w-3xl mx-auto">
 				<!-- Хлебные крошки -->
 				<nav class="flex items-center text-xs text-content-muted mb-6 space-x-2">
 					<a href="/" class="hover:text-primary transition font-medium">Главная</a>
@@ -38,6 +61,11 @@ templ BlogPost(settings models.SiteSettings, content models.SiteContent, article
 							</span>
 							{ article.PublishedAt }
 						</span>
+						<span>•</span>
+						<span class="flex items-center gap-1">
+							@icons.Clock(templ.Attributes{"class": "w-3.5 h-3.5 text-content-muted"})
+							{ fmt.Sprintf("%d мин чтения", estimateReadingMinutes(article.Content)) }
+						</span>
 						if article.AuthorName != "" {
 							<span>•</span>
 							<span class="font-medium text-content/80">Автор: { article.AuthorName }</span>
@@ -49,14 +77,14 @@ templ BlogPost(settings models.SiteSettings, content models.SiteContent, article
 						</span>
 					</div>
 
-					<h1 class="text-2xl sm:text-4xl font-serif-title font-bold text-content leading-tight">
+					<h1 class="text-2xl sm:text-4xl font-serif-title font-bold text-content leading-tight tracking-tight">
 						{ article.Title }
 					</h1>
 
 					if len(article.Tags) > 0 {
 						<div class="flex flex-wrap gap-2 mt-4">
 							for _, tag := range article.Tags {
-								<span class="px-2.5 py-1 bg-surface-muted text-content/80 rounded-lg text-xs font-medium">
+								<span class="px-2.5 py-1 bg-surface-muted text-content/80 rounded-badge text-xs font-medium border border-border-subtle">
 									#{ tag }
 								</span>
 							}
@@ -66,34 +94,32 @@ templ BlogPost(settings models.SiteSettings, content models.SiteContent, article
 
 				<!-- Обложка -->
 				if article.CoverImage != "" {
-					<div class="aspect-video w-full rounded-2xl overflow-hidden mb-8 shadow-sm bg-surface-muted">
+					<div class="aspect-video w-full rounded-card overflow-hidden mb-10 bg-surface-muted border border-border-subtle">
 						<img decoding="async" fetchpriority="high" src={ article.CoverImage } alt={ article.Title } class="w-full h-full object-cover"/>
 					</div>
 				}
 
-				<!-- Содержимое статьи -->
-				<div class="bg-surface rounded-2xl p-6 sm:p-10 border border-content/10 shadow-sm">
-					<div class="article-content max-w-none text-content text-base leading-relaxed space-y-4">
-						@templ.Raw(typography.SanitizeArticleHTML(article.Content))
-					</div>
+				<!-- Содержимое статьи (открытая полоса чтения, мера ~65ch как в Blowfish) -->
+				<div class="article-content max-w-[65ch] text-content text-base sm:text-[17px] leading-[1.75] space-y-5">
+					@templ.Raw(typography.SanitizeArticleHTML(article.Content))
+				</div>
 
-					<!-- Баннер консультации / записи внутри статьи (CTA) -->
-					<div class="mt-12 p-6 sm:p-8 bg-surface rounded-xl border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
-						<div class="text-left">
-							<h3 class="text-lg font-bold text-content font-serif-title">Нужна помощь или консультация?</h3>
-							<p class="text-xs sm:text-sm text-content-muted mt-1 max-w-md">
-								Запишитесь на прием онлайн без очередей в удобное для вас время.
-							</p>
-						</div>
-						@base.Button(base.ButtonProps{
-							Variant: base.BtnPrimary,
-							Size:    base.BtnSizeLg,
-							Href:    "/#booking",
-							Class:   "rounded-xl font-bold whitespace-nowrap shadow-md hover:shadow-lg hover:scale-[1.02]",
-						}) {
-							Записаться на прием
-						}
+				<!-- Баннер консультации / записи внутри статьи (CTA) -->
+				<div class="mt-14 pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+					<div class="text-left">
+						<h3 class="text-lg font-bold text-content font-serif-title">Нужна помощь или консультация?</h3>
+						<p class="text-xs sm:text-sm text-content-muted mt-1 max-w-md">
+							Запишитесь на прием онлайн без очередей в удобное для вас время.
+						</p>
 					</div>
+					@base.Button(base.ButtonProps{
+						Variant: base.BtnAccent,
+						Size:    base.BtnSizeLg,
+						Href:    "/#booking",
+						Class:   "rounded-btn font-semibold whitespace-nowrap",
+					}) {
+						Записаться на прием
+					}
 				</div>
 
 				<!-- Похожие статьи -->

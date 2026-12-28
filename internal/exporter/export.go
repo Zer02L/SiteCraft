@@ -133,6 +133,16 @@ func ExportStaticSiteWithOptions(repo *data.Repository, outputDir string, opts E
 	if err := os.WriteFile(filepath.Join(outputDir, "robots.txt"), []byte(RobotsTxtContent(opts.BaseURL)), 0o644); err != nil { //nolint:gosec // G306: static robots.txt must be web-server readable
 		return fmt.Errorf("failed to write robots.txt: %w", err)
 	}
+	const staticHeaders = `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+`
+	if err := os.WriteFile(filepath.Join(outputDir, "_headers"), []byte(staticHeaders), 0o644); err != nil { //nolint:gosec // G306: static _headers must be web-server readable
+		return fmt.Errorf("failed to write _headers: %w", err)
+	}
 
 	// 6. Copy embedded static assets
 	assetsDst := filepath.Join(outputDir, "assets")

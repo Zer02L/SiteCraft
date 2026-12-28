@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const countOrders = `-- name: CountOrders :one
+SELECT COUNT(*) FROM service_orders
+`
+
+func (q *Queries) CountOrders(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countOrders)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createOrder = `-- name: CreateOrder :one
 INSERT INTO service_orders (
     id, order_code, client_name, client_phone, item_title, current_stage, total_amount, is_paid, stages_history, notes, created_at, updated_at
@@ -94,6 +105,48 @@ ORDER BY created_at DESC
 
 func (q *Queries) ListOrders(ctx context.Context) ([]ServiceOrder, error) {
 	rows, err := q.db.QueryContext(ctx, listOrders)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ServiceOrder{}
+	for rows.Next() {
+		var i ServiceOrder
+		if err := rows.Scan(
+			&i.ID,
+			&i.OrderCode,
+			&i.ClientName,
+			&i.ClientPhone,
+			&i.ItemTitle,
+			&i.CurrentStage,
+			&i.TotalAmount,
+			&i.IsPaid,
+			&i.StagesHistory,
+			&i.Notes,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecentOrders = `-- name: ListRecentOrders :many
+SELECT id, order_code, client_name, client_phone, item_title, current_stage, total_amount, is_paid, stages_history, notes, created_at, updated_at FROM service_orders
+ORDER BY created_at DESC
+LIMIT ?
+`
+
+func (q *Queries) ListRecentOrders(ctx context.Context, limit int64) ([]ServiceOrder, error) {
+	rows, err := q.db.QueryContext(ctx, listRecentOrders, limit)
 	if err != nil {
 		return nil, err
 	}

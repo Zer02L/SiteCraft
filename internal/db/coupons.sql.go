@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const countCoupons = `-- name: CountCoupons :one
+SELECT COUNT(*) FROM coupons
+`
+
+func (q *Queries) CountCoupons(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countCoupons)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createCoupon = `-- name: CreateCoupon :one
 INSERT INTO coupons (
     id, code, discount_type, discount_value, min_order_amount, valid_until, usage_limit, used_count, active, created_at, updated_at

@@ -230,7 +230,7 @@ func TestCrypto_ProductionRequiresSecretKey(t *testing.T) {
 		t.Fatalf("expected Encrypt to fail in production without SITECRAFT_SECRET_KEY")
 	}
 
-	t.Setenv("SITECRAFT_SECRET_KEY", "prod-master-secret-seed")
+	t.Setenv("SITECRAFT_SECRET_KEY", "prod-master-secret-seed-32-chars!!")
 	enc, err := ai.Encrypt("secret-payload")
 	if err != nil {
 		t.Fatalf("expected Encrypt to succeed with SITECRAFT_SECRET_KEY: %v", err)

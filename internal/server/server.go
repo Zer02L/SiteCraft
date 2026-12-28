@@ -54,6 +54,8 @@ type Server struct {
 	bootstrapAdminPasswordHash string
 	loginLimiter               *ipRateLimiter
 	formLimiter                *ipRateLimiter
+	lookupLimiter              *ipRateLimiter
+	webhookLimiter             *ipRateLimiter
 	sseKeepaliveInterval       time.Duration
 	paymentProviderFactory     func(models.SiteSettings) modules.PaymentProvider
 	turnstileVerifyURL         string
@@ -85,6 +87,8 @@ func New(database *sql.DB, queries *db.Queries, mediaSvc *media.Service, session
 		Importer:               importer.New(repo, mediaSvc),
 		loginLimiter:           newIPRateLimiter(5, time.Minute),
 		formLimiter:            newIPRateLimiter(10, time.Minute),
+		lookupLimiter:          newIPRateLimiter(30, time.Minute),
+		webhookLimiter:         newIPRateLimiter(60, time.Minute),
 		sseKeepaliveInterval:   25 * time.Second,
 		paymentProviderFactory: modules.NewPaymentProvider,
 	}
@@ -123,7 +127,7 @@ func New(database *sql.DB, queries *db.Queries, mediaSvc *media.Service, session
 func (s *Server) setupMiddlewares() {
 	// Standard production middleware stack
 	s.Router.Use(middleware.RequestID)
-	s.Router.Use(middleware.RealIP) //nolint:staticcheck // RealIP is protected behind trusted Caddy/Nginx reverse proxy
+	s.Router.Use(TrustedProxyRealIP)
 	s.Router.Use(middleware.Recoverer)
 	s.Router.Use(HTTPMaxBodySizeMiddleware)
 	s.Router.Use(middleware.Compress(5))
@@ -133,6 +137,7 @@ func (s *Server) setupMiddlewares() {
 	s.Router.Use(s.SessionMgr.LoadAndSave)
 
 	// SiteCraft core middlewares
+	s.Router.Use(HTTPSecurityHeadersMiddleware)
 	s.Router.Use(s.HTTPRedirectMiddleware)
 	s.Router.Use(HTTPCacheControlMiddleware)
 	s.Router.Use(HTTPUTMMiddleware)
@@ -157,13 +162,13 @@ func (s *Server) setupRoutes() {
 	s.Router.Get("/sitemap.xml", s.HandleSitemap)
 	s.Router.Get("/robots.txt", s.HandleRobotsTxt)
 	s.Router.Get("/favicon.ico", s.HandleFavicon)
-	s.Router.Get("/track", s.HandleTrackerPage)
-	s.Router.Get("/track/{code}", s.HandleTrackOrder)
+	s.Router.With(s.lookupLimiter.Middleware).Get("/track", s.HandleTrackerPage)
+	s.Router.With(s.lookupLimiter.Middleware).Get("/track/{code}", s.HandleTrackOrder)
 	s.Router.Get("/privacy", s.HandlePrivacy)
 	s.Router.Get("/terms", s.HandleTerms)
 	s.Router.Get("/careers", s.HandleCareers)
-	s.Router.Get("/invoice", s.HandleInvoice)
-	s.Router.Get("/invoice/{code}", s.HandleInvoice)
+	s.Router.With(s.lookupLimiter.Middleware).Get("/invoice", s.HandleInvoice)
+	s.Router.With(s.lookupLimiter.Middleware).Get("/invoice/{code}", s.HandleInvoice)
 	s.Router.Get("/shop", s.HandleShop)
 	s.Router.Get("/vip", s.HandleVIPClub)
 	s.Router.Get("/payment/success", s.HandlePaymentSuccess)
@@ -182,23 +187,27 @@ func (s *Server) setupRoutes() {
 		r.Get("/booking/action", s.HandleBookingAction)
 		r.Get("/payment/modal", s.HandlePaymentModal)
 		r.Get("/recent-activity", s.HandleRecentActivity)
-		r.Get("/lang/{code}", s.HandleSetLang)
+		r.Get("/lang/{code}", i18n.HandleSetLang)
 
-		r.With(s.formLimiter.Middleware).Post("/leads", s.HandleCreateLead)
-		r.With(s.formLimiter.Middleware).Post("/careers/apply", s.HandleApplyVacancy)
-		r.With(s.formLimiter.Middleware).Post("/reviews", s.HandleSubmitReview)
-		r.Post("/cart/checkout", s.HandleCheckout)
-		r.Post("/cart/validate-coupon", s.HandleValidateCoupon)
-		r.Post("/payment/create", s.HandleCreatePayment)
-		r.Post("/payment/webhook", s.HandlePaymentWebhook)
+		crossOriginGuard := http.NewCrossOriginProtection()
+		r.Group(func(pub chi.Router) {
+			pub.Use(crossOriginGuard.Handler)
+			pub.With(s.formLimiter.Middleware).Post("/leads", s.HandleCreateLead)
+			pub.With(s.formLimiter.Middleware).Post("/careers/apply", s.HandleApplyVacancy)
+			pub.With(s.formLimiter.Middleware).Post("/reviews", s.HandleSubmitReview)
+			pub.With(s.formLimiter.Middleware).Post("/cart/checkout", s.HandleCheckout)
+			pub.With(s.formLimiter.Middleware).Post("/cart/validate-coupon", s.HandleValidateCoupon)
+			pub.With(s.formLimiter.Middleware).Post("/payment/create", s.HandleCreatePayment)
+			pub.With(s.formLimiter.Middleware).Post("/chat/send", s.HandleChatMessageSend)
+		})
+		r.With(s.webhookLimiter.Middleware).Post("/payment/webhook", s.HandlePaymentWebhook)
 
 		// Live chat
 		r.Get("/chat/history", s.HandleChatHistory)
-		r.Post("/chat/send", s.HandleChatMessageSend)
 		r.Get("/chat/sse", s.HandleChatSSE)
 
 		// Order Tracker
-		r.Get("/track/status/{code}", s.HandleTrackStatusPartial)
+		r.With(s.lookupLimiter.Middleware).Get("/track/status/{code}", s.HandleTrackStatusPartial)
 		r.Get("/track/sse/{code}", s.HandleTrackSSE)
 	})
 
@@ -371,12 +380,12 @@ func (s *Server) HandleHealth(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	if err := s.DB.PingContext(ctx); err != nil {
+		slog.Error("health check database ping failed", "error", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusServiceUnavailable)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"status":   "error",
 			"database": "disconnected",
-			"error":    err.Error(),
 		})
 		return
 	}

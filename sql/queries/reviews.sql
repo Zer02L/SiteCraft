@@ -2,6 +2,9 @@
 SELECT * FROM reviews
 ORDER BY created_at DESC;
 
+-- name: CountReviews :one
+SELECT COUNT(*) FROM reviews;
+
 -- name: ListPublishedReviews :many
 SELECT * FROM reviews
 WHERE is_published = 1

@@ -142,9 +142,6 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 					}
 				</style>
 			</noscript>
-			<style>
-				.font-serif-title { font-family: 'Merriweather', Georgia, serif; }
-			</style>
 
 			<!-- Микро-скрипт Доступности и Темы на чистом Vanilla JS (< 1.5 КБ, без зависимостей) -->
 			<script>
@@ -311,6 +308,7 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 
 					// Visual Editor Live Bridge (Zero-Reload preview)
 					window.addEventListener('message', function(e) {
+						if (e.origin !== window.location.origin) return;
 						if (!e.data) return;
 						if (e.data.type === 'SITE_TOKEN_UPDATE' && e.data.key && e.data.value) {
 							root.style.setProperty(e.data.key, e.data.value);
@@ -431,7 +429,7 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 							winWidth: winWidth,
 							diff: hasOverflow ? (scrollWidth - winWidth) : 0,
 							culprits: culprits
-						}, '*');
+						}, window.location.origin);
 					}
 
 					if (window.location.search.indexOf('preview=true') !== -1 && window.parent !== window) {
@@ -453,7 +451,7 @@ templ Base(title string, description string, settings models.SiteSettings, seoOp
 									type: 'PREVIEW_BLOCK_CLICKED',
 									blockType: bType,
 									blockId: bId
-								}, '*');
+								}, window.location.origin);
 							}
 						}, true);
 					}

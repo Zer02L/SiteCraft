@@ -7,9 +7,8 @@ import (
 )
 
 templ ClientArticleForm(article models.ArticleItem, isNew bool) {
-	<!-- Quill 2.0 WYSIWYG Editor - Local Standalone (Lazy loaded specifically for article editing) -->
-	<link href="/assets/css/quill.snow.css" rel="stylesheet"/>
-	<script src="/assets/js/quill.min.js"></script>
+	<!-- Quill 2.0 WYSIWYG Editor - Local Standalone (CSS preloaded; JS lazy-loaded by admin-article-editor.js) -->
+	<link id="quill-style" href="/assets/css/quill.snow.css" rel="stylesheet"/>
 	<!-- Article Editor Controller (Transliteration, DnD, Quill Init) -->
 	<script src="/assets/js/admin-article-editor.js"></script>
 

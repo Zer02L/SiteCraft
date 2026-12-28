@@ -3,6 +3,7 @@ package server
 import (
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -68,13 +69,22 @@ func (rl *ipRateLimiter) Allow(ip string) (bool, time.Duration) {
 			}
 		}
 		rl.lastCleanup = now
-		// Evict arbitrary excess if still above cap under flood.
+		// Evict earliest-expiring half under flood so fresh abusive IPs stay blocked.
 		if len(rl.entries) >= maxRateLimiterEntries {
-			for k := range rl.entries {
-				delete(rl.entries, k)
-				if len(rl.entries) < maxRateLimiterEntries/2 {
-					break
-				}
+			type keyExpiry struct {
+				key     string
+				resetAt time.Time
+			}
+			items := make([]keyExpiry, 0, len(rl.entries))
+			for k, e := range rl.entries {
+				items = append(items, keyExpiry{key: k, resetAt: e.resetAt})
+			}
+			slices.SortFunc(items, func(a, b keyExpiry) int {
+				return a.resetAt.Compare(b.resetAt)
+			})
+			dropCount := len(items) - (maxRateLimiterEntries / 2)
+			for i := 0; i < dropCount; i++ {
+				delete(rl.entries, items[i].key)
 			}
 		}
 	}

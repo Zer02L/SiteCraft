@@ -6,12 +6,16 @@ import (
 	"errors"
 	"log/slog"
 	"math/rand/v2"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
 	"sitecraft/internal/media"
+	"sitecraft/internal/models"
 )
 
 // GetUTMData extracts UTM attribution stored by HTTPUTMMiddleware from request context.
@@ -163,6 +167,21 @@ func GetABVariant(ctx context.Context) string {
 	return "A"
 }
 
+func isHTTPS(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
+
+func setABCookie(w http.ResponseWriter, r *http.Request, variant string) {
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive A/B variant cookie; Secure set when TLS active
+		Name:     ABCookieName,
+		Value:    variant,
+		Path:     "/",
+		MaxAge:   30 * 24 * 3600,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   isHTTPS(r),
+	})
+}
+
 func HTTPABTestingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if shouldSkipABPath(r.URL.Path) {
@@ -185,14 +204,7 @@ func HTTPABTestingMiddleware(next http.Handler) http.Handler {
 		var variant string
 		if qParam := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("ab"))); qParam == "A" || qParam == "B" {
 			variant = qParam
-			http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive A/B variant cookie; Secure set when TLS active
-				Name:     ABCookieName,
-				Value:    variant,
-				Path:     "/",
-				MaxAge:   30 * 24 * 3600,
-				SameSite: http.SameSiteLaxMode,
-				Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
-			})
+			setABCookie(w, r, variant)
 		} else if cookie, err := r.Cookie(ABCookieName); err == nil && cookie != nil && (cookie.Value == "A" || cookie.Value == "B") {
 			variant = cookie.Value
 		} else {
@@ -201,14 +213,7 @@ func HTTPABTestingMiddleware(next http.Handler) http.Handler {
 			} else {
 				variant = "B"
 			}
-			http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive A/B variant cookie; Secure set when TLS active
-				Name:     ABCookieName,
-				Value:    variant,
-				Path:     "/",
-				MaxAge:   30 * 24 * 3600,
-				SameSite: http.SameSiteLaxMode,
-				Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
-			})
+			setABCookie(w, r, variant)
 		}
 		next.ServeHTTP(w, r.WithContext(WithABVariant(r.Context(), variant)))
 	})
@@ -257,7 +262,7 @@ func HTTPUTMMiddleware(next http.Handler) http.Handler {
 					Path:     "/",
 					MaxAge:   30 * 24 * 3600,
 					SameSite: http.SameSiteLaxMode,
-					Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
+					Secure:   isHTTPS(r),
 				})
 			}
 		} else if cookie, err := r.Cookie(UTMCookieName); err == nil && cookie != nil && cookie.Value != "" {
@@ -269,6 +274,118 @@ func HTTPUTMMiddleware(next http.Handler) http.Handler {
 		ctx := context.WithValue(r.Context(), utmContextKey{}, utmData)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+func isTrustedProxyAddr(remoteAddr string) bool {
+	host := strings.TrimSpace(remoteAddr)
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	addr, err := netip.ParseAddr(host)
+	if err != nil {
+		return false
+	}
+	addr = addr.Unmap()
+	if addr.IsLoopback() || addr.IsPrivate() {
+		return true
+	}
+	if extra := strings.TrimSpace(os.Getenv("TRUSTED_PROXIES")); extra != "" {
+		for _, item := range strings.Split(extra, ",") {
+			p, parseErr := netip.ParsePrefix(strings.TrimSpace(item))
+			if parseErr == nil && p.Contains(addr) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// TrustedProxyRealIP updates r.RemoteAddr from X-Forwarded-For / X-Real-IP only
+// when the direct peer belongs to loopback, private proxy networks, or TRUSTED_PROXIES CIDRs.
+func TrustedProxyRealIP(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if isTrustedProxyAddr(r.RemoteAddr) {
+			if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
+				first, _, _ := strings.Cut(xff, ",")
+				if ip := strings.TrimSpace(first); net.ParseIP(ip) != nil {
+					r.RemoteAddr = ip
+				}
+			} else if xrip := strings.TrimSpace(r.Header.Get("X-Real-IP")); xrip != "" && net.ParseIP(xrip) != nil {
+				r.RemoteAddr = xrip
+			}
+		} else {
+			// Strip forwarding headers from untrusted peers so downstream code cannot trust spoofed scheme or IP.
+			r.Header.Del("X-Forwarded-For")
+			r.Header.Del("X-Real-IP")
+			r.Header.Del("X-Forwarded-Proto")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// HTTPSecurityHeadersMiddleware sets baseline browser security headers on all responses
+// without overriding stricter handler-specific policies (e.g. sandboxed SVG CSP).
+func HTTPSecurityHeadersMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		if h.Get("X-Content-Type-Options") == "" {
+			h.Set("X-Content-Type-Options", "nosniff")
+		}
+		if h.Get("X-Frame-Options") == "" {
+			h.Set("X-Frame-Options", "SAMEORIGIN")
+		}
+		if h.Get("Referrer-Policy") == "" {
+			h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		}
+		if h.Get("Permissions-Policy") == "" {
+			h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		}
+		if h.Get("Content-Security-Policy") == "" {
+			h.Set("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
+		}
+		if isHTTPS(r) && h.Get("Strict-Transport-Security") == "" {
+			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func setReportOnlyCSP(w http.ResponseWriter, settings models.SiteSettings, mapIframe string) {
+	scriptSrc := []string{"'self'", "'unsafe-inline'", "'unsafe-eval'"}
+	frameSrc := []string{"'self'"}
+	connectSrc := []string{"'self'"}
+
+	if strings.TrimSpace(settings.YandexMetrikaID) != "" {
+		scriptSrc = append(scriptSrc, "https://mc.yandex.ru")
+		connectSrc = append(connectSrc, "https://mc.yandex.ru", "wss://mc.yandex.ru")
+	}
+	if settings.EnableTurnstile {
+		scriptSrc = append(scriptSrc, "https://challenges.cloudflare.com")
+		frameSrc = append(frameSrc, "https://challenges.cloudflare.com")
+	}
+	if settings.EnableTMA {
+		scriptSrc = append(scriptSrc, "https://telegram.org")
+	}
+	if safeMap := models.SafeMapIframeURL(mapIframe); safeMap != "" {
+		if u, err := url.Parse(safeMap); err == nil && u.Host != "" {
+			frameSrc = append(frameSrc, "https://"+u.Host)
+		}
+	}
+
+	policy := strings.Join([]string{
+		"default-src 'self'",
+		"script-src " + strings.Join(scriptSrc, " "),
+		"style-src 'self' 'unsafe-inline'",
+		"img-src 'self' data: https:",
+		"font-src 'self' data:",
+		"connect-src " + strings.Join(connectSrc, " "),
+		"frame-src " + strings.Join(frameSrc, " "),
+		"frame-ancestors 'self'",
+		"object-src 'none'",
+		"base-uri 'self'",
+		"form-action 'self'",
+	}, "; ")
+	w.Header().Set("Content-Security-Policy-Report-Only", policy)
 }
 
 // --- Cache-Control ---
@@ -332,6 +449,10 @@ func (r *statusRecorder) Flush() {
 	}
 }
 
+func (r *statusRecorder) Unwrap() http.ResponseWriter {
+	return r.ResponseWriter
+}
+
 func HTTPRequestLoggerMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
@@ -351,12 +472,7 @@ func HTTPRequestLoggerMiddleware(next http.Handler) http.Handler {
 		latency := time.Since(start)
 		status := rec.status
 
-		clientIP := r.RemoteAddr
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			clientIP = strings.TrimSpace(strings.Split(xff, ",")[0])
-		} else if xrip := r.Header.Get("X-Real-IP"); xrip != "" {
-			clientIP = xrip
-		}
+		clientIP := extractClientIP(r)
 
 		attrs := []slog.Attr{
 			slog.String("method", r.Method),

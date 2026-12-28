@@ -12,7 +12,8 @@ func isHTTPS(r *http.Request) bool {
 	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
-func safeLocalRedirect(rawReferer, requestHost string) string {
+// SafeLocalRedirect validates rawReferer against requestHost and strips any lang query parameter.
+func SafeLocalRedirect(rawReferer, requestHost string) string {
 	ref := strings.TrimSpace(rawReferer)
 	if ref == "" || strings.ContainsAny(ref, "\r\n\x00\\") {
 		return "/"
@@ -61,6 +62,6 @@ func HandleSetLang(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: false,
 	})
 
-	targetURL := safeLocalRedirect(r.Header.Get("Referer"), r.Host)
+	targetURL := SafeLocalRedirect(r.Header.Get("Referer"), r.Host)
 	http.Redirect(w, r, targetURL, http.StatusSeeOther) //nolint:gosec // G710: targetURL is strictly validated as local path
 }

@@ -107,6 +107,9 @@ html[data-theme="main-day"] {
   --color-on-accent: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: color-mix(in srgb, var(--color-primary) 3%, white);
+  --color-surface-elevated: color-mix(in srgb, var(--color-surface), white 4%);
+  --color-border-subtle: color-mix(in srgb, var(--color-content) 10%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--color-content) 22%, transparent);
   --color-content: #0f172a;
   --color-content-muted: #64748b;
 

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -159,6 +160,20 @@ func (s *Server) HandleAdminImporterSSE(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
+func isSafeRedirectTarget(target string) bool {
+	if target == "" || strings.ContainsAny(target, "\r\n\x00\\") {
+		return false
+	}
+	if strings.HasPrefix(target, "/") {
+		return !strings.HasPrefix(target, "//")
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		return false
+	}
+	return (strings.EqualFold(u.Scheme, "http") || strings.EqualFold(u.Scheme, "https")) && u.Host != ""
+}
+
 // HandleAdminCreateRedirect creates a manual 301 redirect and re-renders redirects table.
 func (s *Server) HandleAdminCreateRedirect(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -171,12 +186,13 @@ func (s *Server) HandleAdminCreateRedirect(w http.ResponseWriter, r *http.Reques
 	}
 
 	if sourcePath != "" && targetPath != "" {
-		_, err := s.Repo.CreateRedirect(ctx, models.RedirectRule{
+		if !isSafeRedirectTarget(targetPath) {
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Недопустимый URL назначения редиректа","tone":"error"}}`)
+		} else if _, err := s.Repo.CreateRedirect(ctx, models.RedirectRule{
 			SourcePath: sourcePath,
 			TargetPath: targetPath,
 			StatusCode: statusCode,
-		})
-		if err != nil {
+		}); err != nil {
 			slog.Error("failed to create redirect", "error", err)
 			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Не удалось создать редирект","tone":"error"}}`)
 		} else {

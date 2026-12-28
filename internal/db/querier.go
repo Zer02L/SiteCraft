@@ -10,9 +10,15 @@ import (
 
 type Querier interface {
 	ApproveReview(ctx context.Context, id string) (Review, error)
+	CountArticles(ctx context.Context) (int64, error)
 	CountBookedSlot(ctx context.Context, arg CountBookedSlotParams) (int64, error)
+	CountCoupons(ctx context.Context) (int64, error)
 	CountLeads(ctx context.Context) (int64, error)
+	CountOrders(ctx context.Context) (int64, error)
 	CountRedirects(ctx context.Context) (int64, error)
+	CountReviews(ctx context.Context) (int64, error)
+	CountServices(ctx context.Context) (int64, error)
+	CountVacancies(ctx context.Context) (int64, error)
 	CreateArticle(ctx context.Context, arg CreateArticleParams) (Article, error)
 	CreateBlockRevision(ctx context.Context, arg CreateBlockRevisionParams) (PageBlockRevision, error)
 	CreateBranch(ctx context.Context, arg CreateBranchParams) (Branch, error)
@@ -90,6 +96,7 @@ type Querier interface {
 	ListPages(ctx context.Context) ([]Page, error)
 	ListPublishedArticles(ctx context.Context) ([]Article, error)
 	ListPublishedReviews(ctx context.Context) ([]Review, error)
+	ListRecentOrders(ctx context.Context, limit int64) ([]ServiceOrder, error)
 	ListRedirects(ctx context.Context) ([]Redirect, error)
 	ListResources(ctx context.Context) ([]Resource, error)
 	ListReviews(ctx context.Context) ([]Review, error)

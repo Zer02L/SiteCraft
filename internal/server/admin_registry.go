@@ -14,6 +14,7 @@ type AdminModule struct {
 	Title      string
 	Order      int
 	Route      string
+	BadgeClass string
 	IsEnabled  func(s models.SiteSettings) bool
 	Badge      func(ctx context.Context, s *Server) (int, string)
 	TabHandler http.HandlerFunc
@@ -72,6 +73,11 @@ func (r *AdminModuleRegistry) IsActive(id string, settings models.SiteSettings) 
 
 // GetActive returns a sorted list of active UI tab modules for rendering.
 func (r *AdminModuleRegistry) GetActive(ctx context.Context, s *Server, settings models.SiteSettings) []models.AdminTabModule {
+	return r.GetActiveWithCounts(ctx, s, settings, nil)
+}
+
+// GetActiveWithCounts returns sorted active modules, reusing precomputed badge counts when supplied.
+func (r *AdminModuleRegistry) GetActiveWithCounts(ctx context.Context, s *Server, settings models.SiteSettings, counts map[string]int) []models.AdminTabModule {
 	var list []models.AdminTabModule
 	for _, m := range r.modules {
 		if !r.IsActive(m.ID, settings) {
@@ -80,7 +86,10 @@ func (r *AdminModuleRegistry) GetActive(ctx context.Context, s *Server, settings
 
 		badgeCount := 0
 		badgeClass := ""
-		if m.Badge != nil {
+		if precomputed, ok := counts[m.ID]; ok {
+			badgeCount = precomputed
+			badgeClass = m.BadgeClass
+		} else if m.Badge != nil {
 			badgeCount, badgeClass = m.Badge(ctx, s)
 		}
 
@@ -108,34 +117,40 @@ func (s *Server) initAdminModules() {
 	}
 
 	// 1. Leads
+	const leadsBadgeClass = "bg-admin-warning-muted text-admin-warning border-admin-warning-border"
+	const ordersBadgeClass = "bg-admin-accent-muted text-admin-accent border-admin-accent-border"
+	const neutralBadgeClass = "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+
 	s.AdminModules.Register(AdminModule{
-		ID:    "leads",
-		Title: "Входящие заявки",
-		Order: 10,
+		ID:         "leads",
+		Title:      "Входящие заявки",
+		Order:      10,
+		BadgeClass: leadsBadgeClass,
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			leads, err := s.Repo.GetLeads(ctx)
+			count, err := s.Queries.CountLeads(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(leads), "bg-admin-warning-muted text-admin-warning border-admin-warning-border"
+			return int(count), leadsBadgeClass
 		},
 		TabHandler: s.HandleAdminTabLeads,
 	})
 
 	// 2. Orders & Tracker (On-Demand)
 	s.AdminModules.Register(AdminModule{
-		ID:    "orders",
-		Title: "Заказы и трекер",
-		Order: 14,
+		ID:         "orders",
+		Title:      "Заказы и трекер",
+		Order:      14,
+		BadgeClass: ordersBadgeClass,
 		IsEnabled: func(st models.SiteSettings) bool {
 			return st.EnableCart || st.EnableTracker || st.EnablePayment
 		},
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			orders, err := s.Queries.ListOrders(ctx)
+			count, err := s.Queries.CountOrders(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(orders), "bg-admin-accent-muted text-admin-accent border-admin-accent-border"
+			return int(count), ordersBadgeClass
 		},
 		TabHandler: s.HandleAdminTabOrders,
 	})
@@ -158,51 +173,54 @@ func (s *Server) initAdminModules() {
 
 	// 4. Services
 	s.AdminModules.Register(AdminModule{
-		ID:    "services",
-		Title: "Услуги и цены",
-		Order: 30,
+		ID:         "services",
+		Title:      "Услуги и цены",
+		Order:      30,
+		BadgeClass: neutralBadgeClass,
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			services, err := s.Repo.GetAllServices(ctx)
+			count, err := s.Queries.CountServices(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(services), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+			return int(count), neutralBadgeClass
 		},
 		TabHandler: s.HandleAdminTabServices,
 	})
 
 	// 4b. Coupons (On-Demand)
 	s.AdminModules.Register(AdminModule{
-		ID:    "coupons",
-		Title: "Промокоды",
-		Order: 32,
+		ID:         "coupons",
+		Title:      "Промокоды",
+		Order:      32,
+		BadgeClass: neutralBadgeClass,
 		IsEnabled: func(st models.SiteSettings) bool {
 			return st.EnableCart
 		},
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			coupons, err := s.Queries.ListCoupons(ctx)
+			count, err := s.Queries.CountCoupons(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(coupons), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+			return int(count), neutralBadgeClass
 		},
 		TabHandler: s.HandleAdminTabCoupons,
 	})
 
 	// 5. Articles / Blog
 	s.AdminModules.Register(AdminModule{
-		ID:    "articles",
-		Title: "Блог и статьи",
-		Order: 40,
+		ID:         "articles",
+		Title:      "Блог и статьи",
+		Order:      40,
+		BadgeClass: neutralBadgeClass,
 		IsEnabled: func(st models.SiteSettings) bool {
 			return st.EnableBlog
 		},
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			articles, err := s.Repo.GetAllArticles(ctx)
+			count, err := s.Queries.CountArticles(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(articles), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+			return int(count), neutralBadgeClass
 		},
 		TabHandler: s.HandleAdminTabArticles,
 	})
@@ -217,33 +235,35 @@ func (s *Server) initAdminModules() {
 
 	// 6b. Careers / Vacancies (On-Demand)
 	s.AdminModules.Register(AdminModule{
-		ID:    "careers",
-		Title: "Вакансии",
-		Order: 44,
+		ID:         "careers",
+		Title:      "Вакансии",
+		Order:      44,
+		BadgeClass: neutralBadgeClass,
 		IsEnabled: func(st models.SiteSettings) bool {
 			return st.EnableCareers
 		},
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			vacancies, err := s.Queries.ListVacancies(ctx)
+			count, err := s.Queries.CountVacancies(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(vacancies), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+			return int(count), neutralBadgeClass
 		},
 		TabHandler: s.HandleAdminTabCareers,
 	})
 
 	// 7. Reviews
 	s.AdminModules.Register(AdminModule{
-		ID:    "reviews",
-		Title: "Отзывы клиентов",
-		Order: 12,
+		ID:         "reviews",
+		Title:      "Отзывы клиентов",
+		Order:      12,
+		BadgeClass: neutralBadgeClass,
 		Badge: func(ctx context.Context, s *Server) (int, string) {
-			reviews, err := s.Repo.GetAllReviews(ctx)
+			count, err := s.Queries.CountReviews(ctx)
 			if err != nil {
 				return 0, ""
 			}
-			return len(reviews), "bg-admin-surface-muted text-admin-content-muted border-admin-border"
+			return int(count), neutralBadgeClass
 		},
 		TabHandler: s.HandleAdminTabReviews,
 	})

@@ -1,9 +1,40 @@
 package models
 
 import (
+	"net/url"
 	"strings"
 	"time"
 )
+
+var allowedMapIframeDomains = []string{
+	"yandex.ru",
+	"yandex.com",
+	"2gis.ru",
+	"google.com",
+	"openstreetmap.org",
+}
+
+// SafeMapIframeURL validates map embed URLs against HTTPS and an allowlist of map providers.
+func SafeMapIframeURL(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || strings.ContainsAny(trimmed, "\r\n\x00") {
+		return ""
+	}
+	u, err := url.Parse(trimmed)
+	if err != nil || !strings.EqualFold(u.Scheme, "https") {
+		return ""
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	if host == "" {
+		return ""
+	}
+	for _, domain := range allowedMapIframeDomains {
+		if host == domain || strings.HasSuffix(host, "."+domain) {
+			return trimmed
+		}
+	}
+	return ""
+}
 
 // SiteSettings represents general site configuration and meta
 type SiteSettings struct {

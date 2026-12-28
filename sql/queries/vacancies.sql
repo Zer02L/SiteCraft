@@ -2,6 +2,9 @@
 SELECT * FROM vacancies
 ORDER BY order_index ASC;
 
+-- name: CountVacancies :one
+SELECT COUNT(*) FROM vacancies;
+
 -- name: ListActiveVacancies :many
 SELECT * FROM vacancies
 WHERE active = 1

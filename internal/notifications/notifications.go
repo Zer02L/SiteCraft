@@ -4,10 +4,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/netip"
+	"net/url"
+	"strings"
 	"time"
 
 	"sitecraft/internal/data"
@@ -15,9 +20,100 @@ import (
 	"sitecraft/internal/models"
 )
 
-var httpClient = &http.Client{
-	Timeout: 5 * time.Second,
+var blockedWebhookPrefixes = func() []netip.Prefix {
+	cidrs := []string{
+		"0.0.0.0/8",
+		"10.0.0.0/8",
+		"100.64.0.0/10",
+		"127.0.0.0/8",
+		"169.254.0.0/16",
+		"172.16.0.0/12",
+		"192.168.0.0/16",
+		"::/128",
+		"::1/128",
+		"fc00::/7",
+		"fe80::/10",
+		"ff00::/8",
+	}
+	out := make([]netip.Prefix, 0, len(cidrs))
+	for _, c := range cidrs {
+		out = append(out, netip.MustParsePrefix(c))
+	}
+	return out
+}()
+
+func isBlockedWebhookIP(ip net.IP) bool {
+	if ip == nil {
+		return true
+	}
+	addr, ok := netip.AddrFromSlice(ip)
+	if !ok {
+		return true
+	}
+	addr = addr.Unmap()
+	if addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
+		return true
+	}
+	for _, p := range blockedWebhookPrefixes {
+		if p.Contains(addr) {
+			return true
+		}
+	}
+	return false
 }
+
+func validateWebhookURL(raw string) error {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return fmt.Errorf("invalid webhook URL: %w", err)
+	}
+	if !strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https") {
+		return fmt.Errorf("unsupported webhook URL scheme: %s", u.Scheme)
+	}
+	host := strings.TrimSpace(u.Hostname())
+	if host == "" {
+		return errors.New("webhook URL host is empty")
+	}
+	if ip := net.ParseIP(host); ip != nil && isBlockedWebhookIP(ip) {
+		return fmt.Errorf("webhook URL target IP %s is blocked", ip.String())
+	}
+	return nil
+}
+
+func newSafeHTTPClient() *http.Client {
+	dialer := &net.Dialer{Timeout: 3 * time.Second, KeepAlive: 30 * time.Second}
+	tr := &http.Transport{
+		Proxy: nil,
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			host, port, err := net.SplitHostPort(addr)
+			if err != nil {
+				return nil, err
+			}
+			ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			if len(ips) == 0 {
+				return nil, fmt.Errorf("no IP addresses resolved for %s", host)
+			}
+			for _, ipAddr := range ips {
+				if isBlockedWebhookIP(ipAddr.IP) {
+					return nil, fmt.Errorf("outbound request to blocked IP %s rejected", ipAddr.IP.String())
+				}
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
+		},
+	}
+	return &http.Client{
+		Timeout:   5 * time.Second,
+		Transport: tr,
+		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+}
+
+var httpClient = newSafeHTTPClient()
 
 // SetHTTPClient overrides the internal http client (primarily for testing) and returns a cleanup function.
 func SetHTTPClient(client *http.Client) func() {
@@ -220,6 +316,10 @@ func sendTelegramMessageWithError(parentCtx context.Context, token string, bodyD
 }
 
 func sendWebhook(parentCtx context.Context, webhookURL string, lead models.Lead) error {
+	if err := validateWebhookURL(webhookURL); err != nil {
+		slog.Warn("Rejected unsafe webhook URL", "error", err)
+		return err
+	}
 	payloadBytes, err := json.Marshal(lead)
 	if err != nil {
 		slog.Error("Failed to encode webhook payload", "error", err)

@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=www-data
-Group=www-data
+User=sitecraft
+Group=sitecraft
 WorkingDirectory=/var/www/sitecraft
 EnvironmentFile=-/var/www/sitecraft/fleet_sites/%i/site.env
 ExecStart=/var/www/sitecraft/fleet_sites/%i/run.sh
@@ -13,7 +13,8 @@ ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=3s
 
-# Переменные окружения: production режим включает JSON-логи в slog
+# Переменные окружения: production режим включает Secure cookies, отключает пароль по умолчанию и требует SITECRAFT_SECRET_KEY
+Environment="APP_ENV=production"
 Environment="ENV=production"
 Environment="PROD=1"
 

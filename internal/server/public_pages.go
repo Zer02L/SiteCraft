@@ -50,6 +50,7 @@ func (s *Server) HandleHome(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.Home(pages.HomePageData{
 		Settings:    settings,
@@ -70,6 +71,7 @@ func (s *Server) HandleBlogList(w http.ResponseWriter, r *http.Request) {
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
 	articles, _ := s.Repo.GetArticles(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.BlogList(settings, content, articles, "").Render(ctx, w)
 }
@@ -135,6 +137,7 @@ func (s *Server) HandleBlogPost(w http.ResponseWriter, r *http.Request) {
 
 	allArticles, _ := s.Repo.GetArticles(ctx)
 
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.BlogPost(settings, content, articleItem, allArticles).Render(ctx, w)
@@ -151,6 +154,40 @@ func (s *Server) HandleSitemap(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(payload) //nolint:gosec // G705: XML-marshaled sitemap served with application/xml Content-Type
 }
 
+func maskPersonName(full string) string {
+	fields := strings.Fields(strings.TrimSpace(full))
+	if len(fields) == 0 {
+		return ""
+	}
+	if len(fields) == 1 {
+		return fields[0]
+	}
+	surnameRunes := []rune(fields[1])
+	return fields[0] + " " + string(surnameRunes[:1]) + "."
+}
+
+func maskPhone(phone string) string {
+	digits := make([]rune, 0, len(phone))
+	for _, r := range phone {
+		if r >= '0' && r <= '9' {
+			digits = append(digits, r)
+		}
+	}
+	if len(digits) < 4 {
+		return "***"
+	}
+	last4 := string(digits[len(digits)-4:])
+	prefix := ""
+	if strings.HasPrefix(strings.TrimSpace(phone), "+") {
+		prefix = "+" + string(digits[:1]) + " "
+	}
+	return prefix + "*** ***-" + last4[:2] + "-" + last4[2:]
+}
+
+func (s *Server) isAdminRequest(r *http.Request) bool {
+	return s.SessionMgr != nil && s.SessionMgr.GetBool(r.Context(), auth.SessionKeyAdminAuth)
+}
+
 func (s *Server) renderTrackOrderByCode(w http.ResponseWriter, r *http.Request, code string) {
 	ctx := r.Context()
 	settings, _ := s.Repo.GetSiteSettings(ctx)
@@ -165,18 +202,31 @@ func (s *Server) renderTrackOrderByCode(w http.ResponseWriter, r *http.Request, 
 	var stages []models.OrderStageHistory
 	_ = json.Unmarshal([]byte(order.StagesHistory), &stages)
 
+	clientName := order.ClientName
+	clientPhone := order.ClientPhone
+	notes := order.Notes
+	if !s.isAdminRequest(r) {
+		clientName = maskPersonName(clientName)
+		clientPhone = maskPhone(clientPhone)
+		notes = ""
+		for i := range stages {
+			stages[i].Comment = ""
+		}
+	}
+
 	orderItem := &models.ServiceOrder{
 		OrderCode:     order.OrderCode,
-		ClientName:    order.ClientName,
-		ClientPhone:   order.ClientPhone,
+		ClientName:    clientName,
+		ClientPhone:   clientPhone,
 		ItemTitle:     order.ItemTitle,
 		CurrentStage:  order.CurrentStage,
 		TotalAmount:   order.TotalAmount,
 		IsPaid:        order.IsPaid == 1,
 		StagesHistory: stages,
-		Notes:         order.Notes,
+		Notes:         notes,
 	}
 
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.TrackerPage(settings, content, orderItem, code, false).Render(ctx, w)
 }
@@ -234,6 +284,7 @@ func (s *Server) HandleShop(w http.ResponseWriter, r *http.Request) {
 	settings, _ := s.Repo.GetSiteSettings(ctx)
 	content, _ := s.Repo.GetSiteContent(ctx)
 	services, _ := s.Repo.GetServices(ctx)
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.ShopCatalog(settings, content, services).Render(ctx, w)
 }
@@ -260,16 +311,11 @@ func (s *Server) HandleFavicon(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// IsReservedPageSlug reports whether slug conflicts with a built-in SiteCraft route.
-func IsReservedPageSlug(slug string) bool {
-	return models.IsReservedPageSlug(slug)
-}
-
 // HandleCustomPage renders an admin-managed standalone page routed at /{slug}.
 func (s *Server) HandleCustomPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	slug := strings.Trim(strings.ToLower(strings.TrimSpace(chi.URLParam(r, "slug"))), "/")
-	if IsReservedPageSlug(slug) {
+	if models.IsReservedPageSlug(slug) {
 		http.NotFound(w, r)
 		return
 	}
@@ -304,6 +350,7 @@ func (s *Server) HandleCustomPage(w http.ResponseWriter, r *http.Request) {
 	content = i18n.LocalizeContent(ctx, content)
 	services = i18n.LocalizeServices(ctx, services)
 
+	setReportOnlyCSP(w, settings, content.MapIframe)
 	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.CustomPage(pages.HomePageData{

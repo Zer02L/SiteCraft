@@ -38,8 +38,6 @@ templ OglWaves(props OglWavesProps) {
 	</div>
 
 	<script type="module">
-		import { Renderer, Camera, Transform, Program, Mesh, Plane } from '/assets/js/ogl.mjs';
-
 		function hexToRgb(hex, fallback) {
 			if (!hex || typeof hex !== 'string') return fallback;
 			hex = hex.trim().replace('#', '');
@@ -60,6 +58,14 @@ templ OglWaves(props OglWavesProps) {
 			return fallback;
 		}
 
+		let oglModulePromise = null;
+		function loadOGL() {
+			if (!oglModulePromise) {
+				oglModulePromise = import('/assets/js/ogl.mjs');
+			}
+			return oglModulePromise;
+		}
+
 		function initOglContainer(container) {
 			if (container.__oglInitialized) return;
 			container.__oglInitialized = true;
@@ -67,10 +73,31 @@ templ OglWaves(props OglWavesProps) {
 			const canvas = container.querySelector('canvas');
 			if (!canvas) return;
 
-			// Проверка режима доступности (ГОСТ) и prefers-reduced-motion
+			// Проверка режима доступности (ГОСТ) и prefers-reduced-motion — не загружаем WebGL-движок
 			const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const isA11y = document.documentElement.classList.contains('a11y-mode');
+			if (prefersReduced || isA11y) return;
 
+			const lazyObserver = new IntersectionObserver((entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				lazyObserver.disconnect();
+				loadOGL()
+					.then(({ Renderer, Camera, Transform, Program, Mesh, Plane }) => {
+						mountOglScene(container, canvas, { Renderer, Camera, Transform, Program, Mesh, Plane }, prefersReduced, isA11y);
+					})
+					.catch((e) => {
+						console.warn('[SiteCraft OGL] Failed to load WebGL module.', e);
+						container.__oglInitialized = false;
+					});
+			}, { rootMargin: '120px' });
+			lazyObserver.observe(container);
+
+			document.body.addEventListener('htmx:beforeCleanupElement', (e) => {
+				if (e.target.contains(container)) lazyObserver.disconnect();
+			}, { once: true });
+		}
+
+		function mountOglScene(container, canvas, { Renderer, Camera, Transform, Program, Mesh, Plane }, prefersReduced, isA11y) {
 			let renderer;
 			try {
 				renderer = new Renderer({

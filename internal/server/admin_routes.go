@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"sitecraft/internal/auth"
+	"sitecraft/internal/i18n"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -27,11 +28,11 @@ func (s *Server) setupAdminRoutes() {
 			http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
 		})
 		adminArea.Get("/client", func(w http.ResponseWriter, r *http.Request) {
-			target := safeLocalRedirectTarget("/admin", r.Host)
+			target := i18n.SafeLocalRedirect("/admin", r.Host)
 			if r.URL.RawQuery != "" {
-				target = safeLocalRedirectTarget("/admin?"+r.URL.RawQuery, r.Host)
+				target = i18n.SafeLocalRedirect("/admin?"+r.URL.RawQuery, r.Host)
 			}
-			http.Redirect(w, r, target, http.StatusMovedPermanently) //nolint:gosec // G710: strictly local /admin path validated via safeLocalRedirectTarget
+			http.Redirect(w, r, target, http.StatusMovedPermanently) //nolint:gosec // G710: strictly local /admin path validated via i18n.SafeLocalRedirect
 		})
 
 		// 2. Protected Admin Group
@@ -301,8 +302,8 @@ func (s *Server) setupAdminRoutes() {
 				if r.URL.RawQuery != "" {
 					raw += "?" + r.URL.RawQuery
 				}
-				target := safeLocalRedirectTarget(raw, r.Host)
-				http.Redirect(w, r, target, http.StatusTemporaryRedirect) //nolint:gosec // G710: strictly local /admin path validated via safeLocalRedirectTarget
+				target := i18n.SafeLocalRedirect(raw, r.Host)
+				http.Redirect(w, r, target, http.StatusTemporaryRedirect) //nolint:gosec // G710: strictly local /admin path validated via i18n.SafeLocalRedirect
 			})
 		})
 	})

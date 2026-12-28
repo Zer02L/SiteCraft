@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"sitecraft/internal/i18n"
@@ -97,12 +98,25 @@ func RenderJSONLD(jsonStr string) templ.Component {
 	})
 }
 
+var (
+	hexColorPattern  = regexp.MustCompile(`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$`)
+	funcColorPattern = regexp.MustCompile(`^(?:rgb|rgba|hsl|hsla|oklch)\([0-9.,%+\-\s/a-zA-Z]{1,64}\)$`)
+)
+
+func sanitizeCSSColor(raw string) string {
+	v := strings.TrimSpace(raw)
+	if hexColorPattern.MatchString(v) || funcColorPattern.MatchString(v) {
+		return v
+	}
+	return ""
+}
+
 // RenderCustomTokens generates an inline <style> block containing custom CSS variables from settings.
 func RenderCustomTokens(settings models.SiteSettings) templ.Component {
 	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		primary := settings.PrimaryColor
-		accent := settings.AccentColor
-		bg := settings.GetCustomBgColor()
+		primary := sanitizeCSSColor(settings.PrimaryColor)
+		accent := sanitizeCSSColor(settings.AccentColor)
+		bg := sanitizeCSSColor(settings.GetCustomBgColor())
 		if primary == "" && accent == "" && bg == "" {
 			return nil
 		}

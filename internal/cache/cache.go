@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -14,18 +15,21 @@ type redirectSnapshot struct {
 
 type Store struct {
 	mu                    sync.RWMutex
-	settings              models.SiteSettings
-	content               models.SiteContent
-	services              []models.ServiceItem
+	settingsPtr           atomic.Pointer[models.SiteSettings]
+	contentPtr            atomic.Pointer[models.SiteContent]
+	servicesPtr           atomic.Pointer[[]models.ServiceItem]
+	articlesPtr           atomic.Pointer[[]models.ArticleItem]
 	blocksByPage          map[string][]models.PageBlock
-	articles              []models.ArticleItem
 	recentActivity        []models.RecentActivityItem
 	recentActivityExpires time.Time
 	redirectsPtr          atomic.Pointer[redirectSnapshot]
-	settingsSet           bool
-	contentSet            bool
-	servicesSet           bool
-	articlesSet           bool
+}
+
+func normalizePageKey(pageID string) string {
+	if pageID == "home" {
+		return ""
+	}
+	return pageID
 }
 
 var defaultStore = &Store{}
@@ -35,66 +39,52 @@ func GetStore() *Store {
 }
 
 func (s *Store) GetSettings() (models.SiteSettings, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.settings, s.settingsSet
+	if ptr := s.settingsPtr.Load(); ptr != nil {
+		return *ptr, true
+	}
+	return models.SiteSettings{}, false
 }
 
 func (s *Store) SetSettings(settings models.SiteSettings) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.settings = settings
-	s.settingsSet = true
+	cp := settings
+	s.settingsPtr.Store(&cp)
 }
 
 func (s *Store) InvalidateSettings() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.settingsSet = false
+	s.settingsPtr.Store(nil)
 }
 
 func (s *Store) GetContent() (models.SiteContent, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.content, s.contentSet
+	if ptr := s.contentPtr.Load(); ptr != nil {
+		return *ptr, true
+	}
+	return models.SiteContent{}, false
 }
 
 func (s *Store) SetContent(content models.SiteContent) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.content = content
-	s.contentSet = true
+	cp := content
+	s.contentPtr.Store(&cp)
 }
 
 func (s *Store) InvalidateContent() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.contentSet = false
+	s.contentPtr.Store(nil)
 }
 
 func (s *Store) GetServices() ([]models.ServiceItem, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if !s.servicesSet {
+	ptr := s.servicesPtr.Load()
+	if ptr == nil {
 		return nil, false
 	}
-	out := make([]models.ServiceItem, len(s.services))
-	copy(out, s.services)
-	return out, true
+	return slices.Clone(*ptr), true
 }
 
 func (s *Store) SetServices(services []models.ServiceItem) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.services = make([]models.ServiceItem, len(services))
-	copy(s.services, services)
-	s.servicesSet = true
+	cp := slices.Clone(services)
+	s.servicesPtr.Store(&cp)
 }
 
 func (s *Store) InvalidateServices() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.servicesSet = false
+	s.servicesPtr.Store(nil)
 }
 
 func (s *Store) GetBlocks() ([]models.PageBlock, bool) {
@@ -111,70 +101,58 @@ func (s *Store) InvalidateBlocks() {
 	s.blocksByPage = nil
 }
 
-// GetBlocksForPage returns a copy of cached blocks for the given pageID ("" for home).
+// GetBlocksForPage returns a copy of cached blocks for the given pageID ("" or "home" for home).
 func (s *Store) GetBlocksForPage(pageID string) ([]models.PageBlock, bool) {
+	key := normalizePageKey(pageID)
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	if s.blocksByPage == nil {
 		return nil, false
 	}
-	src, ok := s.blocksByPage[pageID]
+	src, ok := s.blocksByPage[key]
 	if !ok {
 		return nil, false
 	}
-	out := make([]models.PageBlock, len(src))
-	copy(out, src)
-	return out, true
+	return slices.Clone(src), true
 }
 
-// SetBlocksForPage stores a defensive copy of blocks under pageID ("" for home).
+// SetBlocksForPage stores a defensive copy of blocks under pageID ("" or "home" for home).
 func (s *Store) SetBlocksForPage(pageID string, blocks []models.PageBlock) {
+	key := normalizePageKey(pageID)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.blocksByPage == nil {
 		s.blocksByPage = make(map[string][]models.PageBlock)
 	}
-	cp := make([]models.PageBlock, len(blocks))
-	copy(cp, blocks)
-	s.blocksByPage[pageID] = cp
+	s.blocksByPage[key] = slices.Clone(blocks)
 }
 
 // InvalidateBlocksForPage clears cached blocks for a single pageID ("" or "home" clears home).
 func (s *Store) InvalidateBlocksForPage(pageID string) {
+	key := normalizePageKey(pageID)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.blocksByPage == nil {
 		return
 	}
-	if pageID == "home" {
-		pageID = ""
-	}
-	delete(s.blocksByPage, pageID)
+	delete(s.blocksByPage, key)
 }
 
 func (s *Store) GetArticles() ([]models.ArticleItem, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if !s.articlesSet {
+	ptr := s.articlesPtr.Load()
+	if ptr == nil {
 		return nil, false
 	}
-	out := make([]models.ArticleItem, len(s.articles))
-	copy(out, s.articles)
-	return out, true
+	return slices.Clone(*ptr), true
 }
 
 func (s *Store) SetArticles(articles []models.ArticleItem) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.articles = make([]models.ArticleItem, len(articles))
-	copy(s.articles, articles)
-	s.articlesSet = true
+	cp := slices.Clone(articles)
+	s.articlesPtr.Store(&cp)
 }
 
 func (s *Store) InvalidateArticles() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.articlesSet = false
+	s.articlesPtr.Store(nil)
 }
 
 func (s *Store) GetRecentActivity() ([]models.RecentActivityItem, bool) {
@@ -257,14 +235,14 @@ func (s *Store) InvalidateRedirects() {
 }
 
 func (s *Store) InvalidateAll() {
+	s.settingsPtr.Store(nil)
+	s.contentPtr.Store(nil)
+	s.servicesPtr.Store(nil)
+	s.articlesPtr.Store(nil)
+	s.redirectsPtr.Store(nil)
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.settingsSet = false
-	s.contentSet = false
-	s.servicesSet = false
 	s.blocksByPage = nil
-	s.articlesSet = false
-	s.redirectsPtr.Store(nil)
 	s.recentActivity = nil
 	s.recentActivityExpires = time.Time{}
 }

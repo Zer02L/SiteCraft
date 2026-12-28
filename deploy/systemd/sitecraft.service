@@ -4,17 +4,21 @@ After=network.target
 
 [Service]
 Type=simple
-User=www-data
-Group=www-data
+User=sitecraft
+Group=sitecraft
 WorkingDirectory=/var/www/sitecraft
 ExecStart=/var/www/sitecraft/sitecraft serve --http=127.0.0.1:8090
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=5s
 
-# Переменные окружения: production режим включает JSON-логи в slog
+# Переменные окружения: production режим включает Secure cookies, отключает пароль по умолчанию и требует SITECRAFT_SECRET_KEY
+Environment="APP_ENV=production"
 Environment="ENV=production"
 Environment="PROD=1"
+# Задайте через EnvironmentFile или systemd credential:
+# Environment="SITECRAFT_SECRET_KEY=<32+ random chars>"
+# Environment="ADMIN_PASSWORD=<strong password>"
 
 # Ограничения и безопасность Linux systemd sandbox
 LimitNOFILE=65535

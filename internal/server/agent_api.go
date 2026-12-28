@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"sitecraft/internal/ai"
+	"sitecraft/internal/importer"
 	"sitecraft/internal/models"
 
 	"github.com/google/uuid"
@@ -150,11 +151,11 @@ func (s *Server) HandleAgentCreateArticle(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	slug := body.Slug
-	if slug == "" {
-		slug = strings.ToLower(body.Title)
-		slug = strings.ReplaceAll(slug, " ", "-")
+	slugSource := body.Slug
+	if strings.TrimSpace(slugSource) == "" {
+		slugSource = body.Title
 	}
+	slug := importer.Slugify(slugSource)
 
 	// DRAFT-FIRST GUARANTEE: is_published is strictly false
 	art := models.ArticleItem{

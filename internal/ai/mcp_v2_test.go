@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"sitecraft/internal/ai"
 	"sitecraft/internal/models"
@@ -210,5 +211,82 @@ func TestMCPv2_DraftVisibilityToolsResourcesAndAuth(t *testing.T) {
 	}
 	if !strings.Contains(body, `"has_telegram_token": true`) {
 		t.Errorf("expected has_telegram_token boolean, got %s", body)
+	}
+}
+
+func TestMCPv2_UTF8TruncationAndHTMLBlockSanitization(t *testing.T) {
+	repo, _, _ := testutil.NewTestRepo(t)
+	ctx := context.Background()
+
+	blk, err := repo.CreatePageBlock(ctx, models.PageBlock{
+		Type:    "html",
+		Title:   "HTML Block",
+		Content: "<p>Safe</p>",
+		Order:   1,
+		Active:  true,
+	})
+	if err != nil {
+		t.Fatalf("CreatePageBlock: %v", err)
+	}
+
+	mcp := ai.NewMCPServer(repo, func(context.Context) (ai.LLMProvider, error) { return nil, nil })
+	mcp.SetAuthCheck(func(r *http.Request) bool { return true })
+
+	longTitle := strings.Repeat("ЮридическаяКонсультация", 6)
+	createRR := callMCP(t, mcp, true, map[string]interface{}{
+		"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+		"params": map[string]interface{}{
+			"name":      "sitecraft_create_article",
+			"arguments": map[string]interface{}{"title": longTitle, "content": "<p>Текст</p>"},
+		},
+	})
+	if createRR.Code != http.StatusOK {
+		t.Fatalf("create article failed: %d %s", createRR.Code, createRR.Body.String())
+	}
+	var slugResp struct {
+		Slug string `json:"slug"`
+	}
+	if err := json.Unmarshal([]byte(mcpText(t, createRR)), &slugResp); err != nil {
+		t.Fatalf("decode slug response: %v", err)
+	}
+	if !utf8.ValidString(slugResp.Slug) || utf8.RuneCountInString(slugResp.Slug) > 80 {
+		t.Fatalf("invalid or overly long UTF-8 slug: %q", slugResp.Slug)
+	}
+
+	seoText := strings.Repeat("Комплексное сопровождение сделок с недвижимостью и проверка документов. ", 5)
+	seoRR := callMCP(t, mcp, true, map[string]interface{}{
+		"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+		"params": map[string]interface{}{
+			"name":      "sitecraft_generate_seo",
+			"arguments": map[string]interface{}{"text": seoText},
+		},
+	})
+	var seo ai.SEOMeta
+	if err := json.Unmarshal([]byte(mcpText(t, seoRR)), &seo); err != nil {
+		t.Fatalf("decode seo response: %v", err)
+	}
+	if !utf8.ValidString(seo.Title) || !strings.HasSuffix(seo.Title, "...") || utf8.RuneCountInString(seo.Title) != 60 {
+		t.Fatalf("unexpected fallback SEO title (%d runes): %q", utf8.RuneCountInString(seo.Title), seo.Title)
+	}
+	if !utf8.ValidString(seo.Description) || !strings.HasSuffix(seo.Description, "...") || utf8.RuneCountInString(seo.Description) != 150 {
+		t.Fatalf("unexpected fallback SEO description (%d runes): %q", utf8.RuneCountInString(seo.Description), seo.Description)
+	}
+
+	updRR := callMCP(t, mcp, true, map[string]interface{}{
+		"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+		"params": map[string]interface{}{
+			"name":      "sitecraft_update_block",
+			"arguments": map[string]interface{}{"id": blk.ID, "content": `<p>OK</p><script>alert(1)</script>`},
+		},
+	})
+	if updRR.Code != http.StatusOK {
+		t.Fatalf("update html block failed: %d %s", updRR.Code, updRR.Body.String())
+	}
+	got, err := repo.GetPageBlockByID(ctx, blk.ID)
+	if err != nil {
+		t.Fatalf("GetPageBlockByID: %v", err)
+	}
+	if strings.Contains(got.Content, "<script") {
+		t.Fatalf("expected script tag stripped from html block, got %q", got.Content)
 	}
 }

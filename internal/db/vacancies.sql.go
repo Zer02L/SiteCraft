@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const countVacancies = `-- name: CountVacancies :one
+SELECT COUNT(*) FROM vacancies
+`
+
+func (q *Queries) CountVacancies(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countVacancies)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createVacancy = `-- name: CreateVacancy :one
 INSERT INTO vacancies (
     id, title, department, salary, experience, schedule, responsibilities, requirements, benefits, active, order_index, created_at, updated_at

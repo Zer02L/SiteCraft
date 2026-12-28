@@ -9,6 +9,18 @@ import (
 	"context"
 )
 
+const countServices = `-- name: CountServices :one
+SELECT COUNT(*) FROM services
+WHERE is_deleted = 0
+`
+
+func (q *Queries) CountServices(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countServices)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createService = `-- name: CreateService :one
 INSERT INTO services (
     id, title, description, price, order_index, active, stock_count, is_preorder, is_deleted, deleted_at, created_at, updated_at

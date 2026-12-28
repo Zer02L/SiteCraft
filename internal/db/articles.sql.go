@@ -9,6 +9,18 @@ import (
 	"context"
 )
 
+const countArticles = `-- name: CountArticles :one
+SELECT COUNT(*) FROM articles
+WHERE is_deleted = 0
+`
+
+func (q *Queries) CountArticles(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countArticles)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createArticle = `-- name: CreateArticle :one
 INSERT INTO articles (
     id, title, slug, excerpt, content, cover_image, author_name, published_at, is_published,

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"sitecraft/internal/secrets"
+
 	"github.com/alexedwards/scs/v2"
 	"github.com/justinas/nosurf"
 	"golang.org/x/crypto/bcrypt"
@@ -47,7 +49,7 @@ func NewSessionManager(db *sql.DB, isPostgres bool) *scs.SessionManager {
 	sm.Cookie.SameSite = http.SameSiteLaxMode
 
 	// Secure cookie only in production (HTTPS) or when explicitly configured
-	if os.Getenv("APP_ENV") == "production" || os.Getenv("COOKIE_SECURE") == "true" {
+	if secrets.IsProductionEnv() || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true") {
 		sm.Cookie.Secure = true
 	} else {
 		sm.Cookie.Secure = false
@@ -66,9 +68,11 @@ func CloseSessionManager(sm *scs.SessionManager) {
 	}
 }
 
+const bcryptCost = 12
+
 // HashPassword hashes plain text password with bcrypt.
 func HashPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcryptCost)
 	return string(bytes), err
 }
 
@@ -103,7 +107,7 @@ func RequireAdminAuth(sm *scs.SessionManager, redirectURL string) func(http.Hand
 
 // CSRFProtection returns a nosurf CSRF middleware with exemptions for webhook and API paths.
 func CSRFProtection(exemptPrefixes ...string) func(http.Handler) http.Handler {
-	secureCookie := os.Getenv("APP_ENV") == "production" || os.Getenv("COOKIE_SECURE") == "true"
+	secureCookie := secrets.IsProductionEnv() || strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true")
 	return func(next http.Handler) http.Handler {
 		injectToken := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			tok := nosurf.Token(r)
@@ -165,4 +169,19 @@ func ClearAdminSession(ctx context.Context, sm *scs.SessionManager) error {
 	sm.Remove(ctx, SessionKeyAdminAuth)
 	sm.Remove(ctx, SessionKeyAdminEmail)
 	return sm.RenewToken(ctx)
+}
+
+// InvalidateOtherSessions renews the current session token and deletes all other persisted sessions.
+func InvalidateOtherSessions(ctx context.Context, sm *scs.SessionManager) error {
+	if sm == nil {
+		return nil
+	}
+	if err := sm.RenewToken(ctx); err != nil {
+		return err
+	}
+	keepToken := sm.Token(ctx)
+	if deleter, ok := sm.Store.(interface{ DeleteAllExcept(string) error }); ok {
+		return deleter.DeleteAllExcept(keepToken)
+	}
+	return nil
 }

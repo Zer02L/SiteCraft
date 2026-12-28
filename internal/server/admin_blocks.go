@@ -56,12 +56,7 @@ func (s *Server) renderAdminBlocksTabForPage(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) mediaURLsForEditor() []string {
-	files := s.scanMediaFiles()
-	urls := make([]string, 0, len(files))
-	for _, f := range files {
-		urls = append(urls, f.URL)
-	}
-	return urls
+	return s.listMediaURLs()
 }
 
 func (s *Server) HandleAdminTabBlocks(w http.ResponseWriter, r *http.Request) {
@@ -392,7 +387,7 @@ func (s *Server) HandleAdminCreatePage(w http.ResponseWriter, r *http.Request) {
 	seoDesc := strings.TrimSpace(r.FormValue("seo_description"))
 	isPub := parseBoolFormField(r, "is_published", false)
 
-	if title == "" || !validPageSlugPattern.MatchString(slug) || IsReservedPageSlug(slug) {
+	if title == "" || !validPageSlugPattern.MatchString(slug) || models.IsReservedPageSlug(slug) {
 		http.Error(w, "Некорректный или зарезервированный slug страницы", http.StatusUnprocessableEntity)
 		return
 	}
@@ -431,7 +426,7 @@ func (s *Server) HandleAdminUpdatePage(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Form.Has("slug") {
 		slug := strings.Trim(strings.ToLower(strings.TrimSpace(r.FormValue("slug"))), "/")
-		if !validPageSlugPattern.MatchString(slug) || IsReservedPageSlug(slug) {
+		if !validPageSlugPattern.MatchString(slug) || models.IsReservedPageSlug(slug) {
 			http.Error(w, "Некорректный или зарезервированный slug страницы", http.StatusUnprocessableEntity)
 			return
 		}

@@ -1,10 +1,8 @@
 package server
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
-	"html"
 	"log/slog"
 	"net/http"
 	"net/mail"
@@ -17,14 +15,12 @@ import (
 
 	"sitecraft/internal/db"
 	"sitecraft/internal/events"
-	"sitecraft/internal/i18n"
 	"sitecraft/internal/models"
 	"sitecraft/internal/notifications"
 	"sitecraft/internal/secrets"
 	"sitecraft/ui/components"
 	"sitecraft/ui/sections"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
@@ -125,13 +121,15 @@ func (s *Server) HandleRecentActivity(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	const maxItems = 10
+
 	type activityCandidate struct {
 		ts   time.Time
 		item models.RecentActivityItem
 	}
 	var candidates []activityCandidate
 
-	if orders, err := s.Queries.ListOrders(ctx); err == nil {
+	if orders, err := s.Queries.ListRecentOrders(ctx, maxItems); err == nil {
 		for _, o := range orders {
 			ts := parseActivityTime(o.CreatedAt)
 			action := "оформил(а) заказ"
@@ -155,9 +153,9 @@ func (s *Server) HandleRecentActivity(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if leads, err := s.Repo.GetLeads(ctx); err == nil {
+	if leads, err := s.Queries.ListLeadsPaged(ctx, db.ListLeadsPagedParams{Limit: maxItems, Offset: 0}); err == nil {
 		for _, l := range leads {
-			ts := parseActivityTime(l.Created)
+			ts := parseActivityTime(l.CreatedAt)
 			action := "оставил(а) заявку"
 			icon := "lead"
 			if strings.TrimSpace(l.BookingDate) != "" {
@@ -181,7 +179,6 @@ func (s *Server) HandleRecentActivity(w http.ResponseWriter, r *http.Request) {
 		return candidates[i].ts.After(candidates[j].ts)
 	})
 
-	const maxItems = 10
 	if len(candidates) > maxItems {
 		candidates = candidates[:maxItems]
 	}
@@ -198,54 +195,9 @@ func (s *Server) HandleRecentActivity(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(items)
 }
 
-func safeLocalRedirectTarget(rawReferer, requestHost string) string {
-	ref := strings.TrimSpace(rawReferer)
-	if ref == "" || strings.ContainsAny(ref, "\r\n\x00\\") {
-		return "/"
-	}
-	u, err := url.Parse(ref)
-	if err != nil {
-		return "/"
-	}
-	if u.Scheme != "" || u.Host != "" {
-		if (!strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https")) ||
-			requestHost == "" || !strings.EqualFold(u.Host, requestHost) {
-			return "/"
-		}
-	}
-	target := u.Path
-	if target == "" {
-		target = "/"
-	}
-	if !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") || strings.HasPrefix(target, "/\\") {
-		return "/"
-	}
-	if u.RawQuery != "" {
-		target += "?" + u.RawQuery
-	}
-	return target
-}
-
 func isHoneypotFilled(r *http.Request) bool {
 	return strings.TrimSpace(r.FormValue("company_website_url")) != "" ||
 		strings.TrimSpace(r.FormValue("website_company_url")) != ""
-}
-
-// HandleSetLang handles language switch and cookie persistence.
-func (s *Server) HandleSetLang(w http.ResponseWriter, r *http.Request) {
-	code := chi.URLParam(r, "code")
-	normalized := i18n.Normalize(code)
-	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: non-sensitive UI locale cookie; Secure set when TLS active
-		Name:     i18n.CookieName,
-		Value:    normalized,
-		Path:     "/",
-		MaxAge:   365 * 24 * 3600,
-		SameSite: http.SameSiteLaxMode,
-		Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
-		HttpOnly: false,
-	})
-	target := safeLocalRedirectTarget(r.Header.Get("Referer"), r.Host)
-	http.Redirect(w, r, target, http.StatusSeeOther) //nolint:gosec // G710: target validated by safeLocalRedirectTarget
 }
 
 func buildLeadAttributionPayload(r *http.Request, rawQuiz string) map[string]interface{} {
@@ -605,7 +557,30 @@ func (s *Server) HandleSubmitReview(w http.ResponseWriter, r *http.Request) {
 	_ = components.FormFeedback(components.FeedbackSuccess, "Спасибо за ваш отзыв! Он отправлен на модерацию и появится на сайте после проверки.").Render(ctx, w)
 }
 
+// BuildBookingICSURL generates an HMAC-signed URL to download an appointment ICS enriched from lead_id.
+func (s *Server) BuildBookingICSURL(baseURL, leadID string, ttl time.Duration) (string, error) {
+	if leadID == "" {
+		return "", fmt.Errorf("lead_id is required")
+	}
+	if ttl <= 0 {
+		ttl = 7 * 24 * time.Hour
+	}
+	exp := time.Now().Add(ttl).Unix()
+	payload := fmt.Sprintf("%s|%d", leadID, exp)
+	sig, err := secrets.SignToken("booking_ics", payload)
+	if err != nil {
+		return "", err
+	}
+	q := url.Values{
+		"lead_id": {leadID},
+		"exp":     {strconv.FormatInt(exp, 10)},
+		"sig":     {sig},
+	}
+	return strings.TrimRight(baseURL, "/") + "/api/booking/calendar.ics?" + q.Encode(), nil
+}
+
 // HandleDownloadICS generates an RFC 5545 calendar invite file.
+// Reading lead details by lead_id requires a valid HMAC signature to prevent IDOR/PII disclosure.
 func (s *Server) HandleDownloadICS(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	q := r.URL.Query()
@@ -619,6 +594,14 @@ func (s *Server) HandleDownloadICS(w http.ResponseWriter, r *http.Request) {
 	leadID := strings.TrimSpace(q.Get("lead_id"))
 
 	if leadID != "" {
+		expStr := strings.TrimSpace(q.Get("exp"))
+		sig := strings.TrimSpace(q.Get("sig"))
+		exp, expErr := strconv.ParseInt(expStr, 10, 64)
+		payload := fmt.Sprintf("%s|%d", leadID, exp)
+		if expStr == "" || sig == "" || expErr != nil || time.Now().Unix() > exp || !secrets.VerifyToken("booking_ics", payload, sig) {
+			http.Error(w, "Forbidden: valid signature required for lead_id", http.StatusForbidden)
+			return
+		}
 		if lead, err := s.Queries.GetLeadByID(ctx, leadID); err == nil {
 			if dateStr == "" {
 				dateStr = strings.TrimSpace(lead.BookingDate)
@@ -754,242 +737,4 @@ func (s *Server) HandleBookingAction(w http.ResponseWriter, r *http.Request) {
 	}
 	s.Repo.Cache().InvalidateRecentActivity()
 	_ = components.FormFeedback(components.FeedbackInfo, "Статус бронирования обновлен.").Render(ctx, w)
-}
-
-// HandleChatHistory returns message history for visitor session.
-func (s *Server) HandleChatHistory(w http.ResponseWriter, r *http.Request) {
-	sessionID := r.URL.Query().Get("session_id")
-	messages, _ := s.Queries.ListChatMessagesBySession(r.Context(), sessionID)
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(messages)
-}
-
-func formatChatBubbleHTML(sender, msg string) string {
-	alignClass := "justify-end"
-	bubbleClass := "bg-accent text-surface"
-	if sender != "visitor" {
-		alignClass = "justify-start"
-		bubbleClass = "bg-surface-muted text-content border border-content/10"
-	}
-	escaped := html.EscapeString(msg)
-	escaped = strings.ReplaceAll(escaped, "\r\n", "<br/>")
-	escaped = strings.ReplaceAll(escaped, "\r", "<br/>")
-	escaped = strings.ReplaceAll(escaped, "\n", "<br/>")
-	return fmt.Sprintf(
-		`<div class="flex %s"><div class="max-w-[85%%] px-3 py-2 rounded-xl text-xs %s">%s</div></div>`,
-		alignClass, bubbleClass, escaped,
-	)
-}
-
-// HandleChatMessageSend saves visitor chat message and broadcasts it to active SSE subscribers.
-func (s *Server) HandleChatMessageSend(w http.ResponseWriter, r *http.Request) {
-	if !parseFormSafe(w, r) {
-		return
-	}
-	sessionID := strings.TrimSpace(r.FormValue("session_id"))
-	msg := strings.TrimSpace(r.FormValue("message"))
-
-	if sessionID == "" || msg == "" || utf8.RuneCountInString(sessionID) > 128 || utf8.RuneCountInString(msg) > 2000 {
-		http.Error(w, "Invalid chat message", http.StatusUnprocessableEntity)
-		return
-	}
-
-	created, err := s.Queries.CreateChatMessage(r.Context(), db.CreateChatMessageParams{
-		ID:        uuid.New().String(),
-		SessionID: sessionID,
-		Sender:    "visitor",
-		Message:   msg,
-		TgMsgID:   0,
-	})
-	if err != nil {
-		slog.Error("failed to persist chat message", "error", err)
-		http.Error(w, "Failed to save chat message", http.StatusInternalServerError)
-		return
-	}
-
-	if s.EventBus != nil {
-		s.EventBus.Publish(r.Context(), events.ChatMessageEvent{
-			SessionID: sessionID,
-			ID:        created.ID,
-			Sender:    created.Sender,
-			Message:   created.Message,
-			CreatedAt: created.CreatedAt,
-		})
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, _ = w.Write([]byte(formatChatBubbleHTML(created.Sender, created.Message)))
-}
-
-// HandleChatSSE streams real-time chat messages via SSE using EventBus subscriptions and periodic keepalive heartbeats.
-func (s *Server) HandleChatSSE(w http.ResponseWriter, r *http.Request) {
-	sessionID := strings.TrimSpace(r.URL.Query().Get("session_id"))
-	if sessionID == "" {
-		http.Error(w, "session_id is required", http.StatusBadRequest)
-		return
-	}
-
-	flusher, ok := w.(http.Flusher)
-	if !ok {
-		http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("Cache-Control", "no-cache")
-	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-Accel-Buffering", "no")
-
-	msgCh := make(chan events.ChatMessageEvent, 16)
-	if s.EventBus != nil {
-		unsub := s.EventBus.SubscribeCancelable(events.EventChatMessage, func(_ context.Context, ev events.Event) error {
-			chatEv, ok := ev.(events.ChatMessageEvent)
-			if !ok || chatEv.SessionID != sessionID {
-				return nil
-			}
-			select {
-			case msgCh <- chatEv:
-			default:
-			}
-			return nil
-		})
-		defer unsub()
-	}
-
-	_, _ = fmt.Fprintf(w, "event: ping\ndata: connected\n\n")
-	flusher.Flush()
-
-	keepalive := s.sseKeepaliveInterval
-	if keepalive <= 0 {
-		keepalive = 25 * time.Second
-	}
-	ticker := time.NewTicker(keepalive)
-	defer ticker.Stop()
-
-	ctx := r.Context()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case chatEv := <-msgCh:
-			_, _ = fmt.Fprintf(w, "event: chat-message\ndata: %s\n\n", formatChatBubbleHTML(chatEv.Sender, chatEv.Message))
-			flusher.Flush()
-		case <-ticker.C:
-			_, _ = fmt.Fprintf(w, ": keepalive\n\n")
-			flusher.Flush()
-		}
-	}
-}
-
-// HandleTrackStatusPartial renders order status partial for tracker.
-func (s *Server) HandleTrackStatusPartial(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	code := chi.URLParam(r, "code")
-	order, err := s.Queries.GetOrderByCode(ctx, code)
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err != nil {
-		_ = components.TrackStatusPartial(code, "", false).Render(ctx, w)
-		return
-	}
-
-	_ = components.TrackStatusPartial(order.OrderCode, order.CurrentStage, true).Render(ctx, w)
-}
-
-// HandleTrackSSE streams order stage and payment updates via SSE using EventBus subscriptions and keepalive heartbeats.
-func (s *Server) HandleTrackSSE(w http.ResponseWriter, r *http.Request) {
-	code := strings.TrimSpace(chi.URLParam(r, "code"))
-	if code == "" {
-		http.Error(w, "order code is required", http.StatusBadRequest)
-		return
-	}
-
-	flusher, ok := w.(http.Flusher)
-	if !ok {
-		http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("Cache-Control", "no-cache")
-	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-Accel-Buffering", "no")
-
-	type orderUpdatePayload struct {
-		OrderCode    string `json:"order_code"`
-		CurrentStage string `json:"current_stage,omitempty"`
-		IsPaid       bool   `json:"is_paid"`
-		PaymentID    string `json:"payment_id,omitempty"`
-	}
-
-	updCh := make(chan orderUpdatePayload, 16)
-	if s.EventBus != nil {
-		unsubUpd := s.EventBus.SubscribeCancelable(events.EventOrderUpdated, func(_ context.Context, ev events.Event) error {
-			upd, ok := ev.(events.OrderUpdatedEvent)
-			if !ok || !strings.EqualFold(upd.OrderCode, code) {
-				return nil
-			}
-			select {
-			case updCh <- orderUpdatePayload{
-				OrderCode:    upd.OrderCode,
-				CurrentStage: upd.CurrentStage,
-				IsPaid:       upd.IsPaid,
-			}:
-			default:
-			}
-			return nil
-		})
-		defer unsubUpd()
-
-		unsubPaid := s.EventBus.SubscribeCancelable(events.EventOrderPaid, func(_ context.Context, ev events.Event) error {
-			paid, ok := ev.(events.OrderPaidEvent)
-			if !ok || !strings.EqualFold(paid.OrderCode, code) {
-				return nil
-			}
-			select {
-			case updCh <- orderUpdatePayload{
-				OrderCode: paid.OrderCode,
-				IsPaid:    true,
-				PaymentID: paid.PaymentID,
-			}:
-			default:
-			}
-			return nil
-		})
-		defer unsubPaid()
-	}
-
-	_, _ = fmt.Fprintf(w, "event: ping\ndata: tracking connected\n\n")
-	if order, err := s.Queries.GetOrderByCode(r.Context(), code); err == nil {
-		if raw, err := json.Marshal(orderUpdatePayload{
-			OrderCode:    order.OrderCode,
-			CurrentStage: order.CurrentStage,
-			IsPaid:       order.IsPaid == 1,
-		}); err == nil {
-			_, _ = fmt.Fprintf(w, "event: status\ndata: %s\n\n", raw)
-		}
-	}
-	flusher.Flush()
-
-	keepalive := s.sseKeepaliveInterval
-	if keepalive <= 0 {
-		keepalive = 25 * time.Second
-	}
-	ticker := time.NewTicker(keepalive)
-	defer ticker.Stop()
-
-	ctx := r.Context()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case payload := <-updCh:
-			if raw, err := json.Marshal(payload); err == nil {
-				_, _ = fmt.Fprintf(w, "event: order-update\ndata: %s\n\n", raw)
-				flusher.Flush()
-			}
-		case <-ticker.C:
-			_, _ = fmt.Fprintf(w, ": keepalive\n\n")
-			flusher.Flush()
-		}
-	}
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"sitecraft/internal/models"
@@ -32,6 +33,8 @@ func setStringIfPresent(r *http.Request, key string, target *string) {
 		*target = strings.TrimSpace(r.FormValue(key))
 	}
 }
+
+var yandexMetrikaIDPattern = regexp.MustCompile(`^[0-9]{1,20}$`)
 
 func setSecretIfNonEmpty(r *http.Request, key string, target *string) {
 	if v := strings.TrimSpace(r.FormValue(key)); v != "" {
@@ -87,7 +90,16 @@ func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	setStringIfPresent(r, "header_variant", &settings.HeaderVariant)
-	setStringIfPresent(r, "yandex_metrika_id", &settings.YandexMetrikaID)
+	if r.Form.Has("yandex_metrika_id") {
+		rawID := strings.TrimSpace(r.FormValue("yandex_metrika_id"))
+		if rawID != "" && !yandexMetrikaIDPattern.MatchString(rawID) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			_ = pages.AdminSettingsTab(settings, content, "Ошибка: ID Яндекс.Метрики должен содержать только цифры").Render(ctx, w)
+			return
+		}
+		settings.YandexMetrikaID = rawID
+	}
 	setStringIfPresent(r, "webhook_url", &settings.WebhookURL)
 	setSecretIfNonEmpty(r, "telegram_bot_token", &settings.TelegramBotToken)
 	setStringIfPresent(r, "telegram_chat_id", &settings.TelegramChatID)
@@ -142,10 +154,24 @@ func (s *Server) HandleAdminSaveSettings(w http.ResponseWriter, r *http.Request)
 
 	if val := r.FormValue("phone1"); val != "" {
 		content.Phone1 = val
-		_ = s.Repo.UpsertSiteContent(ctx, content)
+		if err := s.Repo.UpsertSiteContent(ctx, content); err != nil {
+			slog.Error("failed to save site content phone1", "error", err)
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Ошибка сохранения контактов","tone":"error"}}`)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = pages.AdminSettingsTab(settings, content, "Ошибка сохранения контактов в базе данных.").Render(ctx, w)
+			return
+		}
 	}
 
-	_ = s.Repo.UpsertSiteSettings(ctx, settings)
+	if err := s.Repo.UpsertSiteSettings(ctx, settings); err != nil {
+		slog.Error("failed to save site settings", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Ошибка сохранения настроек","tone":"error"}}`)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = pages.AdminSettingsTab(settings, content, "Ошибка сохранения настроек в базе данных.").Render(ctx, w)
+		return
+	}
 	s.publishSiteMutated(ctx, "settings")
 
 	w.Header().Set("HX-Trigger", "refreshChecklist")
@@ -176,7 +202,13 @@ func (s *Server) HandleAdminSaveContacts(w http.ResponseWriter, r *http.Request)
 	setStringIfPresent(r, "address", &content.Address)
 	setStringIfPresent(r, "address_sub", &content.AddressSub)
 	setStringIfPresent(r, "days_off", &content.DaysOff)
-	_ = s.Repo.UpsertSiteContent(ctx, content)
+	if err := s.Repo.UpsertSiteContent(ctx, content); err != nil {
+		slog.Error("failed to save contacts content", "error", err)
+		w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Ошибка сохранения контактов","tone":"error"}}`)
+		w.WriteHeader(http.StatusInternalServerError)
+		s.HandleAdminTabContacts(w, r)
+		return
+	}
 
 	settings, err := s.Repo.GetSiteSettings(ctx)
 	if err == nil {
@@ -199,7 +231,13 @@ func (s *Server) HandleAdminSaveContacts(w http.ResponseWriter, r *http.Request)
 		setStringIfPresent(r, "bank_account", &settings.BankAccount)
 		setStringIfPresent(r, "bank_corr", &settings.BankCorr)
 		settings.EnableCookieConsent = parseBoolFormField(r, "enable_cookie_consent", settings.EnableCookieConsent)
-		_ = s.Repo.UpsertSiteSettings(ctx, settings)
+		if err := s.Repo.UpsertSiteSettings(ctx, settings); err != nil {
+			slog.Error("failed to save contacts settings", "error", err)
+			w.Header().Set("HX-Trigger-After-Settle", `{"admin-toast":{"message":"Ошибка сохранения реквизитов","tone":"error"}}`)
+			w.WriteHeader(http.StatusInternalServerError)
+			s.HandleAdminTabContacts(w, r)
+			return
+		}
 	}
 
 	s.publishSiteMutated(ctx, "contacts")

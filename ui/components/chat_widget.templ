@@ -11,16 +11,8 @@ templ ChatWidget(settings models.SiteSettings) {
 		<div
 			x-data="{
 				isOpen: false,
-				sessionId: '',
 				hasUnread: false,
 				init() {
-					let sid = localStorage.getItem('sitecraft_chat_sid');
-					if (!sid) {
-						sid = 'cs_' + Math.random().toString(36).substring(2, 9);
-						localStorage.setItem('sitecraft_chat_sid', sid);
-					}
-					this.sessionId = sid;
-
 					// Listen for SSE incoming messages when widget is closed
 					window.addEventListener('chat-new-msg', () => {
 						if (!this.isOpen) {
@@ -90,11 +82,11 @@ templ ChatWidget(settings models.SiteSettings) {
 					</button>
 				</div>
 
-				<!-- Список сообщений с SSE подключением -->
+				<!-- Список сообщений с SSE подключением (сессия привязана к HttpOnly cookie) -->
 				<div
 					x-ref="scrollBox"
 					hx-ext="sse"
-					:sse-connect="'/api/chat/sse?session_id=' + sessionId"
+					sse-connect="/api/chat/sse"
 					sse-swap="chat-message"
 					hx-target="#chat-messages-list"
 					hx-swap="beforeend"
@@ -102,7 +94,7 @@ templ ChatWidget(settings models.SiteSettings) {
 				>
 					<div
 						id="chat-messages-list"
-						:hx-get="'/api/chat/history?session_id=' + sessionId"
+						hx-get="/api/chat/history"
 						hx-trigger="load"
 						hx-swap="innerHTML"
 						@htmx:after-settle="$refs.scrollBox.scrollTop = $refs.scrollBox.scrollHeight"
@@ -122,7 +114,6 @@ templ ChatWidget(settings models.SiteSettings) {
 						@htmx:after-request="if($event.detail.successful) { $refs.chatInput.value = ''; $nextTick(() => { $refs.scrollBox.scrollTop = $refs.scrollBox.scrollHeight; }); }"
 						class="flex items-center gap-2"
 					>
-						<input type="hidden" name="session_id" :value="sessionId"/>
 						<input
 							x-ref="chatInput"
 							type="text"

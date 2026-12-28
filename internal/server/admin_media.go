@@ -16,6 +16,7 @@ import (
 
 	"sitecraft/internal/db"
 	"sitecraft/internal/media"
+	"sitecraft/internal/models"
 	"sitecraft/ui/pages"
 
 	"github.com/go-chi/chi/v5"
@@ -45,47 +46,88 @@ func readImageDimensions(fullPath string) string {
 	return fmt.Sprintf("%d×%d", cfg.Width, cfg.Height)
 }
 
-func (s *Server) collectMediaUsage(ctx context.Context, filename string) int {
-	count := 0
+type mediaUsageIndex struct {
+	articles  []models.ArticleItem
+	trashed   []models.ArticleItem
+	blocks    []db.PageBlock
+	sitePhoto string
+}
+
+// loadMediaUsageIndex fetches all media-referencing records once to avoid N+1 scans per file.
+func (s *Server) loadMediaUsageIndex(ctx context.Context) mediaUsageIndex {
+	var idx mediaUsageIndex
 	if s.Repo != nil {
 		if articles, err := s.Repo.GetAllArticles(ctx); err == nil {
-			for _, a := range articles {
-				if strings.Contains(a.CoverImage, filename) || strings.Contains(a.Content, filename) {
-					count++
-				}
-			}
+			idx.articles = articles
 		}
 		if trashed, err := s.Repo.GetTrashedArticles(ctx); err == nil {
-			for _, a := range trashed {
-				if strings.Contains(a.CoverImage, filename) || strings.Contains(a.Content, filename) {
-					count++
-				}
-			}
+			idx.trashed = trashed
 		}
 	}
-	if blocks, err := s.Queries.ListAllPageBlocks(ctx); err == nil {
-		for _, b := range blocks {
-			if strings.Contains(b.Content, filename) || strings.Contains(b.Payload, filename) || strings.Contains(b.Title, filename) {
-				count++
-			}
+	if s.Queries != nil {
+		if blocks, err := s.Queries.ListAllPageBlocks(ctx); err == nil {
+			idx.blocks = blocks
+		}
+		if content, err := s.Queries.GetSiteContent(ctx); err == nil {
+			idx.sitePhoto = content.Photo
 		}
 	}
-	if content, err := s.Queries.GetSiteContent(ctx); err == nil {
-		if strings.Contains(content.Photo, filename) {
+	return idx
+}
+
+func (idx mediaUsageIndex) count(filename string) int {
+	count := 0
+	for _, a := range idx.articles {
+		if strings.Contains(a.CoverImage, filename) || strings.Contains(a.Content, filename) {
 			count++
 		}
 	}
+	for _, a := range idx.trashed {
+		if strings.Contains(a.CoverImage, filename) || strings.Contains(a.Content, filename) {
+			count++
+		}
+	}
+	for _, b := range idx.blocks {
+		if strings.Contains(b.Content, filename) || strings.Contains(b.Payload, filename) || strings.Contains(b.Title, filename) {
+			count++
+		}
+	}
+	if strings.Contains(idx.sitePhoto, filename) {
+		count++
+	}
 	return count
+}
+
+func (s *Server) mediaUploadsDir() string {
+	if s.Media != nil && s.Media.OriginalsDir() != "" {
+		return s.Media.OriginalsDir()
+	}
+	return "data/uploads/originals"
+}
+
+func (s *Server) listMediaURLs() []string {
+	var urls []string
+	if entries, err := os.ReadDir(s.mediaUploadsDir()); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() {
+				urls = append(urls, "/media/raw/"+e.Name())
+			}
+		}
+	}
+	if pubEntries, err := os.ReadDir("public"); err == nil {
+		for _, e := range pubEntries {
+			if !e.IsDir() && (strings.HasSuffix(e.Name(), ".png") || strings.HasSuffix(e.Name(), ".jpg")) {
+				urls = append(urls, "/media/raw/"+e.Name())
+			}
+		}
+	}
+	return urls
 }
 
 func (s *Server) HandleAdminTabMedia(w http.ResponseWriter, r *http.Request) {
 	files := s.scanMediaFilesWithMeta(r.Context())
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pages.AdminMediaTab(files).Render(r.Context(), w)
-}
-
-func (s *Server) scanMediaFiles() []pages.MediaFileItem {
-	return s.scanMediaFilesWithMeta(context.Background())
 }
 
 func (s *Server) scanMediaFilesWithMeta(ctx context.Context) []pages.MediaFileItem {
@@ -97,12 +139,10 @@ func (s *Server) scanMediaFilesWithMeta(ctx context.Context) []pages.MediaFileIt
 			}
 		}
 	}
+	usageIdx := s.loadMediaUsageIndex(ctx)
 
 	var items []pages.MediaFileItem
-	uploadsDir := "data/uploads/originals"
-	if s.Media != nil && s.Media.OriginalsDir() != "" {
-		uploadsDir = s.Media.OriginalsDir()
-	}
+	uploadsDir := s.mediaUploadsDir()
 	entries, err := os.ReadDir(uploadsDir)
 	if err == nil {
 		for _, e := range entries {
@@ -122,7 +162,7 @@ func (s *Server) scanMediaFilesWithMeta(ctx context.Context) []pages.MediaFileIt
 				SizeStr:    sizeStr,
 				Dimensions: readImageDimensions(fullPath),
 				AltText:    altMap[name],
-				UsageCount: s.collectMediaUsage(ctx, name),
+				UsageCount: usageIdx.count(name),
 			})
 		}
 	}

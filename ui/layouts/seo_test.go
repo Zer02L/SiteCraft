@@ -74,3 +74,25 @@ func TestResolveHreflangBase(t *testing.T) {
 		t.Fatalf("resolveHreflangBase(canonical) = %q, want https://sitecraft.example/blog", got)
 	}
 }
+
+func TestRenderCustomTokensSanitizesColors(t *testing.T) {
+	settings := models.SiteSettings{
+		PrimaryColor:    "#fff;}</style><script>alert(1)</script>",
+		AccentColor:     "oklch(0.62 0.19 255)",
+		BackgroundColor: "sharp|url(javascript:alert(1))",
+	}
+	var buf bytes.Buffer
+	if err := RenderCustomTokens(settings).Render(context.Background(), &buf); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	out := buf.String()
+	if strings.Contains(out, "<script>") || strings.Contains(out, "javascript:") {
+		t.Fatalf("unsafe CSS/HTML payload leaked into style tag: %s", out)
+	}
+	if !strings.Contains(out, "--color-accent: oklch(0.62 0.19 255);") {
+		t.Errorf("valid oklch accent should be preserved, got: %s", out)
+	}
+	if strings.Contains(out, "--color-primary:") || strings.Contains(out, "--color-surface:") {
+		t.Errorf("malformed primary/background colors must be dropped, got: %s", out)
+	}
+}

@@ -25,6 +25,14 @@ func TestAuthCoverage_CSRFAndMiddleware(t *testing.T) {
 	CloseSessionManager(nil)
 
 	t.Setenv("APP_ENV", "")
+	t.Setenv("SITECRAFT_ENV", "production")
+	sm = NewSessionManager(conn, false)
+	if !sm.Cookie.Secure {
+		t.Fatal("expected Secure cookie when SITECRAFT_ENV=production")
+	}
+	CloseSessionManager(sm)
+
+	t.Setenv("SITECRAFT_ENV", "")
 	t.Setenv("COOKIE_SECURE", "")
 	sm = NewSessionManager(conn, false)
 	defer CloseSessionManager(sm)

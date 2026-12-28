@@ -252,11 +252,11 @@ window.SitePaletteExtractor = window.SitePaletteExtractor || {
 
 				const frame = document.getElementById('preview-canvas');
 				if (frame && frame.contentWindow) {
-					frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: this.themePreset }, '*');
-					frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: this.flavorPreset }, '*');
-					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-primary', value: this.tokens.primary }, '*');
-					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-accent', value: this.tokens.accent }, '*');
-					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-surface', value: this.tokens.surface }, '*');
+					frame.contentWindow.postMessage({ type: 'SITE_THEME_UPDATE', theme: this.themePreset }, window.location.origin);
+					frame.contentWindow.postMessage({ type: 'SITE_FLAVOR_UPDATE', flavor: this.flavorPreset }, window.location.origin);
+					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-primary', value: this.tokens.primary }, window.location.origin);
+					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-accent', value: this.tokens.accent }, window.location.origin);
+					frame.contentWindow.postMessage({ type: 'SITE_TOKEN_UPDATE', key: '--color-surface', value: this.tokens.surface }, window.location.origin);
 				}
 				this.updateScale();
 				this.syncFromHex(this.tokens[this.inspectRole]);
